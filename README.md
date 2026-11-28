@@ -2,7 +2,9 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-> 🚧 **Status:** Phase 0, planning and design. The client is set up with Vite, React, TypeScript, and Vitest. See the [roadmap](#roadmap).
+> 🚧 **Status:** Version 1, Phase 0: planning and design. The client is set up with Vite, React, TypeScript, and Vitest. See the [roadmap](#roadmap).
+>
+> **Version 1** is the foundation: a game collection, preference analytics, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
 
 ---
 
@@ -161,7 +163,11 @@ MyGameFolio/
 
 The full step-by-step checklist is in [docs/planning/roadmap.md](docs/planning/roadmap.md).
 
-## 🚧 Phase 0: Planning and Design
+Version 1 comes first because the AI depends on it: the LLM API key has to stay on a server, and Version 1 is where the server gets built.
+
+## 🚧 Version 1: Foundation
+
+### 🚧 Phase 0: Planning and Design
 
 - [x] Client scaffold (Vite, React, TypeScript, Vitest)
 - [ ] Project outline
@@ -169,32 +175,35 @@ The full step-by-step checklist is in [docs/planning/roadmap.md](docs/planning/r
 - [ ] Low-fidelity wireframes
 - [ ] High-fidelity mockups
 
-## M1: Game Collection
+### M1: Game Collection
 
 - [ ] Collection list from static data
 - [ ] Filtering
 - [ ] Rating with immutable state updates
 
-## M2: Preference Analytics
+### M2: Preference Analytics
 
 - [ ] Derived stats, grouping, and sorting
 
-## M3: Express API + IGDB
+### M3: Express API + IGDB
 
 - [ ] Backend proxy for IGDB
 - [ ] Search with loading, error, and cancellation handling
+- [ ] Deploy Version 1 with a live link
 
-## M4: LLM Recommendations
+## Version 2: AI Layer
+
+### M4: LLM Recommendations
 
 - [ ] Recommendations grounded in the user's collection
 
-## M5: Tool Calling + Streaming
+### M5: Tool Calling + Streaming
 
 - [ ] Streamed responses, tool status UI, and cancel
 
-## M6: Testing, Deployment, Architecture
+### M6: Testing, Deployment, Architecture
 
-- [ ] End-to-end tests, deployment, and architecture docs
+- [ ] End-to-end tests, Version 2 deployment, and architecture docs
 
 ---
 
