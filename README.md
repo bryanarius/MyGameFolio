@@ -1,22 +1,23 @@
 # MyGameFolio
 
-An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, the **IGDB API**, and an **LLM with tool calling and streaming**.
+An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
 > 🚧 **Status:** Version 1, Phase 0: planning and design. The client is set up with Vite, React, TypeScript, and Vitest. See the [roadmap](#roadmap).
 >
-> **Version 1** is the foundation: a game collection, preference analytics, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
+> **Version 1** is the foundation: a game collection, preference analytics, user accounts with PostgreSQL, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
 
 ---
 
 # Overview
 
-MyGameFolio lets users build a collection of the games they've played, rate them, see what their ratings say about their taste, and get game recommendations grounded in their own collection.
+MyGameFolio lets users build a collection of the games they've played, rate them, track their play status, see what their ratings say about their taste, and get game recommendations grounded in their own collection.
 
 The project is a portfolio application that shows modern full-stack and AI application engineering:
 
 - React + TypeScript component architecture
 - Immutable state updates and derived state
 - An Express backend that proxies a third-party API
+- User accounts and a relational PostgreSQL data model
 - IGDB integration with server-side credentials
 - Async data fetching with loading states, error handling, and cancellation
 - LLM recommendations grounded in the user's data
@@ -40,16 +41,21 @@ _Coming once the first screens are built._
 ## Game Collection (M1)
 
 - View your game collection
-- Filter the collection
-- Rate games
+- Filter by genre, platform, and play status
+- Rate games from 1 to 10
+- Track play status: Playing, Completed, Backlog, or Dropped
 
 ## Preference Analytics (M2)
 
-- Stats derived from your collection and ratings
-- Sorting
+- Stats derived from your collection, ratings, and play status
+- Top-rated games
+- Sorting by rating, title, or release year
 
-## Game Search (M3)
+## Accounts And Game Search (M3)
 
+- Sign up, log in, and log out
+- Your collection is saved in PostgreSQL and available on any device
+- Logged-out visitors can browse a sample collection
 - Search IGDB through the Express API
 - Add search results to your collection
 
@@ -70,6 +76,8 @@ _Coming once the first screens are built._
 
 - IGDB (Twitch) credentials and the LLM API key are stored only on the server and never reach the browser
 - The browser talks only to the Express API, never to IGDB or the LLM provider directly
+- Passwords are hashed, never stored as plain text
+- Collection routes only read and change the logged-in user's own games
 
 ---
 
@@ -106,7 +114,7 @@ _In progress._
 
 ## Architecture
 
-_Planned for M3, when the client, server, and IGDB are connected._
+_Planned for M3, when the client, server, PostgreSQL, and IGDB are connected. M3 also adds the database diagram (ERD)._
 
 ## From Concept to Production
 
@@ -134,6 +142,7 @@ Production Deployment
 | ------------------ | -------------------------------------------- |
 | Frontend           | React, TypeScript, Vite                      |
 | Backend            | Node.js, Express, TypeScript (planned)       |
+| Database           | PostgreSQL (planned)                         |
 | External API       | IGDB (planned)                               |
 | AI                 | LLM with tool calling and streaming (planned) |
 | Testing            | Vitest, React Testing Library                |
@@ -185,8 +194,11 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 - [ ] Derived stats, grouping, and sorting
 
-### M3: Express API + IGDB
+### M3: Server, Accounts, And Game Search
 
+- [ ] Express server with PostgreSQL
+- [ ] Sign up, log in, and log out
+- [ ] Collections saved per user
 - [ ] Backend proxy for IGDB
 - [ ] Search with loading, error, and cancellation handling
 - [ ] Deploy Version 1 with a live link

@@ -3,7 +3,7 @@
 Small steps, each about one 30–60 minute session. The phases are an order, not a schedule.
 Check off a box when its commit is done.
 
-- **Version 1, the foundation (Phase 0 + M1–M3):** a game collection with ratings, stats about your taste, and search across a real game database through an Express API, deployed with a live link.
+- **Version 1, the foundation (Phase 0 + M1–M3):** a game collection with ratings and play status, stats about your taste, user accounts with collections saved in PostgreSQL, and search across a real game database through an Express API, deployed with a live link.
 - **Version 2, the AI layer (M4–M6):** LLM recommendations grounded in your collection, tool calling, streamed responses, and deployment.
 
 Version 1 comes first because the AI depends on it: the LLM API key has to stay on a server, and M3 is where the server gets built.
@@ -15,7 +15,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 ## Phase 0: Planning and Design
 - [ ] Fill in the project outline, sections 1–7 (overview, users, goals, features, scope, stories, screens)
 - [ ] Fill in the project outline, sections 8–10 (data, tech stack, risks)
-- [ ] Decide on persistence: where is the collection saved? (browser storage / PostgreSQL / later)
+- [ ] Decide on persistence (decided: PostgreSQL with user accounts, at M3)
 - [ ] User flow in Excalidraw (`docs/design/user-flow.excalidraw` + PNG)
 - [ ] Low-fi wireframes for each screen in the flow (`docs/design/low-fi/`)
 - [ ] High-fi wireframes for each screen (`docs/design/high-fi/`)
@@ -25,9 +25,10 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [ ] `Game` type and static collection data
 - [ ] Render the collection as a list
 - [ ] Component test: the list renders every game
-- [ ] Filter the collection (by a field chosen in the outline)
-- [ ] Rate a game with an immutable state update
-- [ ] Tests for filtering and rating
+- [ ] Filter the collection by genre, platform, and play status
+- [ ] Rate a game from 1 to 10 with an immutable state update
+- [ ] Set a game's play status (Playing, Completed, Backlog, Dropped)
+- [ ] Tests for filtering, rating, and play status
 
 ## M2: Preference Analytics
 - [ ] Derive stats from the collection (counts, averages, top rated)
@@ -35,16 +36,36 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [ ] Analytics view that shows the stats
 - [ ] Sort the collection
 
-## M3: Express API + IGDB
+## M3: Server, Accounts, and Game Search (Express + PostgreSQL + IGDB)
+
+**Server and database**
 - [ ] Scaffold `server/` (Express + TypeScript + Vitest)
+- [ ] Database diagram (ERD) for users and collection games (`docs/architecture/`)
+- [ ] Connect to PostgreSQL and create the tables
+- [ ] Decide on sessions or JWTs, and write down why
+
+**Accounts**
+- [ ] Sign-up route with password hashing and validation
+- [ ] Log-in and log-out routes
+- [ ] Sign-up and log-in pages
+- [ ] Tests for the auth routes
+
+**Collection on the server**
+- [ ] Collection routes (list, add, update rating and status, remove), limited to the logged-in user's games
+- [ ] Load and save the collection from the client instead of sample data
+- [ ] Logged-out visitors see the sample collection
+
+**IGDB search**
 - [ ] Keep the Twitch credentials in env vars and fetch an IGDB access token
 - [ ] Game search route that proxies IGDB
 - [ ] Error handling for the route (bad input, IGDB down, rate limits)
 - [ ] Search UI with loading and error states
 - [ ] Cancel stale searches with AbortController
 - [ ] Add a search result to the collection
-- [ ] Architecture diagram: client ↔ server ↔ IGDB (`docs/architecture/`)
-- [ ] Deploy Version 1 (client and server, with credentials set as environment variables on the host)
+
+**Ship it**
+- [ ] Architecture diagram: client ↔ server ↔ PostgreSQL and IGDB (`docs/architecture/`)
+- [ ] Deploy Version 1: client, server, and database, with credentials set as environment variables on the host
 - [ ] Add the live link to the README
 
 ---

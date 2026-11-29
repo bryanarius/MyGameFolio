@@ -1,7 +1,5 @@
 # MyGameFolio: Project Outline
 
-<!-- DRAFT. Lines marked "> **Decision:**" need your call. Delete each marker once you've decided. -->
-
 ## 1. Overview
 
 MyGameFolio is a web app for keeping track of the games you've played. You build a collection, rate each game, and see what your ratings say about your taste. Later, an AI recommends what to play next based on that collection.
@@ -19,7 +17,8 @@ Players who play a lot of games across platforms and want one place to track and
 
 **For users:**
 
-- Build a game collection and rate each game
+- Create an account so their collection is saved and available on any device
+- Build a game collection, rate each game, and track play status
 - Filter and sort the collection
 - See stats about their taste (favorite genres, average ratings)
 - Find any game through search and add it to the collection
@@ -30,6 +29,7 @@ Players who play a lot of games across platforms and want one place to track and
 - React + TypeScript component design and immutable state updates
 - Derived state and data transformation (grouping, counting, sorting)
 - An Express backend that keeps third-party credentials off the client
+- Authentication and a relational PostgreSQL data model
 - Async data fetching with loading states, error handling, and cancellation
 - (Version 2) An AI application front end: LLM tool calling, streamed responses, and tool status UI
 - Tests written alongside features, and a deployed app
@@ -42,33 +42,34 @@ The project ships in two versions. **Version 1 (M1–M3)** is the foundation and
 
 #### M1: Game Collection
 
-- **MVP:** View the collection as a list of games, starting from built-in sample data
-- **MVP:** Filter by genre and platform
+Front end only, using built-in sample data.
+
+- **MVP:** View the collection as a list of games
+- **MVP:** Filter by genre, platform, and play status
 - **MVP:** Rate a game from 1 to 10, or leave it unrated
-- **MVP:** Play status for each game: Playing, Completed, Backlog, or Dropped, with a status filter
+- **MVP:** Set a play status for each game: Playing, Completed, Backlog, or Dropped
 - **Stretch:** Remove a game from the collection
 - **Stretch:** Personal notes on a game
 
-> **Decision:** Rating scale: 1–10, or 1–5 stars? Is play status in the MVP or a stretch goal?
-
 #### M2: Preference Analytics
 
-- **MVP:** Stats: total games, average rating, and games per genre and per platform
+- **MVP:** Stats: total games, average rating, and games per genre, platform, and play status
 - **MVP:** Top-rated games
 - **MVP:** Sort the collection by rating, title, or release year
 - **Stretch:** Charts for the stats
 
-#### M3: Game Search (Express API + IGDB)
+#### M3: Server, Accounts, and Game Search (Express + PostgreSQL + IGDB)
 
+- **MVP:** Sign up, log in, and log out
+- **MVP:** Each user's collection is saved in PostgreSQL and available on any device
+- **MVP:** Logged-out visitors can browse a sample collection; signing up lets them build their own
 - **MVP:** Search IGDB by title through the Express API
 - **MVP:** Search results with cover art, release year, genres, and platforms
 - **MVP:** Add a search result to the collection
 - **MVP:** Loading and error states. Typing a new search cancels the previous request.
-- **MVP:** The collection is saved between visits
 - **MVP:** Deployed with a live link
 - **Stretch:** Game detail view
-
-> **Decision:** Where is the collection saved? Recommended: browser storage (localStorage) for Version 1. It needs no accounts or database, and it keeps the deployment simple.
+- **Stretch:** Password reset by email
 
 ### Version 2: AI Layer
 
@@ -93,79 +94,96 @@ The project ships in two versions. **Version 1 (M1–M3)** is the foundation and
 ## 5. Out of Scope
 
 - **AI features in Version 1.** The AI needs a server to keep its API key secret, and Version 1 is where the server gets built. Version 1 also creates the collection data that the AI's recommendations depend on. Building the foundation first means the AI has real data to work with.
-- **User accounts and login.** Accounts add authentication, sessions, and a database. That's a lot of work that doesn't help the core experience in Version 1. The collection is saved in the browser instead.
-- **A database.** Not needed without accounts. It could come back in a later version if accounts are added.
-- **Social features** (sharing, following, comments). They aren't part of the core idea of a personal collection.
+- **Social sign-in (Google, Discord, etc.).** Email and password accounts cover the MVP. Third-party sign-in adds OAuth setup for each provider.
+- **Email verification.** The MVP doesn't send email; a stretch goal covers password reset.
+- **Social features** (public profiles, sharing, following, comments). They aren't part of the core idea of a personal collection.
 - **Mobile app.** The web app will be responsive, so it works on a phone browser.
 - **Importing from Steam, PlayStation, or other stores.** Every store has a different API and its own auth. Possibly a future stretch goal.
-
-> **Decision:** Agree with each of these? Add anything else you're skipping.
 
 ## 6. User Stories
 
 1. As a player, I want to see all my games in one list so that I know what I've played.
 2. As a player, I want to rate a game so that I remember how much I liked it.
-3. As a player, I want to filter by genre, platform, or status so that I can find games quickly.
-4. As a player, I want to see stats about my collection so that I understand my taste.
-5. As a player, I want to sort my collection by rating so that I can see my favorites.
-6. As a player, I want to search for any game and add it so that my collection isn't limited to sample data.
-7. As a player, I want my collection to still be there when I come back so that I don't lose my ratings.
-8. (Version 2) As a player, I want recommendations based on my collection so that I find games I'll actually enjoy.
-9. (Version 2) As a player, I want to see what the AI is doing while it works so that I trust its suggestions.
+3. As a player, I want to mark a game as Playing, Completed, Backlog, or Dropped so that I know where I am with each one.
+4. As a player, I want to filter by genre, platform, or status so that I can find games quickly.
+5. As a player, I want to see stats about my collection so that I understand my taste.
+6. As a player, I want to sort my collection by rating so that I can see my favorites.
+7. As a player, I want to search for any game and add it so that my collection isn't limited to sample data.
+8. As a visitor, I want to try the app with sample data before signing up so that I know whether it's worth it.
+9. As a player, I want an account so that my collection is saved and I can open it on any device.
+10. (Version 2) As a player, I want recommendations based on my collection so that I find games I'll actually enjoy.
+11. (Version 2) As a player, I want to see what the AI is doing while it works so that I trust its suggestions.
 
 ## 7. Pages / Screens
+
+Each screen is its own page with its own URL. A header links the pages and shows Log in / Sign up or the user's name and Log out. Logged-out visitors see a sample collection, so the app never looks empty in a demo.
 
 **Version 1**
 
 1. **Collection:** the game list, filters, sort, a rating control, and status on each game. This is the home screen.
 2. **Stats:** stats about your taste and the top-rated games.
 3. **Search:** a search box and results, each with an "Add to collection" button.
-
-Shared: a header with navigation between the three screens. Empty state: a new collection shows sample data or a prompt to search.
+4. **Sign up**
+5. **Log in**
 
 **Version 2**
 
-4. **Recommendations:** a "Recommend games" button, streamed results with reasons, tool status messages, and a cancel button.
-
-> **Decision:** Separate pages, or one page with tabs? Should a new user start with sample data or an empty collection?
+6. **Recommendations:** a "Recommend games" button, streamed results with reasons, tool status messages, and a cancel button.
 
 ## 8. Data
 
-What the app stores about each game in a collection:
+Stored in PostgreSQL from M3 on. In M1–M2, the collection is sample data in the front end.
 
-| Field                  | Required?                 | Comes from                    |
-| ---------------------- | ------------------------- | ----------------------------- |
-| ID                     | Yes                       | IGDB (sample data in M1)      |
-| Title                  | Yes                       | IGDB                          |
-| Cover image            | No (some games lack one)  | IGDB                          |
-| Release year           | No (unreleased games)     | IGDB                          |
-| Genres                 | Yes (can be an empty list) | IGDB                         |
-| Platforms              | Yes (can be an empty list) | IGDB                         |
-| Rating                 | No (unrated is allowed)   | The user                      |
-| Play status            | Yes                       | The user (defaults to Backlog) |
-| Date added             | Yes                       | The app                       |
+**Users**
+
+| Field         | Required? | Comes from                   |
+| ------------- | --------- | ---------------------------- |
+| ID            | Yes       | The database                 |
+| Email         | Yes       | The user (unique)            |
+| Password hash | Yes       | The server (never the plain password) |
+| Display name  | Yes       | The user                     |
+| Created at    | Yes       | The database                 |
+
+**Games in a collection** (one row per user and game)
+
+| Field         | Required?                  | Comes from                     |
+| ------------- | -------------------------- | ------------------------------ |
+| User          | Yes                        | The logged-in user             |
+| IGDB game ID  | Yes                        | IGDB (sample data in M1)       |
+| Title         | Yes                        | IGDB                           |
+| Cover image   | No (some games lack one)   | IGDB                           |
+| Release year  | No (unreleased games)      | IGDB                           |
+| Genres        | Yes (can be an empty list) | IGDB                           |
+| Platforms     | Yes (can be an empty list) | IGDB                           |
+| Rating        | No (unrated is allowed)    | The user (1–10)                |
+| Play status   | Yes                        | The user (defaults to Backlog) |
+| Date added    | Yes                        | The database                   |
+
+A user can't add the same game twice (user + IGDB game ID is unique).
 
 Stats in M2 are **calculated from this data**, not stored, so they can never get out of sync with the collection.
 
 ## 9. Tech Stack
 
-| Technology                    | Why                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| React                         | A component-based UI, where the screen updates whenever the state changes            |
-| TypeScript                    | Catches data-shape mistakes before they run, which matters with outside API data      |
-| Vite                          | Fast dev server, and Vitest works with the same config                                |
-| Vitest + React Testing Library | Tests that use the UI the way a user would                                           |
-| Node.js + Express             | A small backend that holds API credentials and proxies IGDB                          |
-| IGDB API                      | A large, free game database with covers, genres, and platforms                        |
-| localStorage                  | Saves the collection without accounts or a database (Version 1)                       |
-| LLM API (Version 2)           | Recommendations with tool calling and streaming                                        |
+| Technology                     | Why                                                                              |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| React                          | A component-based UI, where the screen updates whenever the state changes       |
+| TypeScript                     | Catches data-shape mistakes before they run, which matters with outside API data |
+| Vite                           | Fast dev server, and Vitest works with the same config                           |
+| Vitest + React Testing Library | Tests that use the UI the way a user would                                      |
+| Node.js + Express              | A small backend that holds credentials, handles accounts, and proxies IGDB      |
+| PostgreSQL                     | Relational data (users and their games) with constraints that keep it valid     |
+| IGDB API                       | A large, free game database with covers, genres, and platforms                   |
+| LLM API (Version 2)            | Recommendations with tool calling and streaming                                   |
 
 ## 10. Risks and Open Questions
 
+- **M3 is the biggest milestone:** it adds the server, the database, accounts, IGDB, and hosting together. Work through it in small steps and get each piece running before starting the next.
+- **Auth security:** hash passwords (never store them as plain text), protect session or token cookies, and check that every collection request only touches the logged-in user's data.
 - **IGDB authentication:** IGDB needs a Twitch client ID and secret, plus an access token that expires. The server has to fetch the token and refresh it.
 - **IGDB rate limits:** the free tier limits requests per second. Cancelling outdated searches as the user types, and possibly waiting until they pause, keeps requests down.
-- **Hosting two parts:** the client and server have to be deployed and configured to talk to each other (CORS, environment variables).
-- **Browser storage limits:** data stays in one browser on one device, and clearing site data erases it. This is acceptable for Version 1, and it's a reason to consider accounts later.
+- **Hosting three parts:** the client, server, and database all have to be deployed and configured to talk to each other (CORS, cookies across domains, environment variables).
 - **(Version 2) LLM cost and reliability:** limit how often recommendations can be requested, and handle slow or failed responses.
 - **(Version 2) Made-up games:** the AI may suggest games that don't exist. Checking each one against IGDB catches that.
+- **Open question:** sessions or JWTs for login. Decide at M3.
 - **Open question:** which LLM provider to use for Version 2.
