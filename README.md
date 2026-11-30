@@ -100,9 +100,11 @@ The [project outline](docs/planning/project-outline.md) defines the project's go
 
 ## User Flow
 
-_In progress._
+The user flow maps every path through Version 1 before implementation: entry for visitors and logged-in users, sign-up and login, collection actions, search, and stats. It also covers the states that are easy to miss, such as loading, failed saves, expired sessions, and unknown URLs. Version 2's recommendations flow is shown dashed.
 
-<!-- ![MyGameFolio User Flow](docs/design/user-flow.png) -->
+![MyGameFolio User Flow](docs/design/user-flow.png)
+
+The editable source is [docs/design/user-flow.excalidraw](docs/design/user-flow.excalidraw).
 
 ## Low-Fidelity Wireframes
 
@@ -179,8 +181,8 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 ### 🚧 Phase 0: Planning and Design
 
 - [x] Client scaffold (Vite, React, TypeScript, Vitest)
-- [ ] Project outline
-- [ ] User flow
+- [x] Project outline
+- [x] User flow
 - [ ] Low-fidelity wireframes
 - [ ] High-fidelity mockups
 
