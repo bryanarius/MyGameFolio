@@ -116,7 +116,9 @@ Front end only, using built-in sample data.
 
 ## 7. Pages / Screens
 
-Each screen is its own page with its own URL. A header links the pages and shows Log in / Sign up or the user's name and Log out. Logged-out visitors see a sample collection, so the app never looks empty in a demo.
+Each screen is its own page with its own URL. A header links the pages and shows Log in / Sign up or the user's name and Log out. Logged-out visitors see a sample collection, so the app never looks empty in a demo. Visitors can filter and sort the sample games; rating, changing status, or adding a game shows a "Sign up to save" prompt. A new account starts with an empty collection, and the empty state points to Search. After signing up or logging in, users go back to the page they came from (for example, Search results). Unknown URLs show a 404 page with a link home.
+
+The full user flow is in [docs/design/user-flow.excalidraw](../design/user-flow.excalidraw).
 
 **Version 1**
 
