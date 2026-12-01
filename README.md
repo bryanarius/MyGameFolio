@@ -102,14 +102,14 @@ The [project outline](docs/planning/project-outline.md) defines the project's go
 
 The user flow maps every path through Version 1 before implementation: entry for visitors and logged-in users, sign-up and login, collection actions, search, and stats. It also covers the states that are easy to miss, such as loading, failed saves, expired sessions, and unknown URLs. Version 2's recommendations flow is shown dashed.
 
-<details>
-<summary><strong>View the user flow (6 sections)</strong></summary>
-
 **Key:** green = start, blue = screen, yellow = decision, gray = state or message, red = error, dashed box = go to another section.
 
 ### 1. Entry
 
 ![User Flow: Entry](docs/design/user-flow/1-entry.png)
+
+<details>
+<summary><strong>View the other 5 sections</strong></summary>
 
 ### 2. Sign Up, Log In, Log Out
 
@@ -139,12 +139,12 @@ See the [full diagram](docs/design/user-flow.png) on one page, or the editable s
 
 Low-fidelity wireframes set the layout, content, and main interactions of each Version 1 screen before visual design. The yellow notes beside each screen describe the states the drawing doesn't show, such as loading, empty, and error states.
 
-<details>
-<summary><strong>View the wireframes (5 screens)</strong></summary>
-
 ### Collection (Home)
 
 ![Low-Fidelity Collection](docs/design/low-fi/1-collection.png)
+
+<details>
+<summary><strong>View the other 4 screens</strong></summary>
 
 ### Stats
 
