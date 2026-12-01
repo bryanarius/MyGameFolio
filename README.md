@@ -102,13 +102,59 @@ The [project outline](docs/planning/project-outline.md) defines the project's go
 
 The user flow maps every path through Version 1 before implementation: entry for visitors and logged-in users, sign-up and login, collection actions, search, and stats. It also covers the states that are easy to miss, such as loading, failed saves, expired sessions, and unknown URLs. Version 2's recommendations flow is shown dashed.
 
-![MyGameFolio User Flow](docs/design/user-flow.png)
+**Key:** green = start, blue = screen, yellow = decision, gray = state or message, red = error, dashed box = go to another section.
 
-The editable source is [docs/design/user-flow.excalidraw](docs/design/user-flow.excalidraw).
+### 1. Entry
+
+![User Flow: Entry](docs/design/user-flow/1-entry.png)
+
+### 2. Sign Up, Log In, Log Out
+
+![User Flow: Sign Up, Log In, Log Out](docs/design/user-flow/2-sign-up-log-in.png)
+
+### 3. Collection Actions
+
+![User Flow: Collection Actions](docs/design/user-flow/3-collection-actions.png)
+
+### 4. Search And Add
+
+![User Flow: Search And Add](docs/design/user-flow/4-search-and-add.png)
+
+### 5. Stats
+
+![User Flow: Stats](docs/design/user-flow/5-stats.png)
+
+### 6. Version 2: Recommendations (Planned)
+
+![User Flow: Version 2 Recommendations](docs/design/user-flow/6-version-2-recommendations.png)
+
+See the [full diagram](docs/design/user-flow.png) on one page, or the editable source in [docs/design/user-flow.excalidraw](docs/design/user-flow.excalidraw).
 
 ## Low-Fidelity Wireframes
 
-_In progress._
+Low-fidelity wireframes set the layout, content, and main interactions of each Version 1 screen before visual design. The yellow notes beside each screen describe the states the drawing doesn't show, such as loading, empty, and error states.
+
+### Collection (Home)
+
+![Low-Fidelity Collection](docs/design/low-fi/1-collection.png)
+
+### Stats
+
+![Low-Fidelity Stats](docs/design/low-fi/2-stats.png)
+
+### Search
+
+![Low-Fidelity Search](docs/design/low-fi/3-search.png)
+
+### Sign Up
+
+![Low-Fidelity Sign Up](docs/design/low-fi/4-sign-up.png)
+
+### Log In
+
+![Low-Fidelity Log In](docs/design/low-fi/5-log-in.png)
+
+The editable source is [docs/design/low-fi/low-fi-wireframes.excalidraw](docs/design/low-fi/low-fi-wireframes.excalidraw).
 
 ## High-Fidelity Mockups
 
@@ -183,7 +229,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Client scaffold (Vite, React, TypeScript, Vitest)
 - [x] Project outline
 - [x] User flow
-- [ ] Low-fidelity wireframes
+- [x] Low-fidelity wireframes
 - [ ] High-fidelity mockups
 
 ### M1: Game Collection

@@ -17,7 +17,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Fill in the project outline, sections 8–10 (data, tech stack, risks)
 - [x] Decide on persistence (decided: PostgreSQL with user accounts, at M3)
 - [x] User flow in Excalidraw (`docs/design/user-flow.excalidraw` + PNG)
-- [ ] Low-fi wireframes for each screen in the flow (`docs/design/low-fi/`)
+- [x] Low-fi wireframes for each screen in the flow (`docs/design/low-fi/`)
 - [ ] High-fi wireframes for each screen (`docs/design/high-fi/`)
 - [ ] Update the README with the overview, stack, and a link to the docs
 
