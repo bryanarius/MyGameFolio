@@ -1,0 +1,17 @@
+digraph MyGameFolio {
+ graph [rankdir=TB, bgcolor="white", pad="0.32", nodesep="0.38", ranksep="0.58", splines=ortho, fontname="DejaVu Sans", fontcolor="#14213A", fontsize=21, labelloc=t, label="MyGameFolio | Version 1 System Architecture", dpi=150];
+ node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#9AAFC3", penwidth=1.3, fillcolor="#F5F8FB", fontcolor="#192A40", margin="0.21,0.14"];
+ edge [color="#668196", penwidth=1.25, arrowsize=.7];
+ browser [label="PLAYER / BROWSER", fillcolor="#E8F3FD"];
+ react [label=<<B>client/ | React + TypeScript + Vite</B><BR/><FONT POINT-SIZE="9">UI, routing, state, game cards, filters</FONT><BR/><FONT POINT-SIZE="9">M1 collection with sample data | M2 derived stats</FONT>>, fillcolor="#DDF7F2", color="#369989"];
+ express [label=<<B>server/ | Node.js + Express + TypeScript</B><BR/><FONT POINT-SIZE="9">HTTPS JSON endpoints (M3)</FONT>>, fillcolor="#E2ECFB", color="#5485B9"];
+ routes [label=<<B>Routes + Controllers (M3)</B><BR/><FONT POINT-SIZE="9">auth | collection | games | stats</FONT>>];
+ services [label=<<B>Application Services (M3)</B><BR/><FONT POINT-SIZE="9">auth rules | collection ownership | IGDB mapping</FONT><BR/><FONT POINT-SIZE="9">stats can remain derived queries</FONT>>, fillcolor="#FFF2DA", color="#D2A14A"];
+ repo [label=<<B>Database Queries / Repositories</B><BR/><FONT POINT-SIZE="9">parameterized SQL | per-user access | transactions</FONT>>];
+ igdbservice [label=<<B>IGDB Service / Adapter</B><BR/><FONT POINT-SIZE="9">search | game detail | Twitch token (server only)</FONT>>, fillcolor="#FFF2DA", color="#D2A14A"];
+ db [shape=cylinder, label=<<B>PostgreSQL (M3)</B><BR/><FONT POINT-SIZE="9">users | games | collection_entries</FONT><BR/><FONT POINT-SIZE="9">genres | platforms | join tables</FONT>>, fillcolor="#E9E5FA", color="#8573B8"];
+ igdb [shape=box, style="rounded,filled", label=<<B>IGDB API</B><BR/><FONT POINT-SIZE="9">external game metadata (M3)</FONT>>, fillcolor="#E8F3FD",color="#5485B9"];
+ browser -> react [label="",]; react -> express [label="HTTPS/JSON, M3", fontsize=9]; express -> routes; routes -> services;
+ services -> repo; services -> igdbservice; repo -> db; igdbservice -> igdb;
+ {rank=same;repo;igdbservice} {rank=same;db;igdb}
+}
