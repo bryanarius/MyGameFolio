@@ -1,5 +1,5 @@
 digraph MyGameFolio {
- graph [rankdir=TB, bgcolor="white", pad="0.32", nodesep="0.38", ranksep="0.58", splines=ortho, fontname="DejaVu Sans", fontcolor="#14213A", fontsize=21, labelloc=t, label="MyGameFolio | Version 1 System Architecture", dpi=150];
+ graph [rankdir=TB, bgcolor="white", pad="0.32", nodesep="0.38", ranksep="0.58", splines=ortho, fontname="DejaVu Sans", fontcolor="#14213A", fontsize=21, labelloc=t, label="MyGameFolio | Version 1 System Architecture"];
  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#9AAFC3", penwidth=1.3, fillcolor="#F5F8FB", fontcolor="#192A40", margin="0.21,0.14"];
  edge [color="#668196", penwidth=1.25, arrowsize=.7];
  browser [label="PLAYER / BROWSER", fillcolor="#E8F3FD"];
