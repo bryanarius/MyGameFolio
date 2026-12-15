@@ -18,7 +18,8 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Decide on persistence (decided: PostgreSQL with user accounts, at M3)
 - [x] User flow in Excalidraw (`docs/design/user-flow.excalidraw` + PNG)
 - [x] Low-fi wireframes for each screen in the flow (`docs/design/low-fi/`)
-- [ ] High-fi wireframes for each screen (`docs/design/high-fi/`)
+- [x] High-fi mockups for each screen (`docs/design/high-fi/`, full file in Figma)
+- [x] Draft system architecture diagram and ERD (`docs/architecture/`)
 - [ ] Update the README with the overview, stack, and a link to the docs
 
 ## M1: Game Collection
@@ -40,7 +41,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 **Server and database**
 - [ ] Scaffold `server/` (Express + TypeScript + Vitest)
-- [ ] Database diagram (ERD) for users and collection games (`docs/architecture/`)
+- [ ] Review the draft ERD against the real IGDB data and update it (`docs/architecture/`)
 - [ ] Connect to PostgreSQL and create the tables
 - [ ] Decide on sessions or JWTs, and write down why
 
@@ -64,7 +65,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [ ] Add a search result to the collection
 
 **Ship it**
-- [ ] Architecture diagram: client ↔ server ↔ PostgreSQL and IGDB (`docs/architecture/`)
+- [ ] Update the architecture diagram to match what was built (`docs/architecture/`)
 - [ ] Deploy Version 1: client, server, and database, with credentials set as environment variables on the host
 - [ ] Add the live link to the README
 

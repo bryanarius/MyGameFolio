@@ -168,11 +168,67 @@ The editable source is [docs/design/low-fi/low-fi-wireframes.excalidraw](docs/de
 
 ## High-Fidelity Mockups
 
-_In progress._
+The high-fidelity mockups set the visual design for Version 1: a dark theme with coral actions and teal accents, applied to every screen in the user flow. They use the Version 1 decisions throughout: 1–10 ratings, four play statuses, and genre, platform, and status filters.
+
+### My Collection
+
+![High-Fidelity My Collection](docs/design/high-fi/1-collection.png)
+
+<details>
+<summary><strong>View the other 8 screens</strong></summary>
+
+### Gaming DNA (Stats)
+
+![High-Fidelity Gaming DNA](docs/design/high-fi/2-gaming-dna.png)
+
+### Discover (Search)
+
+![High-Fidelity Discover](docs/design/high-fi/3-discover.png)
+
+### Add Game
+
+![High-Fidelity Add Game](docs/design/high-fi/4-add-game.png)
+
+### Edit Game
+
+![High-Fidelity Edit Game](docs/design/high-fi/5-edit-game.png)
+
+### Empty Collection
+
+![High-Fidelity Empty Collection](docs/design/high-fi/6-empty-collection.png)
+
+### Sign In
+
+![High-Fidelity Sign In](docs/design/high-fi/7-sign-in.png)
+
+### Sign In Error
+
+![High-Fidelity Sign In Error](docs/design/high-fi/8-sign-in-error.png)
+
+### Sign Up
+
+![High-Fidelity Sign Up](docs/design/high-fi/9-sign-up.png)
+
+</details>
+
+The full design, including screens explored for later versions (landing page, dashboard, reviews, profile, AI Guide), is in **[Figma](https://www.figma.com/design/AoJqZqCnzEYoyzE4emaHYp/My-GameFolio)**. The [project outline](docs/planning/project-outline.md) defines what Version 1 includes.
 
 ## Architecture
 
-_Planned for M3, when the client, server, PostgreSQL, and IGDB are connected. M3 also adds the database diagram (ERD)._
+The planned Version 1 architecture: the browser only talks to the Express API, which runs SQL against PostgreSQL and is the only part that talks to IGDB, keeping the Twitch credentials on the server. Everything below the client arrives in M3.
+
+![MyGameFolio System Architecture](docs/architecture/mygamefolio-system.svg)
+
+<details>
+<summary><strong>View the database design (ERD)</strong></summary>
+
+The PostgreSQL schema is normalized for the Version 1 features: one shared `games` table cached from IGDB, genres and platforms in their own tables, and one collection entry per user and game, with checks for the four play statuses and 1–10 ratings.
+
+![MyGameFolio ERD](docs/architecture/mygamefolio-erd.svg)
+
+</details>
+
+More detail, including the data model and which decisions are still open, is in [docs/architecture](docs/architecture/README.md).
 
 ## From Concept to Production
 
@@ -240,7 +296,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Project outline
 - [x] User flow
 - [x] Low-fidelity wireframes
-- [ ] High-fidelity mockups
+- [x] High-fidelity mockups
 
 ### M1: Game Collection
 
@@ -327,4 +383,4 @@ Game data will be provided by **IGDB**.
 
 https://www.igdb.com/
 
-MyGameFolio is an educational portfolio project and is not affiliated with or endorsed by IGDB, Twitch, or any game publisher.
+MyGameFolio is an educational portfolio project and is not affiliated with or endorsed by IGDB, Twitch, or any game publisher. Game titles, cover art, and related trademarks shown in the mockups are the property of their respective owners.

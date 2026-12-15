@@ -146,22 +146,34 @@ Stored in PostgreSQL from M3 on. In M1–M2, the collection is sample data in th
 | Display name  | Yes       | The user                     |
 | Created at    | Yes       | The database                 |
 
-**Games in a collection** (one row per user and game)
+**Games** (shared by all users, cached from IGDB)
 
-| Field         | Required?                  | Comes from                     |
-| ------------- | -------------------------- | ------------------------------ |
-| User          | Yes                        | The logged-in user             |
-| IGDB game ID  | Yes                        | IGDB (sample data in M1)       |
-| Title         | Yes                        | IGDB                           |
-| Cover image   | No (some games lack one)   | IGDB                           |
-| Release year  | No (unreleased games)      | IGDB                           |
-| Genres        | Yes (can be an empty list) | IGDB                           |
-| Platforms     | Yes (can be an empty list) | IGDB                           |
-| Rating        | No (unrated is allowed)    | The user (1–10)                |
-| Play status   | Yes                        | The user (defaults to Backlog) |
-| Date added    | Yes                        | The database                   |
+| Field        | Required?                  | Comes from |
+| ------------ | -------------------------- | ---------- |
+| ID           | Yes                        | The database |
+| IGDB game ID | Yes (unique)               | IGDB (sample data in M1) |
+| Title        | Yes                        | IGDB |
+| Cover image  | No (some games lack one)   | IGDB |
+| Release date | No (unreleased games)      | IGDB |
+| Summary      | No                         | IGDB |
+| Genres       | Can be none                | IGDB, stored in a `genres` table |
+| Platforms    | Can be none                | IGDB, stored in a `platforms` table |
 
-A user can't add the same game twice (user + IGDB game ID is unique).
+**Collection entries** (one row per user and game)
+
+| Field       | Required?               | Comes from |
+| ----------- | ----------------------- | ---------- |
+| User        | Yes                     | The logged-in user |
+| Game        | Yes                     | A row in Games |
+| Played on   | No                      | The user (one of the game's platforms) |
+| Rating      | No (unrated is allowed) | The user (1–10) |
+| Play status | Yes                     | The user (defaults to Backlog) |
+| Notes       | No (stretch goal)       | The user |
+| Date added  | Yes                     | The database |
+
+A user can't add the same game twice (user + game is unique). Storing each game once, instead of copying its details into every user's collection, means IGDB data is updated in one place.
+
+The full schema, with column types and constraints, is in [docs/architecture/data-model.md](../architecture/data-model.md).
 
 Stats in M2 are **calculated from this data**, not stored, so they can never get out of sync with the collection.
 
