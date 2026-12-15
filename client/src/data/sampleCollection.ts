@@ -1,0 +1,128 @@
+import type { CollectionEntry } from '../types/collection'
+
+// Sample collection for M1–M2, before the real data comes from the server in M3.
+// It matches the My Collection mockup: two games in each status.
+// igdbId values are placeholders until IGDB search exists.
+
+export const sampleCollection: CollectionEntry[] = [
+  {
+    id: 'entry-1',
+    game: {
+      igdbId: 1001,
+      title: 'Resident Evil Requiem',
+      coverUrl: null,
+      releaseYear: 2026,
+      genres: ['Horror', 'Action'],
+      platforms: ['PS5', 'Xbox', 'PC'],
+    },
+    status: 'playing',
+    rating: 8,
+    notes: 'The atmosphere and story have been great so far.',
+    addedAt: '2026-12-10',
+  },
+  {
+    id: 'entry-2',
+    game: {
+      igdbId: 1002,
+      title: 'Pragmata',
+      coverUrl: null,
+      releaseYear: 2026,
+      genres: ['Adventure', 'Shooter'],
+      platforms: ['PS5', 'Xbox', 'PC'],
+    },
+    status: 'backlog',
+    rating: null,
+    notes: null,
+    addedAt: '2026-12-08',
+  },
+  {
+    id: 'entry-3',
+    game: {
+      igdbId: 1003,
+      title: 'Fortnite',
+      coverUrl: null,
+      releaseYear: 2017,
+      genres: ['Shooter'],
+      platforms: ['PS5', 'Xbox', 'Switch', 'PC'],
+    },
+    status: 'playing',
+    rating: 7,
+    notes: null,
+    addedAt: '2026-11-30',
+  },
+  {
+    id: 'entry-4',
+    game: {
+      igdbId: 1004,
+      title: 'Marvel Rivals',
+      coverUrl: null,
+      releaseYear: 2024,
+      genres: ['Shooter', 'Action'],
+      platforms: ['PS5', 'Xbox', 'PC'],
+    },
+    status: 'completed',
+    rating: 9,
+    notes: null,
+    addedAt: '2026-11-21',
+  },
+  {
+    id: 'entry-5',
+    game: {
+      igdbId: 1005,
+      title: '007 First Light',
+      coverUrl: null,
+      releaseYear: 2026,
+      genres: ['Action', 'Adventure'],
+      platforms: ['PS5', 'Xbox', 'PC'],
+    },
+    status: 'dropped',
+    rating: 5,
+    notes: null,
+    addedAt: '2026-11-15',
+  },
+  {
+    id: 'entry-6',
+    game: {
+      igdbId: 1006,
+      title: 'Grand Theft Auto VI',
+      coverUrl: null,
+      releaseYear: 2026,
+      genres: ['Action', 'Adventure'],
+      platforms: ['PS5', 'Xbox'],
+    },
+    status: 'dropped',
+    rating: 6,
+    notes: null,
+    addedAt: '2026-11-02',
+  },
+  {
+    id: 'entry-7',
+    game: {
+      igdbId: 1007,
+      title: 'The Legend of Zelda: Ocarina of Time',
+      coverUrl: null,
+      releaseYear: 1998,
+      genres: ['Adventure', 'RPG'],
+      platforms: ['Switch'],
+    },
+    status: 'completed',
+    rating: 10,
+    notes: null,
+    addedAt: '2026-10-20',
+  },
+  {
+    id: 'entry-8',
+    game: {
+      igdbId: 1008,
+      title: 'Marvel’s Wolverine',
+      coverUrl: null,
+      releaseYear: 2026,
+      genres: ['Action', 'Adventure'],
+      platforms: ['PS5'],
+    },
+    status: 'backlog',
+    rating: null,
+    notes: null,
+    addedAt: '2026-10-05',
+  },
+]
