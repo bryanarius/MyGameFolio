@@ -300,9 +300,10 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 ### M1: Game Collection
 
-- [ ] Collection list from static data
-- [ ] Filtering
+- [x] Collection list from static data
+- [x] Filtering
 - [ ] Rating with immutable state updates
+- [ ] Deploy the client with a live link
 
 ### M2: Preference Analytics
 
@@ -384,3 +385,11 @@ Game data will be provided by **IGDB**.
 https://www.igdb.com/
 
 MyGameFolio is an educational portfolio project and is not affiliated with or endorsed by IGDB, Twitch, or any game publisher. Game titles, cover art, and related trademarks shown in the mockups are the property of their respective owners.
+
+---
+
+# License
+
+© 2026 bryanarius. All rights reserved.
+
+This repository is public for portfolio review. No license is granted to copy, modify, distribute, or use the code.
