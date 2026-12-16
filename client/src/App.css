@@ -114,8 +114,28 @@
   font-size: 13px;
 }
 
-.card-rating {
+.card-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
   margin-top: auto;
+  padding-top: 8px;
+}
+
+.card-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--accent);
+}
+
+.card-controls select {
+  padding: 6px 8px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text-strong);
+  background: var(--bg);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
 }

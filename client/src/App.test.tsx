@@ -11,6 +11,11 @@ function visibleTitles() {
     .map((heading) => heading.textContent)
 }
 
+// Each card also has a "Status" dropdown, so look for filters only inside the filter bar.
+function filter(name: 'Genre' | 'Platform' | 'Status') {
+  return within(screen.getByRole('group', { name: 'Filter collection' })).getByLabelText(name)
+}
+
 describe('App filtering', () => {
   it('shows all 8 games at first', () => {
     render(<App />)
@@ -22,7 +27,7 @@ describe('App filtering', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.selectOptions(screen.getByLabelText('Status'), 'dropped')
+    await user.selectOptions(filter('Status'), 'dropped')
 
     expect(visibleTitles()).toEqual(['007 First Light', 'Grand Theft Auto VI'])
     expect(screen.getByText('Showing 2 of 8 games')).toBeInTheDocument()
@@ -32,14 +37,40 @@ describe('App filtering', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.selectOptions(screen.getByLabelText('Genre'), 'RPG')
-    await user.selectOptions(screen.getByLabelText('Status'), 'dropped')
+    await user.selectOptions(filter('Genre'), 'RPG')
+    await user.selectOptions(filter('Status'), 'dropped')
 
     expect(screen.getByText('No games match these filters.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
 
     expect(visibleTitles()).toHaveLength(8)
-    expect(screen.getByLabelText('Genre')).toHaveValue('')
+    expect(filter('Genre')).toHaveValue('')
+  })
+})
+
+describe('App rating and status', () => {
+  it('keeps a new rating after it is chosen', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '9')
+
+    expect(screen.getByLabelText('Rating for Pragmata')).toHaveValue('9')
+  })
+
+  it('moves a game between status filters when its status changes', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.selectOptions(filter('Status'), 'playing')
+    expect(visibleTitles()).toEqual(['Resident Evil Requiem', 'Fortnite'])
+
+    // Changing Fortnite to Completed removes it from the "Playing" view.
+    await user.selectOptions(screen.getByLabelText('Status for Fortnite'), 'completed')
+    expect(visibleTitles()).toEqual(['Resident Evil Requiem'])
+
+    await user.selectOptions(filter('Status'), 'completed')
+    expect(visibleTitles()).toContain('Fortnite')
   })
 })

@@ -13,7 +13,7 @@ interface CollectionFiltersBarProps {
 // changes through `onChange`. The parent (App) owns the state.
 export function CollectionFiltersBar({ filters, genres, platforms, onChange }: CollectionFiltersBarProps) {
   return (
-    <div className="filters">
+    <div className="filters" role="group" aria-label="Filter collection">
       <label>
         Genre
         <select

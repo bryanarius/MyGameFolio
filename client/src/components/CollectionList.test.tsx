@@ -1,34 +1,51 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { CollectionList } from './CollectionList'
 import { sampleCollection } from '../data/sampleCollection'
 
+function renderList(entries = sampleCollection) {
+  const onRatingChange = vi.fn()
+  const onStatusChange = vi.fn()
+  render(<CollectionList entries={entries} onRatingChange={onRatingChange} onStatusChange={onStatusChange} />)
+  return { onRatingChange, onStatusChange }
+}
+
 describe('CollectionList', () => {
   it('renders one list item per collection entry', () => {
-    render(<CollectionList entries={sampleCollection} />)
-
+    renderList()
     const list = screen.getByRole('list', { name: 'Your collection' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(sampleCollection.length)
   })
 
   it('shows every game title as a heading', () => {
-    render(<CollectionList entries={sampleCollection} />)
-
+    renderList()
     for (const entry of sampleCollection) {
       expect(screen.getByRole('heading', { name: entry.game.title })).toBeInTheDocument()
     }
   })
 
-  it('shows "Not rated" for games without a rating', () => {
-    render(<CollectionList entries={sampleCollection} />)
+  it('shows each game’s current rating, with unrated games on "Not rated"', () => {
+    renderList()
+    expect(screen.getByLabelText('Rating for Resident Evil Requiem')).toHaveValue('8')
+    expect(screen.getByLabelText('Rating for Pragmata')).toHaveValue('')
+  })
 
-    const unrated = sampleCollection.filter((entry) => entry.rating === null).length
-    expect(screen.getAllByText('Not rated')).toHaveLength(unrated)
+  it('reports rating and status changes with the entry id', async () => {
+    const user = userEvent.setup()
+    const { onRatingChange, onStatusChange } = renderList()
+
+    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '6')
+    await user.selectOptions(screen.getByLabelText('Status for Pragmata'), 'playing')
+    await user.selectOptions(screen.getByLabelText('Rating for Fortnite'), '')
+
+    expect(onRatingChange).toHaveBeenCalledWith('entry-2', 6)
+    expect(onStatusChange).toHaveBeenCalledWith('entry-2', 'playing')
+    expect(onRatingChange).toHaveBeenCalledWith('entry-3', null)
   })
 
   it('renders an empty list without crashing', () => {
-    render(<CollectionList entries={[]} />)
-
+    renderList([])
     expect(screen.queryAllByRole('listitem')).toHaveLength(0)
   })
 })
