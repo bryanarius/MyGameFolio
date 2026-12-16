@@ -27,9 +27,9 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Render the collection as a list
 - [x] Component test: the list renders every game
 - [x] Filter the collection by genre, platform, and play status
-- [ ] Rate a game from 1 to 10 with an immutable state update
-- [ ] Set a game's play status (Playing, Completed, Backlog, Dropped)
-- [ ] Tests for filtering, rating, and play status
+- [x] Rate a game from 1 to 10 with an immutable state update
+- [x] Set a game's play status (Playing, Completed, Backlog, Dropped)
+- [x] Tests for filtering, rating, and play status
 - [ ] Deploy the client to a static host and add the live link to the README
 
 ## M2: Preference Analytics

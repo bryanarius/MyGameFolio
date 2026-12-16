@@ -302,7 +302,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 - [x] Collection list from static data
 - [x] Filtering
-- [ ] Rating with immutable state updates
+- [x] Rating with immutable state updates
 - [ ] Deploy the client with a live link
 
 ### M2: Preference Analytics
