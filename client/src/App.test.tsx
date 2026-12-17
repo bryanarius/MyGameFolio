@@ -3,6 +3,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 
+type TabLabel = 'All Games' | 'Playing' | 'Completed' | 'Backlog' | 'Dropped'
+
 function visibleTitles() {
   const list = screen.queryByRole('list', { name: 'Your collection' })
   if (!list) return []
@@ -11,10 +13,44 @@ function visibleTitles() {
     .map((heading) => heading.textContent)
 }
 
-// Each card also has a "Status" dropdown, so look for filters only inside the filter bar.
-function filter(name: 'Genre' | 'Platform' | 'Status') {
+// Each card has its own dropdowns too, so look for filters only inside the filter bar.
+function filter(name: 'Genre' | 'Platform') {
   return within(screen.getByRole('group', { name: 'Filter collection' })).getByLabelText(name)
 }
+
+function statusTabs() {
+  return within(screen.getByRole('group', { name: 'Filter by status' }))
+}
+
+// A tab's name includes its count, like "Dropped 2".
+function statusTab(label: TabLabel) {
+  return statusTabs().getByRole('button', { name: new RegExp(`^${label} \\d+$`) })
+}
+
+// Reads a stat tile's number by its label: <dt>Playing</dt><dd>2</dd>.
+function statValue(label: string) {
+  const term = screen.getAllByRole('term').find((element) => element.textContent === label)
+  return term?.nextElementSibling?.textContent
+}
+
+describe('App layout', () => {
+  it('shows the page heading with All Games selected', () => {
+    render(<App />)
+
+    expect(screen.getByRole('heading', { level: 1, name: 'My Collection' })).toBeInTheDocument()
+    expect(statusTab('All Games')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('shows the right number on every stat tile', () => {
+    render(<App />)
+
+    expect(statValue('Games saved')).toBe('8')
+    expect(statValue('Playing')).toBe('2')
+    expect(statValue('Completed')).toBe('2')
+    expect(statValue('Backlog')).toBe('2')
+    expect(statValue('Dropped')).toBe('2')
+  })
+})
 
 describe('App filtering', () => {
   it('shows all 8 games at first', () => {
@@ -23,14 +59,57 @@ describe('App filtering', () => {
     expect(screen.getByText('Showing 8 of 8 games')).toBeInTheDocument()
   })
 
-  it('narrows the list when a filter is chosen', async () => {
+  it('narrows the list when a status tab is chosen, and marks only that tab as pressed', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.selectOptions(filter('Status'), 'dropped')
+    await user.click(statusTab('Dropped'))
 
+    expect(statusTabs().getAllByRole('button', { pressed: true })).toEqual([statusTab('Dropped')])
     expect(visibleTitles()).toEqual(['007 First Light', 'Grand Theft Auto VI'])
-    expect(screen.getByText('Showing 2 of 8 games')).toBeInTheDocument()
+  })
+
+  it('announces the new count to screen readers', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(statusTab('Dropped'))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 2 of 8 games')
+  })
+
+  it('keeps the other filters when one changes', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(statusTab('Playing'))
+    await user.selectOptions(filter('Platform'), 'Switch')
+    expect(visibleTitles()).toEqual(['Fortnite'])
+
+    await user.selectOptions(filter('Genre'), 'Shooter')
+    expect(statusTab('Playing')).toHaveAttribute('aria-pressed', 'true')
+    expect(filter('Platform')).toHaveValue('Switch')
+    expect(visibleTitles()).toEqual(['Fortnite'])
+  })
+
+  it('shows every game again when each filter goes back to "All"', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(statusTab('Dropped'))
+    expect(visibleTitles()).toHaveLength(2)
+    await user.click(statusTab('All Games'))
+    expect(visibleTitles()).toHaveLength(8)
+
+    await user.selectOptions(filter('Genre'), 'RPG')
+    expect(visibleTitles()).toHaveLength(1)
+    await user.selectOptions(filter('Genre'), 'All genres')
+    expect(visibleTitles()).toHaveLength(8)
+
+    await user.selectOptions(filter('Platform'), 'Switch')
+    expect(visibleTitles()).toHaveLength(2)
+    await user.selectOptions(filter('Platform'), 'All platforms')
+    expect(visibleTitles()).toHaveLength(8)
   })
 
   it('shows a message and a Clear filters button when nothing matches', async () => {
@@ -38,7 +117,7 @@ describe('App filtering', () => {
     render(<App />)
 
     await user.selectOptions(filter('Genre'), 'RPG')
-    await user.selectOptions(filter('Status'), 'dropped')
+    await user.click(statusTab('Dropped'))
 
     expect(screen.getByText('No games match these filters.')).toBeInTheDocument()
 
@@ -46,6 +125,7 @@ describe('App filtering', () => {
 
     expect(visibleTitles()).toHaveLength(8)
     expect(filter('Genre')).toHaveValue('')
+    expect(statusTab('All Games')).toHaveAttribute('aria-pressed', 'true')
   })
 })
 
@@ -59,18 +139,65 @@ describe('App rating and status', () => {
     expect(screen.getByLabelText('Rating for Pragmata')).toHaveValue('9')
   })
 
-  it('moves a game between status filters when its status changes', async () => {
+  it('clears a rating', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.selectOptions(filter('Status'), 'playing')
+    await user.selectOptions(screen.getByLabelText('Rating for Fortnite'), 'Not rated')
+
+    expect(screen.getByLabelText('Rating for Fortnite')).toHaveValue('')
+  })
+
+  it('moves a game between status tabs and updates every count', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(statusTab('Playing'))
     expect(visibleTitles()).toEqual(['Resident Evil Requiem', 'Fortnite'])
 
     // Changing Fortnite to Completed removes it from the "Playing" view.
     await user.selectOptions(screen.getByLabelText('Status for Fortnite'), 'completed')
     expect(visibleTitles()).toEqual(['Resident Evil Requiem'])
 
-    await user.selectOptions(filter('Status'), 'completed')
+    expect(statusTab('Playing')).toHaveAccessibleName('Playing 1')
+    expect(statusTab('Completed')).toHaveAccessibleName('Completed 3')
+    expect(statValue('Playing')).toBe('1')
+    expect(statValue('Completed')).toBe('3')
+    expect(statValue('Games saved')).toBe('8')
+
+    await user.click(statusTab('Completed'))
     expect(visibleTitles()).toContain('Fortnite')
+  })
+})
+
+describe('App keyboard focus', () => {
+  it('moves focus to the results count when a card leaves the current view', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(statusTab('Playing'))
+    await user.selectOptions(screen.getByLabelText('Status for Fortnite'), 'completed')
+
+    expect(screen.getByRole('status')).toHaveFocus()
+  })
+
+  it('leaves focus on the dropdown when the card stays in view', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.selectOptions(screen.getByLabelText('Status for Fortnite'), 'completed')
+
+    expect(screen.getByLabelText('Status for Fortnite')).toHaveFocus()
+  })
+
+  it('moves focus to the results count after clearing filters', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.selectOptions(filter('Genre'), 'RPG')
+    await user.click(statusTab('Dropped'))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+    expect(screen.getByRole('status')).toHaveFocus()
   })
 })

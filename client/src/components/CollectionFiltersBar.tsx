@@ -1,6 +1,4 @@
-import { PLAY_STATUSES } from '../types/collection'
 import type { CollectionFilters } from '../lib/filterCollection'
-import { isPlayStatus, STATUS_LABELS } from '../lib/playStatus'
 
 interface CollectionFiltersBarProps {
   filters: CollectionFilters
@@ -11,6 +9,7 @@ interface CollectionFiltersBarProps {
 
 // A controlled component: it shows whatever `filters` it's given and reports
 // changes through `onChange`. The parent (App) owns the state.
+// Status is filtered by the StatusTabs above, so this bar handles genre and platform.
 export function CollectionFiltersBar({ filters, genres, platforms, onChange }: CollectionFiltersBarProps) {
   return (
     <div className="filters" role="group" aria-label="Filter collection">
@@ -39,24 +38,6 @@ export function CollectionFiltersBar({ filters, genres, platforms, onChange }: C
           {platforms.map((platform) => (
             <option key={platform} value={platform}>
               {platform}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label>
-        Status
-        <select
-          value={filters.status ?? ''}
-          onChange={(event) => {
-            const value = event.target.value
-            onChange({ ...filters, status: isPlayStatus(value) ? value : null })
-          }}
-        >
-          <option value="">All statuses</option>
-          {PLAY_STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {STATUS_LABELS[status]}
             </option>
           ))}
         </select>

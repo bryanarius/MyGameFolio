@@ -44,6 +44,22 @@ describe('CollectionList', () => {
     expect(onRatingChange).toHaveBeenCalledWith('entry-3', null)
   })
 
+  it('shows the status badge, and "TBA" when there is no release year', () => {
+    const [entry] = sampleCollection
+    renderList([{ ...entry, status: 'dropped', game: { ...entry.game, releaseYear: null } }])
+
+    // The status dropdown also contains "Dropped", so ignore its options.
+    expect(screen.getByText('Dropped', { ignore: 'option' })).toBeInTheDocument()
+    expect(screen.getByText('Horror, Action · TBA')).toBeInTheDocument()
+  })
+
+  it('shows only the year when a game has no genres or platforms', () => {
+    const [entry] = sampleCollection
+    renderList([{ ...entry, game: { ...entry.game, genres: [], platforms: [] } }])
+
+    expect(screen.getByText('2026')).toBeInTheDocument()
+  })
+
   it('renders an empty list without crashing', () => {
     renderList([])
     expect(screen.queryAllByRole('listitem')).toHaveLength(0)
