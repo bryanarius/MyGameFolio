@@ -1,0 +1,14 @@
+# Render Blueprint: describes how to deploy MyGameFolio.
+# The Express server and PostgreSQL database get added here in M3.
+services:
+  - type: web
+    name: mygamefolio
+    runtime: static
+    # Paths below are relative to client/, and only changes in client/ redeploy.
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      # Vite and Vitest need Node 22.12 or newer.
+      - key: NODE_VERSION
+        value: 22.23.2
