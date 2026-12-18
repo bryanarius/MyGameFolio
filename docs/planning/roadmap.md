@@ -20,7 +20,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Low-fi wireframes for each screen in the flow (`docs/design/low-fi/`)
 - [x] High-fi mockups for each screen (`docs/design/high-fi/`, full file in Figma)
 - [x] Draft system architecture diagram and ERD (`docs/architecture/`)
-- [ ] Update the README with the overview, stack, and a link to the docs
+- [x] Update the README with the overview, stack, and a link to the docs
 
 ## M1: Game Collection
 - [x] `Game` type and static collection data
@@ -30,7 +30,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Rate a game from 1 to 10 with an immutable state update
 - [x] Set a game's play status (Playing, Completed, Backlog, Dropped)
 - [x] Tests for filtering, rating, and play status
-- [ ] Deploy the client to a static host and add the live link to the README
+- [x] Deploy the client to a static host and add the live link to the README
 
 ## M2: Preference Analytics
 - [ ] Derive stats from the collection (counts, averages, top rated)

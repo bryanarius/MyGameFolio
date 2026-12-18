@@ -2,9 +2,17 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-> 🚧 **Status:** Version 1, Phase 0: planning and design. The client is set up with Vite, React, TypeScript, and Vitest. See the [roadmap](#roadmap).
+> 🚧 **Status:** Version 1 in progress, with the first milestone live at [mygamefolio.onrender.com](https://mygamefolio.onrender.com). You can filter, rate, and update a sample game collection. Preference analytics is next. See the [roadmap](#roadmap).
 >
 > **Version 1** is the foundation: a game collection, preference analytics, user accounts with PostgreSQL, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
+
+---
+
+# Live Demo
+
+https://mygamefolio.onrender.com
+
+The demo uses a sample collection, and changes reset when you refresh. Accounts and saved collections arrive in M3.
 
 ---
 
@@ -29,10 +37,9 @@ The project is a portfolio application that shows modern full-stack and AI appli
 
 # Screenshots
 
-_Coming once the first screens are built._
+## My Collection
 
-<!-- ## Collection
-![MyGameFolio Collection](docs/screenshots/collection.png) -->
+![MyGameFolio My Collection](docs/screenshots/collection.png)
 
 ---
 
@@ -92,7 +99,7 @@ Tests are written alongside each feature, starting at M1.
 
 # Design & Architecture Process
 
-MyGameFolio is being planned and designed before development.
+MyGameFolio was planned and designed before development.
 
 ## Project Outline
 
@@ -261,6 +268,7 @@ Production Deployment
 | AI                 | LLM with tool calling and streaming (planned) |
 | Testing            | Vitest, React Testing Library                |
 | Linting            | ESLint, typescript-eslint                    |
+| Hosting            | Render                                       |
 | Package Management | npm                                          |
 | Version Control    | Git & GitHub                                 |
 
@@ -290,7 +298,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 ## 🚧 Version 1: Foundation
 
-### 🚧 Phase 0: Planning and Design
+### ✅ Phase 0: Planning and Design
 
 - [x] Client scaffold (Vite, React, TypeScript, Vitest)
 - [x] Project outline
@@ -298,12 +306,12 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Low-fidelity wireframes
 - [x] High-fidelity mockups
 
-### M1: Game Collection
+### ✅ M1: Game Collection
 
 - [x] Collection list from static data
 - [x] Filtering
 - [x] Rating with immutable state updates
-- [ ] Deploy the client with a live link
+- [x] Deploy the client with a live link
 
 ### M2: Preference Analytics
 
