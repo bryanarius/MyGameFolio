@@ -3,26 +3,27 @@
   border-bottom: 1px solid var(--surface-border);
 }
 
+/* The mockup header is wider than the page content: 48px from each edge. */
 .site-header-inner {
-  max-width: 1230px;
+  max-width: 1440px;
+  min-height: 88px;
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 18px 24px;
+  padding: 14px 48px;
   display: flex;
   align-items: center;
   gap: 32px;
 }
 
 .logo {
-  font-size: 24px;
-  font-weight: 800;
-  font-style: italic;
-  color: var(--text-strong);
-  text-decoration: none;
-  letter-spacing: -0.5px;
+  display: block;
+  flex-shrink: 0;
 }
 
-.logo span {
-  color: var(--accent);
+.logo img {
+  display: block;
+  width: auto;
+  height: 58px;
 }
 
 /* Auto margins on the nav itself center it and push the profile pill right. */
@@ -32,10 +33,12 @@
 
 .nav-links {
   display: flex;
-  gap: 40px;
+  gap: 60px;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 17px;
+  white-space: nowrap;
 }
 
 .nav-links a,
@@ -49,26 +52,42 @@
 }
 
 .nav-links .nav-soon {
-  opacity: 0.55;
   cursor: default;
+}
+
+.nav-links .nav-later {
+  opacity: 0.55;
 }
 
 .profile-pill {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 16px 8px 8px;
+  gap: 12px;
+  min-width: 198px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 8px 14px 8px 10px;
   background: var(--surface);
   border: 1px solid var(--surface-border);
   border-radius: 12px;
   color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.profile-name {
+  flex: 1;
+}
+
+.chevron {
+  color: var(--text);
 }
 
 .avatar {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--action);
   color: var(--bg);
@@ -363,12 +382,22 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-@media (max-width: 860px) {
-  /* Logo and profile share the first row; the nav gets its own row below. */
+/* Below 1220px the full header no longer fits on one row:
+   logo and profile share the first row, and the nav gets its own row below. */
+@media (max-width: 1220px) {
   .site-header-inner {
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 16px;
+    padding: 12px 24px;
+  }
+
+  .logo img {
+    height: 44px;
+  }
+
+  .profile-pill {
+    min-width: 0;
   }
 
   .site-header nav {
@@ -380,7 +409,9 @@ a:focus-visible {
     flex-wrap: wrap;
     gap: 8px 24px;
   }
+}
 
+@media (max-width: 860px) {
   .page h1 {
     font-size: 40px;
   }
@@ -393,5 +424,16 @@ a:focus-visible {
   .stat:nth-child(4) {
     padding-left: 0;
     border-left: none;
+  }
+}
+
+/* On phones, the profile pill shrinks to just the avatar so it fits beside the logo. */
+@media (max-width: 480px) {
+  .logo img {
+    height: 32px;
+  }
+
+  .profile-name {
+    display: none;
   }
 }

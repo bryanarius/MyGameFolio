@@ -15,6 +15,14 @@ describe('SiteHeader', () => {
     expect(nav.getByText('Discover')).toBeInTheDocument()
   })
 
+  it('shows the logo with alt text as the home link', () => {
+    render(<SiteHeader />)
+
+    expect(screen.getByRole('link', { name: 'MyGameFolio' })).toContainElement(
+      screen.getByRole('img', { name: 'MyGameFolio' }),
+    )
+  })
+
   it('never reloads the page, which would erase unsaved ratings', () => {
     render(<SiteHeader />)
 
