@@ -41,7 +41,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 ## M3: Server, Accounts, and Game Search (Express + PostgreSQL + IGDB)
 
 **Server and database**
-- [ ] Scaffold `server/` (Express + TypeScript + Vitest)
+- [x] Scaffold `server/` (Express + TypeScript + Vitest)
 - [ ] Review the draft ERD against the real IGDB data and update it (`docs/architecture/`)
 - [ ] Connect to PostgreSQL and create the tables
 - [ ] Decide on sessions or JWTs, and write down why (a future mobile app will use the same API)
@@ -58,9 +58,9 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [ ] Logged-out visitors see the sample collection
 
 **IGDB search**
-- [ ] Keep the Twitch credentials in env vars and fetch an IGDB access token
-- [ ] Game search route that proxies IGDB
-- [ ] Error handling for the route (bad input, IGDB down, rate limits)
+- [x] Keep the Twitch credentials in env vars and fetch an IGDB access token
+- [x] Game search route that proxies IGDB
+- [x] Error handling for the route (bad input, IGDB down, rate limits)
 - [ ] Search UI with loading and error states
 - [ ] Cancel stale searches with AbortController
 - [ ] Add a search result to the collection
