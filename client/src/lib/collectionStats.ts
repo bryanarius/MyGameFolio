@@ -1,5 +1,8 @@
 import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
 
+// Every stat is calculated from the collection when it's needed, never stored,
+// so the numbers can't drift out of sync with the games (see docs/architecture).
+
 // Counts entries per status. Every status starts at 0, so statuses with no
 // games still show up (the stat tiles and tabs always list all four).
 export function countByStatus(entries: CollectionEntry[]): Record<PlayStatus, number> {
@@ -8,4 +11,54 @@ export function countByStatus(entries: CollectionEntry[]): Record<PlayStatus, nu
     counts[entry.status] += 1
   }
   return counts
+}
+
+// Average of the rated games only: an unrated game isn't a 0.
+// Returns null when nothing is rated, so the UI can show "—" instead of NaN.
+export function averageRating(entries: CollectionEntry[]): number | null {
+  const ratings = entries.flatMap((entry) => (entry.rating === null ? [] : [entry.rating]))
+  if (ratings.length === 0) return null
+  return ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+}
+
+// Share of the collection that's completed, from 0 to 1. Null for an empty collection.
+export function completionRate(entries: CollectionEntry[]): number | null {
+  if (entries.length === 0) return null
+  return entries.filter((entry) => entry.status === 'completed').length / entries.length
+}
+
+export interface CountedValue {
+  name: string
+  count: number
+}
+
+// A game can have several genres, so one game can count toward more than one.
+// Sorted by count (highest first), then by name so ties have a stable order.
+function countValues(entries: CollectionEntry[], getValues: (entry: CollectionEntry) => string[]): CountedValue[] {
+  const counts = new Map<string, number>()
+  for (const entry of entries) {
+    for (const value of getValues(entry)) {
+      counts.set(value, (counts.get(value) ?? 0) + 1)
+    }
+  }
+  return [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+}
+
+export function countByGenre(entries: CollectionEntry[]): CountedValue[] {
+  return countValues(entries, (entry) => entry.game.genres)
+}
+
+export function countByPlatform(entries: CollectionEntry[]): CountedValue[] {
+  return countValues(entries, (entry) => entry.game.platforms)
+}
+
+// Highest-rated games first; ties go alphabetically. Unrated games are left out.
+// toSorted returns a new array, so the collection itself is never reordered.
+export function topRated(entries: CollectionEntry[], limit = 5): CollectionEntry[] {
+  return entries
+    .filter((entry) => entry.rating !== null)
+    .toSorted((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || a.game.title.localeCompare(b.game.title))
+    .slice(0, limit)
 }
