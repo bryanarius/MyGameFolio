@@ -124,7 +124,8 @@
 /* ---------- Stat tiles ---------- */
 .stats {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   margin: 48px 0 0;
   padding-bottom: 28px;
   border-bottom: 1px solid var(--surface-border);
@@ -374,6 +375,135 @@
   border-radius: 10px;
 }
 
+/* ---------- Gaming DNA ---------- */
+.dna-empty {
+  margin-top: 48px;
+}
+
+.dna-panels {
+  display: grid;
+  grid-template-columns: 15fr 8fr;
+  gap: 24px;
+  margin: 28px 0 24px;
+}
+
+.panel {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 16px;
+}
+
+.panel h2 {
+  margin-bottom: 4px;
+  font-size: 24px;
+}
+
+.panel > p {
+  font-size: 14px;
+}
+
+.panel > .panel-note {
+  margin-top: 20px;
+  font-size: 12px;
+}
+
+.bar-list {
+  display: grid;
+  gap: 18px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bar-name {
+  color: var(--text-strong);
+}
+
+.bar-track {
+  flex-basis: 100%;
+  height: 10px;
+  overflow: hidden;
+  background: var(--surface-border);
+  border-radius: 999px;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+/* Cycles through the mockup's colors. */
+.bar-list li:nth-child(5n + 2) .bar-fill {
+  background: var(--action);
+}
+.bar-list li:nth-child(5n + 3) .bar-fill {
+  background: #f2b65a;
+}
+.bar-list li:nth-child(5n + 4) .bar-fill {
+  background: #a99bff;
+}
+.bar-list li:nth-child(5n) .bar-fill {
+  background: #82a4ff;
+}
+
+.top-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 20px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-game {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+
+.top-game .cover {
+  flex-shrink: 0;
+  width: 84px;
+  height: 112px;
+}
+
+.top-game .cover-placeholder {
+  font-size: 26px;
+}
+
+.top-game h3 {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.top-game-rating {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.top-game-genres {
+  font-size: 13px;
+}
+
+.page-description a {
+  color: var(--accent);
+}
+
 /* ---------- Focus and small screens ---------- */
 button:focus-visible,
 select:focus-visible,
@@ -417,8 +547,13 @@ a:focus-visible {
   }
 
   .stats {
+    grid-auto-flow: row;
     grid-template-columns: repeat(3, 1fr);
     row-gap: 24px;
+  }
+
+  .dna-panels {
+    grid-template-columns: 1fr;
   }
 
   .stat:nth-child(4) {
@@ -435,5 +570,20 @@ a:focus-visible {
 
   .profile-name {
     display: none;
+  }
+
+  /* Two stat tiles per row, with a divider only between them. */
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .stat:nth-child(even) {
+    padding-left: 20px;
+    border-left: 1px solid var(--surface-border);
   }
 }

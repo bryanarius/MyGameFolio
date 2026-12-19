@@ -1,0 +1,104 @@
+import { useRef, useState } from 'react'
+import { StatTiles } from '../components/StatTiles'
+import { StatusTabs } from '../components/StatusTabs'
+import { CollectionFiltersBar } from '../components/CollectionFiltersBar'
+import { CollectionList } from '../components/CollectionList'
+import { usePageTitle } from '../hooks/usePageTitle'
+import {
+  filterCollection,
+  getFilterOptions,
+  hasActiveFilters,
+  NO_FILTERS,
+  type CollectionFilters,
+} from '../lib/filterCollection'
+import { countByStatus } from '../lib/collectionStats'
+import { STATUS_LABELS } from '../lib/playStatus'
+import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
+
+interface CollectionPageProps {
+  collection: CollectionEntry[]
+  onRatingChange: (id: string, rating: number | null) => void
+  onStatusChange: (id: string, status: PlayStatus) => void
+}
+
+export function CollectionPage({ collection, onRatingChange, onStatusChange }: CollectionPageProps) {
+  usePageTitle('My Collection')
+  const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
+  const resultsCountRef = useRef<HTMLParagraphElement>(null)
+
+  // Derived during render, not stored in state, so they can never get out of sync.
+  const { genres, platforms } = getFilterOptions(collection)
+  const statusCounts = countByStatus(collection)
+  const visibleEntries = filterCollection(collection, filters)
+
+  // When the control someone just used is about to disappear, the browser would
+  // drop keyboard focus back to the top of the page. The results count is always
+  // on the page, so focus goes there instead.
+  function focusResultsCount() {
+    resultsCountRef.current?.focus({ preventScroll: true })
+  }
+
+  function handleStatusChange(id: string, status: PlayStatus) {
+    onStatusChange(id, status)
+    const leavesCurrentView = filters.status !== null && filters.status !== status
+    if (leavesCurrentView) focusResultsCount()
+  }
+
+  function handleClearFilters() {
+    setFilters(NO_FILTERS)
+    focusResultsCount()
+  }
+
+  return (
+    <main className="page">
+      <p className="breadcrumb">Your space / My collection</p>
+      <h1>My Collection</h1>
+      <p className="page-description">
+        Your games, in one place. Keep playing, revisit favorites, or plan what’s next.
+      </p>
+
+      <StatTiles
+        stats={[
+          { label: 'Games saved', value: collection.length },
+          ...PLAY_STATUSES.map((status) => ({ label: STATUS_LABELS[status], value: statusCounts[status] })),
+        ]}
+      />
+
+      <StatusTabs
+        selected={filters.status}
+        total={collection.length}
+        counts={statusCounts}
+        onSelect={(status) => setFilters({ ...filters, status })}
+      />
+
+      <div className="toolbar">
+        <CollectionFiltersBar filters={filters} genres={genres} platforms={platforms} onChange={setFilters} />
+        {/* role="status" makes screen readers announce the new count after filtering. */}
+        <p className="results-count" role="status" tabIndex={-1} ref={resultsCountRef}>
+          Showing {visibleEntries.length} of {collection.length} games
+        </p>
+      </div>
+
+      {visibleEntries.length > 0 ? (
+        <CollectionList
+          entries={visibleEntries}
+          onRatingChange={onRatingChange}
+          onStatusChange={handleStatusChange}
+        />
+      ) : (
+        <div className="empty-state">
+          <p>No games match these filters.</p>
+          {hasActiveFilters(filters) && (
+            <button type="button" onClick={handleClearFilters}>
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
+
+      <p className="sample-note">
+        Sample collection. Changes last until you refresh; saved collections arrive with accounts in M3.
+      </p>
+    </main>
+  )
+}

@@ -1,33 +1,39 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { SiteHeader } from './SiteHeader'
 
+function renderHeader(path = '/') {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <SiteHeader />
+    </MemoryRouter>,
+  )
+  return within(screen.getByRole('navigation', { name: 'Main' }))
+}
+
 describe('SiteHeader', () => {
-  it('links only to the current page, because the others are not built yet', () => {
-    render(<SiteHeader />)
+  it('links only to pages that exist', () => {
+    const nav = renderHeader()
 
-    const nav = within(screen.getByRole('navigation', { name: 'Main' }))
-    const links = nav.getAllByRole('link')
-
-    expect(links).toHaveLength(1)
-    expect(links[0]).toHaveAccessibleName('My Collection')
-    expect(links[0]).toHaveAttribute('aria-current', 'page')
+    expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['My Collection', 'Gaming DNA'])
     expect(nav.getByText('Discover')).toBeInTheDocument()
   })
 
-  it('shows the logo with alt text as the home link', () => {
-    render(<SiteHeader />)
+  it.each([
+    ['/', 'My Collection'],
+    ['/gaming-dna', 'Gaming DNA'],
+  ])('marks only the current page on %s', (path, current) => {
+    const nav = renderHeader(path)
 
-    expect(screen.getByRole('link', { name: 'MyGameFolio' })).toContainElement(
-      screen.getByRole('img', { name: 'MyGameFolio' }),
-    )
+    expect(nav.getAllByRole('link', { current: 'page' }).map((link) => link.textContent)).toEqual([current])
   })
 
-  it('never reloads the page, which would erase unsaved ratings', () => {
-    render(<SiteHeader />)
+  it('shows the logo with alt text as the home link', () => {
+    renderHeader()
 
-    for (const link of screen.getAllByRole('link')) {
-      expect(link).toHaveAttribute('href', '#top')
-    }
+    const home = screen.getByRole('link', { name: 'MyGameFolio' })
+    expect(home).toHaveAttribute('href', '/')
+    expect(home).toContainElement(screen.getByRole('img', { name: 'MyGameFolio' }))
   })
 })

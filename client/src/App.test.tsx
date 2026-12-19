@@ -1,9 +1,19 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import App from './App'
 
 type TabLabel = 'All Games' | 'Playing' | 'Completed' | 'Backlog' | 'Dropped'
+
+// MemoryRouter keeps the URL in memory, so each test can start on any page.
+function renderApp(path = '/') {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
 
 function visibleTitles() {
   const list = screen.queryByRole('list', { name: 'Your collection' })
@@ -35,14 +45,14 @@ function statValue(label: string) {
 
 describe('App layout', () => {
   it('shows the page heading with All Games selected', () => {
-    render(<App />)
+    renderApp()
 
     expect(screen.getByRole('heading', { level: 1, name: 'My Collection' })).toBeInTheDocument()
     expect(statusTab('All Games')).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('shows the right number on every stat tile', () => {
-    render(<App />)
+    renderApp()
 
     expect(statValue('Games saved')).toBe('8')
     expect(statValue('Playing')).toBe('2')
@@ -54,14 +64,14 @@ describe('App layout', () => {
 
 describe('App filtering', () => {
   it('shows all 8 games at first', () => {
-    render(<App />)
+    renderApp()
     expect(visibleTitles()).toHaveLength(8)
     expect(screen.getByText('Showing 8 of 8 games')).toBeInTheDocument()
   })
 
   it('narrows the list when a status tab is chosen, and marks only that tab as pressed', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.click(statusTab('Dropped'))
 
@@ -71,7 +81,7 @@ describe('App filtering', () => {
 
   it('announces the new count to screen readers', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.click(statusTab('Dropped'))
 
@@ -80,7 +90,7 @@ describe('App filtering', () => {
 
   it('keeps the other filters when one changes', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.click(statusTab('Playing'))
     await user.selectOptions(filter('Platform'), 'Switch')
@@ -94,7 +104,7 @@ describe('App filtering', () => {
 
   it('shows every game again when each filter goes back to "All"', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.click(statusTab('Dropped'))
     expect(visibleTitles()).toHaveLength(2)
@@ -114,7 +124,7 @@ describe('App filtering', () => {
 
   it('shows a message and a Clear filters button when nothing matches', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.selectOptions(filter('Genre'), 'RPG')
     await user.click(statusTab('Dropped'))
@@ -132,7 +142,7 @@ describe('App filtering', () => {
 describe('App rating and status', () => {
   it('keeps a new rating after it is chosen', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '9')
 
@@ -141,7 +151,7 @@ describe('App rating and status', () => {
 
   it('clears a rating', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.selectOptions(screen.getByLabelText('Rating for Fortnite'), 'Not rated')
 
@@ -150,7 +160,7 @@ describe('App rating and status', () => {
 
   it('moves a game between status tabs and updates every count', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.click(statusTab('Playing'))
     expect(visibleTitles()).toEqual(['Resident Evil Requiem', 'Fortnite'])
@@ -173,7 +183,7 @@ describe('App rating and status', () => {
 describe('App keyboard focus', () => {
   it('moves focus to the results count when a card leaves the current view', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.click(statusTab('Playing'))
     await user.selectOptions(screen.getByLabelText('Status for Fortnite'), 'completed')
@@ -183,7 +193,7 @@ describe('App keyboard focus', () => {
 
   it('leaves focus on the dropdown when the card stays in view', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.selectOptions(screen.getByLabelText('Status for Fortnite'), 'completed')
 
@@ -192,12 +202,56 @@ describe('App keyboard focus', () => {
 
   it('moves focus to the results count after clearing filters', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    renderApp()
 
     await user.selectOptions(filter('Genre'), 'RPG')
     await user.click(statusTab('Dropped'))
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
 
     expect(screen.getByRole('status')).toHaveFocus()
+  })
+})
+
+describe('App navigation', () => {
+  it('shows a changed rating and status on the Gaming DNA page', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '10')
+    await user.selectOptions(screen.getByLabelText('Status for Pragmata'), 'completed')
+    await user.click(screen.getByRole('link', { name: 'Gaming DNA' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Your Gaming DNA' })).toBeInTheDocument()
+    expect(statValue('Completed')).toBe('3')
+    expect(statValue('Average rating')).toBe('7.9') // 55 over 7 rated games
+  })
+
+  it('keeps changes after going to another page and back', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '10')
+    await user.click(screen.getByRole('link', { name: 'Gaming DNA' }))
+    await user.click(screen.getByRole('link', { name: 'MyGameFolio' }))
+
+    expect(screen.getByLabelText('Rating for Pragmata')).toHaveValue('10')
+  })
+
+  it('sets the browser tab title for each page', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    expect(document.title).toBe('My Collection | MyGameFolio')
+
+    await user.click(screen.getByRole('link', { name: 'Gaming DNA' }))
+    expect(document.title).toBe('Gaming DNA | MyGameFolio')
+  })
+
+  it('shows a 404 page with a link home for an unknown URL', async () => {
+    const user = userEvent.setup()
+    renderApp('/nope')
+
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Go to My Collection' }))
+    expect(visibleTitles()).toHaveLength(8)
   })
 })
