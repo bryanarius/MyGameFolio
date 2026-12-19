@@ -36,7 +36,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Derive stats from the collection (counts, averages, top rated)
 - [x] Unit tests for the stat functions
 - [x] Analytics view that shows the stats (Gaming DNA page, with React Router)
-- [ ] Sort the collection
+- [x] Sort the collection
 
 ## M3: Server, Accounts, and Game Search (Express + PostgreSQL + IGDB)
 

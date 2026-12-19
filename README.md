@@ -2,7 +2,7 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-> 🚧 **Status:** Version 1 in progress, with the first milestone live at [mygamefolio.onrender.com](https://mygamefolio.onrender.com). You can filter, rate, and update a sample game collection. Preference analytics is next. See the [roadmap](#roadmap).
+> 🚧 **Status:** Version 1 in progress, with the first two milestones live at [mygamefolio.onrender.com](https://mygamefolio.onrender.com). You can filter, sort, rate, and update a sample game collection, and see what it says about your taste on the Gaming DNA page. The server, accounts, and game search are next. See the [roadmap](#roadmap).
 >
 > **Version 1** is the foundation: a game collection, preference analytics, user accounts with PostgreSQL, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
 
@@ -261,7 +261,7 @@ Production Deployment
 
 | Layer              | Technology                                   |
 | ------------------ | -------------------------------------------- |
-| Frontend           | React, TypeScript, Vite                      |
+| Frontend           | React, TypeScript, React Router, Vite        |
 | Backend            | Node.js, Express, TypeScript (planned)       |
 | Database           | PostgreSQL (planned)                         |
 | External API       | IGDB (planned)                               |
@@ -313,9 +313,9 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Rating with immutable state updates
 - [x] Deploy the client with a live link
 
-### M2: Preference Analytics
+### ✅ M2: Preference Analytics
 
-- [ ] Derived stats, grouping, and sorting
+- [x] Derived stats, grouping, and sorting
 
 ### M3: Server, Accounts, And Game Search
 
