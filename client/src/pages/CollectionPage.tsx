@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { StatTiles } from '../components/StatTiles'
 import { StatusTabs } from '../components/StatusTabs'
 import { CollectionFiltersBar } from '../components/CollectionFiltersBar'
+import { SortSelect } from '../components/SortSelect'
 import { CollectionList } from '../components/CollectionList'
 import { usePageTitle } from '../hooks/usePageTitle'
 import {
@@ -11,6 +12,7 @@ import {
   NO_FILTERS,
   type CollectionFilters,
 } from '../lib/filterCollection'
+import { sortCollection, type SortOption } from '../lib/sortCollection'
 import { countByStatus } from '../lib/collectionStats'
 import { STATUS_LABELS } from '../lib/playStatus'
 import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
@@ -24,12 +26,13 @@ interface CollectionPageProps {
 export function CollectionPage({ collection, onRatingChange, onStatusChange }: CollectionPageProps) {
   usePageTitle('My Collection')
   const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
+  const [sort, setSort] = useState<SortOption>('added')
   const resultsCountRef = useRef<HTMLParagraphElement>(null)
 
   // Derived during render, not stored in state, so they can never get out of sync.
   const { genres, platforms } = getFilterOptions(collection)
   const statusCounts = countByStatus(collection)
-  const visibleEntries = filterCollection(collection, filters)
+  const visibleEntries = sortCollection(filterCollection(collection, filters), sort)
 
   // When the control someone just used is about to disappear, the browser would
   // drop keyboard focus back to the top of the page. The results count is always
@@ -72,7 +75,10 @@ export function CollectionPage({ collection, onRatingChange, onStatusChange }: C
       />
 
       <div className="toolbar">
-        <CollectionFiltersBar filters={filters} genres={genres} platforms={platforms} onChange={setFilters} />
+        <div className="toolbar-controls">
+          <CollectionFiltersBar filters={filters} genres={genres} platforms={platforms} onChange={setFilters} />
+          <SortSelect value={sort} onChange={setSort} />
+        </div>
         {/* role="status" makes screen readers announce the new count after filtering. */}
         <p className="results-count" role="status" tabIndex={-1} ref={resultsCountRef}>
           Showing {visibleEntries.length} of {collection.length} games

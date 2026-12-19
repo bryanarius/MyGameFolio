@@ -255,3 +255,38 @@ describe('App navigation', () => {
     expect(visibleTitles()).toHaveLength(8)
   })
 })
+
+describe('App sorting', () => {
+  it('shows the most recently added games first by default', () => {
+    renderApp()
+
+    expect(screen.getByLabelText('Sort by')).toHaveValue('added')
+    expect(visibleTitles().slice(0, 2)).toEqual(['Resident Evil Requiem', 'Pragmata'])
+  })
+
+  it('sorts the filtered games, and keeps the sort when filters are cleared', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.selectOptions(filter('Platform'), 'Switch')
+    await user.selectOptions(screen.getByLabelText('Sort by'), 'Highest rated')
+    expect(visibleTitles()).toEqual(['The Legend of Zelda: Ocarina of Time', 'Fortnite'])
+
+    await user.click(statusTab('Dropped'))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByLabelText('Sort by')).toHaveValue('rating')
+    expect(visibleTitles()[0]).toBe('The Legend of Zelda: Ocarina of Time')
+  })
+
+  it('moves a game to its new place when its rating changes', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.selectOptions(screen.getByLabelText('Sort by'), 'Highest rated')
+    expect(visibleTitles().slice(-2)).toEqual(['Marvel’s Wolverine', 'Pragmata'])
+
+    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '10')
+    expect(visibleTitles()[0]).toBe('Pragmata')
+    expect(screen.getByLabelText('Rating for Pragmata')).toHaveFocus()
+  })
+})
