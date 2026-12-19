@@ -29,7 +29,7 @@
 
 ## Still to decide
 
-1. Sessions or JWTs, and how password reset works (stretch goal).
+1. Sessions or JWTs, and how password reset works (stretch goal). A React Native app may use the same API later, and browser cookies are more awkward there, so the choice should work for both.
 2. Database access and migration tooling.
 3. Whether a user can add the same game more than once for different platforms. Current design: one entry per user and game.
 4. Whether a wishlist becomes a status or a separate feature after Version 1.

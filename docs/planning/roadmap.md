@@ -33,9 +33,9 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Deploy the client to a static host and add the live link to the README
 
 ## M2: Preference Analytics
-- [ ] Derive stats from the collection (counts, averages, top rated)
-- [ ] Unit tests for the stat functions
-- [ ] Analytics view that shows the stats
+- [x] Derive stats from the collection (counts, averages, top rated)
+- [x] Unit tests for the stat functions
+- [x] Analytics view that shows the stats (Gaming DNA page, with React Router)
 - [ ] Sort the collection
 
 ## M3: Server, Accounts, and Game Search (Express + PostgreSQL + IGDB)
@@ -44,7 +44,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [ ] Scaffold `server/` (Express + TypeScript + Vitest)
 - [ ] Review the draft ERD against the real IGDB data and update it (`docs/architecture/`)
 - [ ] Connect to PostgreSQL and create the tables
-- [ ] Decide on sessions or JWTs, and write down why
+- [ ] Decide on sessions or JWTs, and write down why (a future mobile app will use the same API)
 
 **Accounts**
 - [ ] Sign-up route with password hashing and validation
@@ -92,3 +92,9 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [ ] End-to-end test of the main user flow
 - [ ] Deploy Version 2 and confirm the LLM API key is set only on the server
 - [ ] Final architecture diagram and README with screenshots
+
+---
+
+# Ideas for Later
+
+- **Mobile app with React Native,** after Version 1 is live. It would share the Express API, the types, and the logic in `client/src/lib/`. Components, styles, and navigation would be rebuilt for mobile.

@@ -97,7 +97,7 @@ Front end only, using built-in sample data.
 - **Social sign-in (Google, Discord, etc.).** Email and password accounts cover the MVP. Third-party sign-in adds OAuth setup for each provider.
 - **Email verification.** The MVP doesn't send email; a stretch goal covers password reset.
 - **Social features** (public profiles, sharing, following, comments). They aren't part of the core idea of a personal collection.
-- **Mobile app.** The web app will be responsive, so it works on a phone browser.
+- **Mobile app.** The web app will be responsive, so it works on a phone browser. A React Native app is an idea for after Version 1 (see the [roadmap](roadmap.md)).
 - **Importing from Steam, PlayStation, or other stores.** Every store has a different API and its own auth. Possibly a future stretch goal.
 
 ## 6. User Stories
