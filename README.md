@@ -2,7 +2,7 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-> 🚧 **Status:** Version 1 in progress, with the first two milestones live at [mygamefolio.onrender.com](https://mygamefolio.onrender.com). You can filter, sort, rate, and update a sample game collection, and see what it says about your taste on the Gaming DNA page. The server, accounts, and game search are next. See the [roadmap](#roadmap).
+> 🚧 **Status:** Version 1 in progress, with the first two milestones live at [mygamefolio.onrender.com](https://mygamefolio.onrender.com). You can search real games through the Express API and IGDB, add them to a sample collection, filter, sort, and rate it, and see what it says about your taste on the Gaming DNA page. Accounts and saved collections are next. See the [roadmap](#roadmap).
 >
 > **Version 1** is the foundation: a game collection, preference analytics, user accounts with PostgreSQL, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
 
@@ -264,7 +264,7 @@ Production Deployment
 | Frontend           | React, TypeScript, React Router, Vite        |
 | Backend            | Node.js, Express, TypeScript (in progress)   |
 | Database           | PostgreSQL (planned)                         |
-| External API       | IGDB (planned)                               |
+| External API       | IGDB                                         |
 | AI                 | LLM with tool calling and streaming (planned) |
 | Testing            | Vitest, React Testing Library, Supertest     |
 | Linting            | ESLint, typescript-eslint                    |
@@ -323,7 +323,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [ ] Sign up, log in, and log out
 - [ ] Collections saved per user
 - [x] Backend proxy for IGDB
-- [ ] Search with loading, error, and cancellation handling
+- [x] Search with loading, error, and cancellation handling
 - [ ] Deploy Version 1 with a live link
 
 ## Version 2: AI Layer
@@ -356,37 +356,34 @@ git clone https://github.com/bryanarius/MyGameFolio.git
 cd MyGameFolio
 ```
 
-## 2. Start the Client
+## 2. Install and Configure
 
 ```bash
-cd client
-npm install
-npm run dev
+npm run setup
+cp server/.env.example server/.env
 ```
 
-## 3. Start the Server
+IGDB uses Twitch accounts, so register an app in the [Twitch developer console](https://dev.twitch.tv/console) and put its Client ID and Client Secret in `server/.env`.
 
-The client doesn't use the server yet, so this step is optional for now. In a second terminal, from the repo root:
-
-```bash
-cd server
-npm install
-cp .env.example .env
-```
-
-IGDB uses Twitch accounts, so register an app in the [Twitch developer console](https://dev.twitch.tv/console) and put its Client ID and Client Secret in `.env`. Then start the server:
+## 3. Start the Client and Server
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000/api/games/search?q=zelda to see search results as JSON.
+This starts both: the site at http://localhost:5173 and the API at http://localhost:3000. Press Ctrl+C to stop them.
 
 ---
 
 # Running Tests
 
-Run `npm test` in `client/` or `server/`.
+Run every test once from the repo root:
+
+```bash
+npm test
+```
+
+Or run `npm test` inside `client/` or `server/` to rerun tests as you edit.
 
 ---
 
