@@ -23,5 +23,6 @@ export interface CollectionEntry {
   /** 1–10, or null when the player hasn't rated the game. */
   rating: number | null
   notes: string | null
+  /** An ISO date or date and time, like 2026-12-20 or 2026-12-20T15:04:05.000Z. */
   addedAt: string
 }

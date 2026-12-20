@@ -5,7 +5,7 @@ import logo from '../assets/logo.png'
 // matches the mockups without linking anywhere broken. Version 2 features
 // are dimmed, as in the mockups.
 const NAV_ITEMS = [
-  { label: 'Discover', to: null, comingIn: 'M3' },
+  { label: 'Discover', to: '/discover', comingIn: null },
   { label: 'My Collection', to: '/', comingIn: null },
   { label: 'Gaming DNA', to: '/gaming-dna', comingIn: null },
   { label: 'AI Guide (V2)', to: null, comingIn: 'Version 2' },

@@ -1,0 +1,163 @@
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import App from '../App'
+import { sampleCollection } from '../data/sampleCollection'
+import type { Game } from '../types/collection'
+
+const celeste: Game = {
+  igdbId: 26226,
+  title: 'Celeste',
+  coverUrl: null,
+  releaseYear: 2018,
+  genres: ['Platform'],
+  platforms: ['Switch'],
+}
+
+const fetchMock = vi.fn<typeof fetch>()
+const found = (...games: Game[]) => Response.json({ games })
+
+beforeEach(() => {
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+function setup() {
+  render(
+    <MemoryRouter initialEntries={['/discover']}>
+      <App />
+    </MemoryRouter>,
+  )
+  return { user: userEvent.setup(), input: screen.getByLabelText('Search by title') }
+}
+
+const resultTitles = async () =>
+  within(await screen.findByRole('list', { name: 'Search results' }))
+    .getAllByRole('heading')
+    .map((heading) => heading.textContent)
+
+describe('DiscoverPage', () => {
+  it('searches once after typing stops, then shows the results', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user, input } = setup()
+
+    await user.type(input, 'celeste')
+    expect(screen.getByRole('status')).toHaveTextContent('Searching…')
+
+    expect(await resultTitles()).toEqual(['Celeste'])
+    expect(screen.getByRole('status')).toHaveTextContent('1 game found')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/games/search?q=celeste')
+  })
+
+  it('does not search for a single character', async () => {
+    const { user, input } = setup()
+
+    await user.type(input, 'c')
+    await new Promise((resolve) => setTimeout(resolve, 400))
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent('Results update as you type.')
+  })
+
+  it('cancels an old search, so a slow answer cannot replace a newer one', async () => {
+    let answerOld: (response: Response) => void = () => {}
+    fetchMock.mockImplementationOnce(() => new Promise((resolve) => (answerOld = resolve)))
+    fetchMock.mockResolvedValueOnce(found({ ...celeste, igdbId: 2, title: 'Hades' }))
+    const { user, input } = setup()
+
+    await user.type(input, 'celeste')
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    await user.clear(input)
+    await user.type(input, 'hades')
+    expect(await resultTitles()).toEqual(['Hades'])
+    expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true)
+
+    answerOld(found(celeste))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(await resultTitles()).toEqual(['Hades'])
+  })
+
+  it('explains the wait when a search is slow', async () => {
+    vi.useFakeTimers()
+    try {
+      fetchMock.mockImplementation(() => new Promise(() => {}))
+      const { input } = setup()
+      fireEvent.change(input, { target: { value: 'celeste' } })
+
+      await act(() => vi.advanceTimersByTimeAsync(3999))
+      expect(screen.getByRole('status')).toHaveTextContent('Searching…')
+      await act(() => vi.advanceTimersByTimeAsync(1))
+      expect(screen.getByRole('status')).toHaveTextContent('The server may be waking up')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('says so when nothing is found', async () => {
+    fetchMock.mockResolvedValue(found())
+    const { user, input } = setup()
+
+    await user.type(input, 'zzqqxx')
+
+    expect(await screen.findByText('No games found. Try a different title.')).toBeInTheDocument()
+  })
+
+  it('shows the server’s error message, and Try again repeats the search', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: 'Too many searches at once.' }, { status: 503 }))
+    fetchMock.mockResolvedValueOnce(found(celeste))
+    const { user, input } = setup()
+
+    await user.type(input, 'celeste')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many searches at once.')
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await resultTitles()).toEqual(['Celeste'])
+  })
+
+  it.each([
+    ['there is no connection', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['the answer is a web page instead of JSON', () => Promise.resolve(new Response('<!doctype html>'))],
+  ])('shows a friendly message when %s', async (_case, answer) => {
+    fetchMock.mockImplementationOnce(answer)
+    const { user, input } = setup()
+
+    await user.type(input, 'celeste')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t reach game search.')
+  })
+
+  it('adds a game to the collection as Backlog, once', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user, input } = setup()
+
+    await user.type(input, 'celeste')
+    await user.click(await screen.findByRole('button', { name: 'Add Celeste to collection' }))
+
+    const button = screen.getByRole('button', { name: 'In collection: Celeste' })
+    expect(button).toHaveFocus()
+    await user.click(button)
+
+    await user.click(screen.getByRole('link', { name: 'My Collection' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 9 of 9 games')
+    expect(screen.getByLabelText('Status for Celeste')).toHaveValue('backlog')
+    // It sorts first, because "Recently added" is the default.
+    expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Celeste')
+  })
+
+  it('marks games that are already in the collection', async () => {
+    const { game } = sampleCollection[0]
+    fetchMock.mockResolvedValue(found(game, celeste))
+    const { user, input } = setup()
+
+    await user.type(input, 'resident')
+
+    expect(await screen.findByRole('button', { name: `In collection: ${game.title}` })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add Celeste to collection' })).toBeInTheDocument()
+  })
+})

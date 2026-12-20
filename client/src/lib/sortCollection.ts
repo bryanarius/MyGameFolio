@@ -26,7 +26,7 @@ function descendingNullsLast(a: number | null, b: number | null): number {
 const byTitle = (a: CollectionEntry, b: CollectionEntry) => a.game.title.localeCompare(b.game.title)
 
 // One compare function per option. Each falls back to the title, so ties keep
-// a predictable order. addedAt is an ISO date (YYYY-MM-DD), which sorts as text.
+// a predictable order. addedAt is an ISO date, which sorts as text.
 const COMPARE: Record<SortOption, (a: CollectionEntry, b: CollectionEntry) => number> = {
   added: (a, b) => b.addedAt.localeCompare(a.addedAt) || byTitle(a, b),
   rating: (a, b) => descendingNullsLast(a.rating, b.rating) || byTitle(a, b),

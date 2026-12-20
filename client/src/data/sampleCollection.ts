@@ -2,18 +2,21 @@ import type { CollectionEntry } from '../types/collection'
 
 // Sample collection for M1–M2, before the real data comes from the server in M3.
 // It matches the My Collection mockup: two games in each status.
-// igdbId values are placeholders until IGDB search exists.
+// The IDs and covers are real ones from IGDB, so Discover can tell which games are
+// already in the collection.
+
+const cover = (imageId: string) => `https://images.igdb.com/igdb/image/upload/t_cover_big/${imageId}.jpg`
 
 export const sampleCollection: CollectionEntry[] = [
   {
     id: 'entry-1',
     game: {
-      igdbId: 1001,
+      igdbId: 347668,
       title: 'Resident Evil Requiem',
-      coverUrl: null,
+      coverUrl: cover('cobmj0'),
       releaseYear: 2026,
       genres: ['Horror', 'Action'],
-      platforms: ['PS5', 'Xbox', 'PC'],
+      platforms: ['PS5', 'Xbox Series X|S', 'PC'],
     },
     status: 'playing',
     rating: 8,
@@ -23,12 +26,12 @@ export const sampleCollection: CollectionEntry[] = [
   {
     id: 'entry-2',
     game: {
-      igdbId: 1002,
+      igdbId: 134612,
       title: 'Pragmata',
-      coverUrl: null,
+      coverUrl: cover('cobxnx'),
       releaseYear: 2026,
       genres: ['Adventure', 'Shooter'],
-      platforms: ['PS5', 'Xbox', 'PC'],
+      platforms: ['PS5', 'Xbox Series X|S', 'PC'],
     },
     status: 'backlog',
     rating: null,
@@ -38,12 +41,12 @@ export const sampleCollection: CollectionEntry[] = [
   {
     id: 'entry-3',
     game: {
-      igdbId: 1003,
+      igdbId: 1905,
       title: 'Fortnite',
-      coverUrl: null,
+      coverUrl: cover('codvcy'),
       releaseYear: 2017,
       genres: ['Shooter'],
-      platforms: ['PS5', 'Xbox', 'Switch', 'PC'],
+      platforms: ['PS5', 'Xbox Series X|S', 'Switch', 'PC'],
     },
     status: 'playing',
     rating: 7,
@@ -53,12 +56,12 @@ export const sampleCollection: CollectionEntry[] = [
   {
     id: 'entry-4',
     game: {
-      igdbId: 1004,
+      igdbId: 294041,
       title: 'Marvel Rivals',
-      coverUrl: null,
+      coverUrl: cover('codxci'),
       releaseYear: 2024,
       genres: ['Shooter', 'Action'],
-      platforms: ['PS5', 'Xbox', 'PC'],
+      platforms: ['PS5', 'Xbox Series X|S', 'PC'],
     },
     status: 'completed',
     rating: 9,
@@ -68,12 +71,12 @@ export const sampleCollection: CollectionEntry[] = [
   {
     id: 'entry-5',
     game: {
-      igdbId: 1005,
+      igdbId: 141114,
       title: '007 First Light',
-      coverUrl: null,
+      coverUrl: cover('coaoiz'),
       releaseYear: 2026,
       genres: ['Action', 'Adventure'],
-      platforms: ['PS5', 'Xbox', 'PC'],
+      platforms: ['PS5', 'Xbox Series X|S', 'PC'],
     },
     status: 'dropped',
     rating: 5,
@@ -83,12 +86,12 @@ export const sampleCollection: CollectionEntry[] = [
   {
     id: 'entry-6',
     game: {
-      igdbId: 1006,
+      igdbId: 52189,
       title: 'Grand Theft Auto VI',
-      coverUrl: null,
+      coverUrl: cover('cocv1v'),
       releaseYear: 2026,
       genres: ['Action', 'Adventure'],
-      platforms: ['PS5', 'Xbox'],
+      platforms: ['PS5', 'Xbox Series X|S'],
     },
     status: 'dropped',
     rating: 6,
@@ -98,9 +101,9 @@ export const sampleCollection: CollectionEntry[] = [
   {
     id: 'entry-7',
     game: {
-      igdbId: 1007,
+      igdbId: 1029,
       title: 'The Legend of Zelda: Ocarina of Time',
-      coverUrl: null,
+      coverUrl: cover('co3nnx'),
       releaseYear: 1998,
       genres: ['Adventure', 'RPG'],
       platforms: ['Switch'],
@@ -113,9 +116,9 @@ export const sampleCollection: CollectionEntry[] = [
   {
     id: 'entry-8',
     game: {
-      igdbId: 1008,
+      igdbId: 168667,
       title: 'Marvel’s Wolverine',
-      coverUrl: null,
+      coverUrl: cover('cob5mk'),
       releaseYear: 2026,
       genres: ['Action', 'Adventure'],
       platforms: ['PS5'],

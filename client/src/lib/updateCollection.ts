@@ -1,4 +1,4 @@
-import type { CollectionEntry, PlayStatus } from '../types/collection'
+import type { CollectionEntry, Game, PlayStatus } from '../types/collection'
 
 export const MIN_RATING = 1
 export const MAX_RATING = 10
@@ -29,4 +29,16 @@ export function updateStatus(
   status: PlayStatus,
 ): CollectionEntry[] {
   return entries.map((entry) => (entry.id === id ? { ...entry, status } : entry))
+}
+
+// Adds a game as Backlog and unrated. A game can only be in a collection once, so
+// adding it again changes nothing. The id and date come from the caller, which
+// keeps this function pure: the same input always gives the same result.
+export function addGame(
+  entries: CollectionEntry[],
+  game: Game,
+  { id, addedAt }: { id: string; addedAt: string },
+): CollectionEntry[] {
+  if (entries.some((entry) => entry.game.igdbId === game.igdbId)) return entries
+  return [...entries, { id, game, status: 'backlog', rating: null, notes: null, addedAt }]
 }

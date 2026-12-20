@@ -16,12 +16,17 @@ describe('SiteHeader', () => {
   it('links only to pages that exist', () => {
     const nav = renderHeader()
 
-    expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(['My Collection', 'Gaming DNA'])
-    expect(nav.getByText('Discover')).toBeInTheDocument()
+    expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Discover',
+      'My Collection',
+      'Gaming DNA',
+    ])
+    expect(nav.getByText('AI Guide (V2)')).toBeInTheDocument()
   })
 
   it.each([
     ['/', 'My Collection'],
+    ['/discover', 'Discover'],
     ['/gaming-dna', 'Gaming DNA'],
   ])('marks only the current page on %s', (path, current) => {
     const nav = renderHeader(path)

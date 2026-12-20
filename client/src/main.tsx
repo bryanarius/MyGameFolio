@@ -4,6 +4,10 @@ import { BrowserRouter } from 'react-router'
 import './index.css'
 import App from './App.tsx'
 
+// The free server sleeps when nobody uses it. Asking for anything wakes it up, so it's
+// more likely to be ready by the time someone searches. The answer doesn't matter.
+fetch('/api/health').catch(() => {})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>

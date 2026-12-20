@@ -95,7 +95,7 @@ describe('countByGenre and countByPlatform', () => {
   it('matches the sample collection', () => {
     expect(countByPlatform(sampleCollection)).toEqual([
       { name: 'PS5', count: 7 },
-      { name: 'Xbox', count: 6 },
+      { name: 'Xbox Series X|S', count: 6 },
       { name: 'PC', count: 5 },
       { name: 'Switch', count: 2 },
     ])

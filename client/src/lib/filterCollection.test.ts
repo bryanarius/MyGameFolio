@@ -49,7 +49,7 @@ describe('getFilterOptions', () => {
   it('lists each genre and platform once, sorted', () => {
     const { genres, platforms } = getFilterOptions(sampleCollection)
     expect(genres).toEqual(['Action', 'Adventure', 'Horror', 'RPG', 'Shooter'])
-    expect(platforms).toEqual(['PC', 'PS5', 'Switch', 'Xbox'])
+    expect(platforms).toEqual(['PC', 'PS5', 'Switch', 'Xbox Series X|S'])
   })
 })
 

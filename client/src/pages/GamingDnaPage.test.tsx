@@ -31,7 +31,12 @@ describe('GamingDnaPage', () => {
       'Horror 13%',
       'RPG 13%',
     ])
-    expect(itemTexts('Your platforms')).toEqual(['PS5 7 games', 'Xbox 6 games', 'PC 5 games', 'Switch 2 games'])
+    expect(itemTexts('Your platforms')).toEqual([
+      'PS5 7 games',
+      'Xbox Series X|S 6 games',
+      'PC 5 games',
+      'Switch 2 games',
+    ])
   })
 
   it('lists the four highest-rated games in order', () => {

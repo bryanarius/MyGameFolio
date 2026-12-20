@@ -61,9 +61,9 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Keep the Twitch credentials in env vars and fetch an IGDB access token
 - [x] Game search route that proxies IGDB
 - [x] Error handling for the route (bad input, IGDB down, rate limits)
-- [ ] Search UI with loading and error states
-- [ ] Cancel stale searches with AbortController
-- [ ] Add a search result to the collection
+- [x] Search UI with loading and error states
+- [x] Cancel stale searches with AbortController
+- [x] Add a search result to the collection
 
 **Ship it**
 - [ ] Update the architecture diagram to match what was built (`docs/architecture/`)

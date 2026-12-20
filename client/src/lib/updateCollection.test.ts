@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { updateRating, updateStatus, isValidRating } from './updateCollection'
+import { addGame, updateRating, updateStatus, isValidRating } from './updateCollection'
 import { sampleCollection } from '../data/sampleCollection'
 
 const find = (entries: typeof sampleCollection, id: string) => entries.find((entry) => entry.id === id)
@@ -60,5 +60,22 @@ describe('isValidRating', () => {
     expect(isValidRating(10)).toBe(true)
     expect(isValidRating(0)).toBe(false)
     expect(isValidRating(5.5)).toBe(false)
+  })
+})
+
+describe('addGame', () => {
+  const details = { id: 'new', addedAt: '2026-12-20T10:00:00.000Z' }
+
+  it('adds the game as an unrated Backlog entry, without changing the original array', () => {
+    const game = { ...sampleCollection[0].game, igdbId: 1, title: 'Celeste' }
+    const result = addGame(sampleCollection, game, details)
+
+    expect(result).toHaveLength(9)
+    expect(find(result, 'new')).toEqual({ ...details, game, status: 'backlog', rating: null, notes: null })
+    expect(sampleCollection).toHaveLength(8)
+  })
+
+  it('does not add a game that is already in the collection', () => {
+    expect(addGame(sampleCollection, sampleCollection[0].game, details)).toBe(sampleCollection)
   })
 })
