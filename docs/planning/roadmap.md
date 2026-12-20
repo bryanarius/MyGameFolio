@@ -44,7 +44,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Scaffold `server/` (Express + TypeScript + Vitest)
 - [x] Review the draft ERD against the real IGDB data and update it (`docs/architecture/`)
 - [x] Connect to PostgreSQL and create the tables (Neon, through `npm run migrate`)
-- [ ] Create a Neon `development` branch and point `server/.env` at it, so local testing never touches live accounts
+- [x] Create a Neon `development` branch and point `server/.env` at it, so local testing never touches live accounts
 - [ ] Decide on sessions or JWTs, and write down why (a future mobile app will use the same API). Leaning toward sessions: see `docs/architecture/decisions.md`
 
 **Accounts**
