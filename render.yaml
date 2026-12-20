@@ -30,7 +30,8 @@ services:
   - type: web
     name: mygamefolio-api
     runtime: node
-    plan: free
+    # No plan here on purpose: it's chosen in Render's dashboard, and anything set in
+    # this file would overwrite that choice the next time Render syncs.
     region: virginia
     rootDir: server
     buildCommand: npm ci --omit=dev
