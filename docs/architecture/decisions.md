@@ -22,7 +22,7 @@
 - **One Express app** organized by area (`auth`, `collection`, `games`, `stats`), not separate services.
 - **Game cache:** `games` stores only the IGDB fields the UI needs, keyed by `igdb_id`.
 - **Database access:** `pg` with parameterized queries, and numbered SQL migration files run by a small script. No ORM.
-- **Auth:** password hashing and queries scoped to the logged-in user either way. If sessions: secure HTTP-only cookies and CSRF protection.
+- **Auth:** password hashing and queries scoped to the logged-in user either way. Leaning toward **sessions** stored in PostgreSQL: logging out takes effect immediately, an HTTP-only cookie keeps the session out of reach of page scripts, and the site and API share one address (Render passes `/api` to the server), so cookies stay first-party. A React Native app could send the same session ID in a header. Needs CSRF protection (SameSite cookies plus a check on changing requests).
 - **Stats:** calculated from `collection_entries`, not stored in their own tables.
 - **Platforms:** an optional "played on" platform per collection entry; a game can be on many platforms.
 - **Notes:** optional column, for the personal-notes stretch goal.

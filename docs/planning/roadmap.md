@@ -43,8 +43,9 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 **Server and database**
 - [x] Scaffold `server/` (Express + TypeScript + Vitest)
 - [x] Review the draft ERD against the real IGDB data and update it (`docs/architecture/`)
-- [ ] Connect to PostgreSQL and create the tables
-- [ ] Decide on sessions or JWTs, and write down why (a future mobile app will use the same API)
+- [x] Connect to PostgreSQL and create the tables (Neon, through `npm run migrate`)
+- [ ] Create a Neon `development` branch and point `server/.env` at it, so local testing never touches live accounts
+- [ ] Decide on sessions or JWTs, and write down why (a future mobile app will use the same API). Leaning toward sessions: see `docs/architecture/decisions.md`
 
 **Accounts**
 - [ ] Sign-up route with password hashing and validation
@@ -67,6 +68,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 **Ship it**
 - [ ] Update the architecture diagram to match what was built (`docs/architecture/`)
+- [ ] Add `DATABASE_URL` (the main Neon branch) to the server's environment in Render, then run the migrations against it
 - [ ] Deploy Version 1: client, server, and database, with credentials set as environment variables on the host
 - [ ] Add the live link to the README
 
