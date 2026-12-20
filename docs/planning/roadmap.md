@@ -42,7 +42,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 **Server and database**
 - [x] Scaffold `server/` (Express + TypeScript + Vitest)
-- [ ] Review the draft ERD against the real IGDB data and update it (`docs/architecture/`)
+- [x] Review the draft ERD against the real IGDB data and update it (`docs/architecture/`)
 - [ ] Connect to PostgreSQL and create the tables
 - [ ] Decide on sessions or JWTs, and write down why (a future mobile app will use the same API)
 

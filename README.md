@@ -263,7 +263,7 @@ Production Deployment
 | ------------------ | -------------------------------------------- |
 | Frontend           | React, TypeScript, React Router, Vite        |
 | Backend            | Node.js, Express, TypeScript (in progress)   |
-| Database           | PostgreSQL (planned)                         |
+| Database           | PostgreSQL on Neon (in progress)             |
 | External API       | IGDB                                         |
 | AI                 | LLM with tool calling and streaming (planned) |
 | Testing            | Vitest, React Testing Library, Supertest     |
@@ -363,7 +363,11 @@ npm run setup
 cp server/.env.example server/.env
 ```
 
-IGDB uses Twitch accounts, so register an app in the [Twitch developer console](https://dev.twitch.tv/console) and put its Client ID and Client Secret in `server/.env`.
+IGDB uses Twitch accounts, so register an app in the [Twitch developer console](https://dev.twitch.tv/console) and put its Client ID and Client Secret in `server/.env`. Then add the connection string of a PostgreSQL database (such as a free [Neon](https://neon.com) one) as `DATABASE_URL`, and create the tables:
+
+```bash
+npm run migrate --prefix server
+```
 
 ## 3. Start the Client and Server
 

@@ -1,14 +1,15 @@
 # Version 1 Data Model (M3)
 
-The planned PostgreSQL schema for Version 1. It's a design, not a migration yet; column types may change when the tables are created in M3.
+The PostgreSQL schema for Version 1, created by [001_create_users_and_collections.sql](../../server/migrations/001_create_users_and_collections.sql).
 
 ## Tables
 
 ### users
 
-`id UUID PK`, `display_name VARCHAR(50) NOT NULL`, `email VARCHAR(255) UNIQUE NOT NULL`, `password_hash VARCHAR(255) NOT NULL`, `created_at TIMESTAMPTZ`, `updated_at TIMESTAMPTZ`.
+`id UUID PK`, `display_name VARCHAR(50) NOT NULL`, `email VARCHAR(255) NOT NULL`, `password_hash VARCHAR(255) NOT NULL`, `created_at TIMESTAMPTZ`, `updated_at TIMESTAMPTZ`.
 
 - `display_name` is what the header shows. It doesn't have to be unique; email is what identifies an account.
+- Emails are unique without caring about capitals, through a unique index on `lower(email)`.
 - Only the password hash is stored, never the password.
 
 ### games
@@ -25,8 +26,8 @@ The planned PostgreSQL schema for Version 1. It's a design, not a migration yet;
 - `UNIQUE (user_id, game_id)`: a user can't add the same game twice.
 - `CHECK (status IN ('playing', 'completed', 'backlog', 'dropped'))`, defaulting to `'backlog'`.
 - `CHECK (rating IS NULL OR rating BETWEEN 1 AND 10)`: unrated is allowed.
-- Index on `user_id`, and optionally `(user_id, status)` for the status filter.
-- `platform_id` is the platform the user played on, and can be empty. The server checks that the game is actually on that platform.
+- That unique rule also creates an index starting with `user_id`, so finding one user's entries is fast without a separate index.
+- `platform_id` is the platform the user played on, and can be empty. A foreign key on `(game_id, platform_id)` to `game_platforms` makes sure the game is on that platform.
 - `notes` supports the personal-notes stretch goal.
 
 ### genres / game_genres
@@ -43,7 +44,7 @@ The planned PostgreSQL schema for Version 1. It's a design, not a migration yet;
 - `games` 1 → many `collection_entries`
 - `games` many ↔ many `genres`, through `game_genres`
 - `games` many ↔ many `platforms`, through `game_platforms`
-- `platforms` 1 → many `collection_entries`, when a platform is recorded
+- `game_platforms` 1 → many `collection_entries`, when a platform is recorded
 
 ## Not in Version 1
 

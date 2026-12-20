@@ -21,7 +21,7 @@
 
 - **One Express app** organized by area (`auth`, `collection`, `games`, `stats`), not separate services.
 - **Game cache:** `games` stores only the IGDB fields the UI needs, keyed by `igdb_id`.
-- **Database access:** `pg` with parameterized queries; ORM and migration tooling not chosen yet.
+- **Database access:** `pg` with parameterized queries, and numbered SQL migration files run by a small script. No ORM.
 - **Auth:** password hashing and queries scoped to the logged-in user either way. If sessions: secure HTTP-only cookies and CSRF protection.
 - **Stats:** calculated from `collection_entries`, not stored in their own tables.
 - **Platforms:** an optional "played on" platform per collection entry; a game can be on many platforms.
@@ -30,11 +30,9 @@
 ## Still to decide
 
 1. Sessions or JWTs, and how password reset works (stretch goal). A React Native app may use the same API later, and browser cookies are more awkward there, so the choice should work for both.
-2. Database access and migration tooling.
-3. Whether a user can add the same game more than once for different platforms. Current design: one entry per user and game.
-4. Whether a wishlist becomes a status or a separate feature after Version 1.
-5. Whether public reviews and profiles come after Version 1. Currently out of scope.
-6. Hosting provider and environment setup (at M3).
+2. Whether a user can add the same game more than once for different platforms. Current design: one entry per user and game.
+3. Whether a wishlist becomes a status or a separate feature after Version 1.
+4. Whether public reviews and profiles come after Version 1. Currently out of scope.
 
 ## Figma vs Version 1 Scope
 
