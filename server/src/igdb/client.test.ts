@@ -45,8 +45,12 @@ describe('createIgdbSearch', () => {
             name: 'Celeste',
             first_release_date: 1516838400, // 25 Jan 2018
             cover: { image_id: 'co3byy' },
-            genres: [{ name: 'Platform' }, { name: 'Adventure' }],
-            platforms: [{ name: 'Nintendo Switch', abbreviation: 'Switch' }, { name: 'Linux' }],
+            genres: [{ name: 'Platform' }, { name: 'Role-playing (RPG)' }],
+            platforms: [
+              { name: 'Nintendo Switch', abbreviation: 'Switch' },
+              { name: 'Xbox One', abbreviation: 'XONE' },
+              { name: 'Linux' },
+            ],
           },
         ]),
     ])
@@ -57,8 +61,8 @@ describe('createIgdbSearch', () => {
         title: 'Celeste',
         coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co3byy.jpg',
         releaseYear: 2018,
-        genres: ['Platform', 'Adventure'],
-        platforms: ['Switch', 'Linux'],
+        genres: ['Platform', 'RPG'],
+        platforms: ['Switch', 'Xbox One', 'Linux'],
       },
     ])
   })

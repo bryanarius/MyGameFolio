@@ -26,6 +26,19 @@ interface IgdbGame {
   platforms?: { name: string; abbreviation?: string }[]
 }
 
+// IGDB's names for a few common genres and platforms are long or cryptic.
+const GENRE_NAMES: Record<string, string> = {
+  'Role-playing (RPG)': 'RPG',
+  "Hack and slash/Beat 'em up": 'Hack and slash',
+}
+const PLATFORM_NAMES: Record<string, string> = {
+  'Series X|S': 'Xbox Series X|S',
+  XONE: 'Xbox One',
+  X360: 'Xbox 360',
+  NGC: 'GameCube',
+  WiiU: 'Wii U',
+}
+
 function toGame(game: IgdbGame): Game {
   return {
     igdbId: game.id,
@@ -38,8 +51,11 @@ function toGame(game: IgdbGame): Game {
       game.first_release_date === undefined
         ? null
         : new Date(game.first_release_date * 1000).getUTCFullYear(),
-    genres: (game.genres ?? []).map((genre) => genre.name),
-    platforms: (game.platforms ?? []).map((platform) => platform.abbreviation ?? platform.name),
+    genres: (game.genres ?? []).map(({ name }) => GENRE_NAMES[name] ?? name),
+    platforms: (game.platforms ?? []).map(({ name, abbreviation }) => {
+      const label = abbreviation ?? name
+      return PLATFORM_NAMES[label] ?? label
+    }),
   }
 }
 
@@ -51,8 +67,9 @@ function searchQuery(text: string): string {
   return [
     `search "${escaped}";`,
     'fields name, first_release_date, cover.image_id, genres.name, platforms.name, platforms.abbreviation;',
-    // Leaves out special editions, like "Collector's Edition".
-    'where version_parent = null;',
+    // Leaves out special editions, DLC, bundles and mods. These are IGDB's types for main games,
+    // standalone expansions, remakes, remasters, expanded games and ports.
+    'where version_parent = null & game_type = (0,4,8,9,10,11);',
     `limit ${RESULT_LIMIT};`,
   ].join(' ')
 }
