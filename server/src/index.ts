@@ -1,11 +1,6 @@
 import { createApp } from './app.ts'
+import { requireEnv } from './env.ts'
 import { createIgdbSearch } from './igdb/client.ts'
-
-function requireEnv(name: string): string {
-  const value = process.env[name]
-  if (!value) throw new Error(`Missing ${name}. Copy .env.example to .env and fill it in.`)
-  return value
-}
 
 // Render sets PORT for us. Locally it comes from .env, or falls back to 3000.
 const port = Number(process.env.PORT ?? 3000)

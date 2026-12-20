@@ -9,17 +9,21 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/index.ts",
     "start": "node src/index.ts",
+    "migrate": "node --env-file-if-exists=.env src/db/run-migrations.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^10.0.1",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
