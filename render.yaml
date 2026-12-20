@@ -1,6 +1,6 @@
 # Render Blueprint: describes how to deploy MyGameFolio.
-# The Express server and PostgreSQL database get added here in M3.
 services:
+  # The React app: plain files, no running server.
   - type: web
     name: mygamefolio
     runtime: static
@@ -8,13 +8,40 @@ services:
     rootDir: client
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
+    # Rules are checked from top to bottom, so /api has to come first.
     routes:
-      # React Router handles the URLs, so every path serves the same index.html.
+      # Passes API requests on to the Express server. The browser only ever sees one
+      # address, so there's no CORS setup. If Render gives the server a different
+      # address, update it here.
+      - type: rewrite
+        source: /api/*
+        destination: https://mygamefolio-api.onrender.com/api/*
+      # React Router handles the URLs, so every other path serves the same index.html.
       # Without this, refreshing or sharing /gaming-dna would be a 404.
       - type: rewrite
         source: /*
         destination: /index.html
     envVars:
-      # Vite and Vitest need Node 22.12 or newer.
+      # Vite and Vitest need Node 22.12 or newer, and React Router needs 22.22.
       - key: NODE_VERSION
         value: 22.23.2
+
+  # The Express API.
+  - type: web
+    name: mygamefolio-api
+    runtime: node
+    plan: free
+    region: virginia
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    # Node runs the TypeScript files directly, so there's nothing to compile.
+    startCommand: node src/index.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.2
+      # Secrets: "sync: false" means the value is typed into Render's dashboard, never here.
+      - key: TWITCH_CLIENT_ID
+        sync: false
+      - key: TWITCH_CLIENT_SECRET
+        sync: false
