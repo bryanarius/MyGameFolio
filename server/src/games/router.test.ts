@@ -2,6 +2,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest'
 import request from 'supertest'
 import { createApp } from '../app.ts'
 import { AppError } from '../errors.ts'
+import { unusedDatabase } from '../test/unusedDatabase.ts'
 import type { Game, SearchGames } from './types.ts'
 
 const celeste: Game = {
@@ -15,7 +16,7 @@ const celeste: Game = {
 
 function setup(search: SearchGames = async () => [celeste]) {
   const searchGames = vi.fn(search)
-  return { searchGames, app: createApp({ searchGames }) }
+  return { searchGames, app: createApp({ searchGames, db: unusedDatabase }) }
 }
 
 afterEach(() => {

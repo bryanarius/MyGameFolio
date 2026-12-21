@@ -1,14 +1,17 @@
 import express from 'express'
+import { createAuthRouter } from './auth/router.ts'
+import type { Database } from './db/types.ts'
 import { errorHandler, notFoundHandler } from './errors.ts'
 import { createGamesRouter } from './games/router.ts'
 import type { SearchGames } from './games/types.ts'
 
 interface AppDependencies {
   searchGames: SearchGames
+  db: Database
 }
 
 // Builds the app without starting it, so tests can use it without opening a port.
-export function createApp({ searchGames }: AppDependencies) {
+export function createApp({ searchGames, db }: AppDependencies) {
   const app = express()
 
   // Don't tell visitors which framework the server runs on.
@@ -22,6 +25,7 @@ export function createApp({ searchGames }: AppDependencies) {
     res.json({ status: 'ok' })
   })
 
+  app.use('/api/auth', createAuthRouter(db))
   app.use('/api/games', createGamesRouter(searchGames))
 
   // Order matters: these come last, so they only run when no route has answered.

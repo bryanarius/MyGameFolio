@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import request from 'supertest'
 import { createApp } from './app.ts'
+import { unusedDatabase } from './test/unusedDatabase.ts'
 
-const app = createApp({ searchGames: async () => [] })
+const app = createApp({ searchGames: async () => [], db: unusedDatabase })
 
 describe('app', () => {
   it('answers the health check', async () => {
