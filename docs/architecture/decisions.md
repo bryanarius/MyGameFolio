@@ -15,6 +15,7 @@
 | Accounts | Sign up, log in, log out; one collection per user | M3 |
 | Account name | `display_name`, not a unique username; email identifies the account | M3 |
 | Schema | Normalized: shared `games` table, genres and platforms in their own tables | M3 |
+| Auth | Sessions stored in PostgreSQL, ID in an HTTP-only cookie (see [Sessions, not JWTs](#sessions-not-jwts)) | M3 |
 | AI | LLM recommendations, tool calling, streaming | Version 2 (M4–M5) |
 
 ## Proposed (not locked)
@@ -22,17 +23,34 @@
 - **One Express app** organized by area (`auth`, `collection`, `games`, `stats`), not separate services.
 - **Game cache:** `games` stores only the IGDB fields the UI needs, keyed by `igdb_id`.
 - **Database access:** `pg` with parameterized queries, and numbered SQL migration files run by a small script. No ORM.
-- **Auth:** password hashing and queries scoped to the logged-in user either way. Leaning toward **sessions** stored in PostgreSQL: logging out takes effect immediately, an HTTP-only cookie keeps the session out of reach of page scripts, and the site and API share one address (Render passes `/api` to the server), so cookies stay first-party. A React Native app could send the same session ID in a header. Needs CSRF protection (SameSite cookies plus a check on changing requests).
 - **Stats:** calculated from `collection_entries`, not stored in their own tables.
 - **Platforms:** an optional "played on" platform per collection entry; a game can be on many platforms.
 - **Notes:** optional column, for the personal-notes stretch goal.
 
 ## Still to decide
 
-1. Sessions or JWTs, and how password reset works (stretch goal). A React Native app may use the same API later, and browser cookies are more awkward there, so the choice should work for both.
+1. How password reset works (stretch goal).
 2. Whether a user can add the same game more than once for different platforms. Current design: one entry per user and game.
 3. Whether a wishlist becomes a status or a separate feature after Version 1.
 4. Whether public reviews and profiles come after Version 1. Currently out of scope.
+
+## Sessions, not JWTs
+
+Decided 20 Dec 2026.
+
+**How it works:** at log-in the server creates a random session ID, stores it in a `sessions` table with the user's id and an expiry time, and sends it in a cookie marked `HttpOnly`, `Secure` and `SameSite=Lax`. Each request looks the ID up; log-out deletes the row. Every query is scoped to the logged-in user. Passwords are hashed.
+
+**Why:**
+- **Log-out works immediately.** Deleting the row ends the session. A JWT stays valid until it expires, unless we add refresh tokens or a blocklist, which brings back a database lookup.
+- **Scripts can't read the session.** An `HttpOnly` cookie is out of reach of JavaScript, so an XSS bug can't steal it. A JWT in `localStorage` can be stolen that way.
+- **Cookies stay first-party.** The site and the API share one address (`mygamefolio.com`, with Render passing `/api` to the server), so there's no CORS or cross-site cookie setup.
+- **JWTs solve a problem we don't have.** Their benefit is checking identity without a shared database, which matters with many servers or services. This app has one server and one database.
+- **A mobile app can use it too.** A React Native app can send the same session ID in an `Authorization` header instead of a cookie.
+
+**Costs we accept:**
+- One database lookup per request. Small at this scale.
+- CSRF protection, because browsers send cookies automatically: `SameSite=Lax` plus a check of the `Origin` header on POST, PATCH and DELETE requests.
+- Expired rows need cleaning up now and then.
 
 ## Figma vs Version 1 Scope
 
