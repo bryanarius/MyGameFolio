@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser'
 import express from 'express'
 import { createAuthRouter } from './auth/router.ts'
 import type { Database } from './db/types.ts'
@@ -19,6 +20,8 @@ export function createApp({ searchGames, db }: AppDependencies) {
 
   // Turns JSON request bodies into req.body.
   app.use(express.json())
+  // Turns the Cookie header into req.cookies.
+  app.use(cookieParser())
 
   // A quick "is the server up?" check, for us and for the hosting provider.
   app.get('/api/health', (_req, res) => {
