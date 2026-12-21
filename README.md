@@ -2,7 +2,7 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-> 🚧 **Status:** Version 1 in progress at [mygamefolio.onrender.com](https://mygamefolio.onrender.com). You can search real games through the Express API and IGDB, add them to a sample collection, filter, sort, and rate it, and see what it says about your taste on the Gaming DNA page. The PostgreSQL database is set up; accounts and saved collections are next. See the [roadmap](#roadmap).
+> 🚧 **Status:** Version 1 in progress at [mygamefolio.com](https://mygamefolio.com). You can search real games through the Express API and IGDB, add them to a sample collection, filter, sort, and rate it, and see what it says about your taste on the Gaming DNA page. The PostgreSQL database is set up; accounts and saved collections are next. See the [roadmap](#roadmap).
 >
 > **Version 1** is the foundation: a game collection, preference analytics, user accounts with PostgreSQL, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
 
@@ -10,7 +10,7 @@ An AI-powered game discovery and portfolio app built with **React**, **TypeScrip
 
 # Live Demo
 
-https://mygamefolio.onrender.com
+https://mygamefolio.com
 
 The demo starts with a sample collection, and changes reset when you refresh until accounts arrive. The API runs on a free server that sleeps when unused, so the first search after a quiet spell can take up to a minute.
 
