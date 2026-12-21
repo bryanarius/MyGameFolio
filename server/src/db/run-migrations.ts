@@ -1,9 +1,16 @@
-// Run with: npm run migrate
+// Run with: npm run migrate (development) or npm run migrate:main (the live database)
 import pg from 'pg'
 import { requireEnv } from '../env.ts'
 import { migrate } from './migrate.ts'
 
-const client = new pg.Client({ connectionString: requireEnv('DATABASE_URL') })
+const connectionString = requireEnv('DATABASE_URL')
+
+// Says which database this is about to change (without the password), so a
+// mix-up between the development and main branches is easy to spot.
+const { hostname, pathname } = new URL(connectionString)
+console.log(`Migrating ${hostname}${pathname}`)
+
+const client = new pg.Client({ connectionString })
 await client.connect()
 try {
   const ran = await migrate({
