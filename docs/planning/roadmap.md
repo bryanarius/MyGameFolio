@@ -45,7 +45,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Review the draft ERD against the real IGDB data and update it (`docs/architecture/`)
 - [x] Connect to PostgreSQL and create the tables (Neon, through `npm run migrate`)
 - [x] Create a Neon `development` branch and point `server/.env` at it, so local testing never touches live accounts
-- [ ] Decide on sessions or JWTs, and write down why (a future mobile app will use the same API). Leaning toward sessions: see `docs/architecture/decisions.md`
+- [x] Decide on sessions or JWTs, and write down why (decided: sessions in PostgreSQL; see `docs/architecture/decisions.md`)
 
 **Accounts**
 - [ ] Sign-up route with password hashing and validation
@@ -57,6 +57,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [ ] Collection routes (list, add, update rating and status, remove), limited to the logged-in user's games
 - [ ] Load and save the collection from the client instead of sample data
 - [ ] Logged-out visitors see the sample collection
+- [ ] Give the tests their own small fixtures instead of importing `sampleCollection`, so editing the demo data can't break tests
 
 **IGDB search**
 - [x] Keep the Twitch credentials in env vars and fetch an IGDB access token
@@ -99,4 +100,6 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 # Ideas for Later
 
-- **Mobile app with React Native,** after Version 1 is live. It would share the Express API, the types, and the logic in `client/src/lib/`. Components, styles, and navigation would be rebuilt for mobile.
+- **Mobile app with React Native,** after Version 2, unless a job application calls for React Native, in which case it comes before. The AI layer matches the target jobs better, so it comes first. The app would share the Express API, the types, and the logic in `client/src/lib/`. Components, styles, and navigation would be rebuilt for mobile.
+  - **Estimate:** about 30–50 hours after Version 1: Expo setup and learning, moving shared code into its own folder, accepting the session token in an `Authorization` header (stored with `expo-secure-store`), the four screens with Expo Router, then polish.
+  - **Stores:** Apple costs $99 a year and has app review. Google Play costs $25 once, but new personal accounts must first run a closed test with at least 12 testers for 14 days. For a portfolio, Expo Go or TestFlight is enough to start with.
