@@ -10,6 +10,7 @@
     "dev": "node --watch --env-file-if-exists=.env src/index.ts",
     "start": "node src/index.ts",
     "migrate": "node --env-file-if-exists=.env src/db/run-migrations.ts",
+    "migrate:main": "node --env-file=.env.main src/db/run-migrations.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest"
