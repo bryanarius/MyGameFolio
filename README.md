@@ -2,7 +2,7 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-> 🚧 **Status:** Version 1 in progress, with the first two milestones live at [mygamefolio.onrender.com](https://mygamefolio.onrender.com). You can search real games through the Express API and IGDB, add them to a sample collection, filter, sort, and rate it, and see what it says about your taste on the Gaming DNA page. Accounts and saved collections are next. See the [roadmap](#roadmap).
+> 🚧 **Status:** Version 1 in progress at [mygamefolio.onrender.com](https://mygamefolio.onrender.com). You can search real games through the Express API and IGDB, add them to a sample collection, filter, sort, and rate it, and see what it says about your taste on the Gaming DNA page. The PostgreSQL database is set up; accounts and saved collections are next. See the [roadmap](#roadmap).
 >
 > **Version 1** is the foundation: a game collection, preference analytics, user accounts with PostgreSQL, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
 
@@ -12,7 +12,7 @@ An AI-powered game discovery and portfolio app built with **React**, **TypeScrip
 
 https://mygamefolio.onrender.com
 
-The demo uses a sample collection, and changes reset when you refresh. Accounts and saved collections arrive in M3.
+The demo starts with a sample collection, and changes reset when you refresh until accounts arrive. The API runs on a free server that sleeps when unused, so the first search after a quiet spell can take up to a minute.
 
 ---
 
@@ -41,30 +41,43 @@ The project is a portfolio application that shows modern full-stack and AI appli
 
 ![MyGameFolio My Collection](docs/screenshots/collection.png)
 
+<details>
+<summary><strong>View Discover and Gaming DNA</strong></summary>
+
+## Discover
+
+![MyGameFolio Discover](docs/screenshots/discover.png)
+
+## Gaming DNA
+
+![MyGameFolio Gaming DNA](docs/screenshots/gaming-dna.png)
+
+</details>
+
 ---
 
 # Core Features
 
-## Game Collection (M1)
+## ✅ Game Collection (M1)
 
-- View your game collection
+- View your game collection, with cover art from IGDB
 - Filter by genre, platform, and play status
 - Rate games from 1 to 10
 - Track play status: Playing, Completed, Backlog, or Dropped
 
-## Preference Analytics (M2)
+## ✅ Preference Analytics (M2)
 
-- Stats derived from your collection, ratings, and play status
-- Top-rated games
-- Sorting by rating, title, or release year
+- **Gaming DNA page:** completion rate, average rating, genre and platform breakdowns, and your highest-rated games, all calculated from the collection
+- Sort by date added, rating, title, or release year
 
-## Accounts And Game Search (M3)
+## 🚧 Game Search And Accounts (M3)
 
+- ✅ **Discover page:** search IGDB through the Express API, with results as you type
+- ✅ Add search results to your collection; games you already have are marked
+- ✅ Loading, empty, error, and slow-server states, with Try again
 - Sign up, log in, and log out
-- Your collection is saved in PostgreSQL and available on any device
-- Logged-out visitors can browse a sample collection
-- Search IGDB through the Express API
-- Add search results to your collection
+- Your collection saved in PostgreSQL and available on any device
+- Logged-out visitors browse a sample collection
 
 ## AI Recommendations (M4)
 
@@ -81,19 +94,31 @@ The project is a portfolio application that shows modern full-stack and AI appli
 
 # Security
 
-- IGDB (Twitch) credentials and the LLM API key are stored only on the server and never reach the browser
-- The browser talks only to the Express API, never to IGDB or the LLM provider directly
-- Passwords are hashed, never stored as plain text
-- Collection routes only read and change the logged-in user's own games
+**In place now:**
+
+- IGDB (Twitch) credentials live only on the server, set in Render's dashboard and a local `.env` that Git ignores
+- The browser talks only to the site, which passes `/api` requests to the Express server. It never contacts IGDB directly
+- Search input is validated on the server and escaped before it's sent to IGDB
+- Unexpected errors are logged on the server, and visitors only see a general message
+- The database enforces the rules too: 1–10 ratings, four statuses, one entry per game, and unique emails
+
+**Coming with accounts:**
+
+- Passwords hashed, never stored as plain text
+- Collection routes that only read and change the logged-in user's own games
+- The LLM API key kept on the server, like the IGDB credentials
 
 ---
 
 # Automated Testing
 
-- **Vitest:** unit tests for data and stat functions
-- **React Testing Library:** component tests that interact with the UI the way a user would
+- **Vitest:** unit tests for the filter, sort, stat, and update functions
+- **React Testing Library:** tests that use the pages the way a person would, including keyboard focus and screen reader announcements
+- **Supertest:** tests for the Express routes, error handling, and input checks
+- **A fake IGDB:** tests for the IGDB client's token reuse, retries, and failures, without calling the real service
+- **PGlite:** a real PostgreSQL that runs inside the tests, to check the database rules and migrations without touching the real database
 
-Tests are written alongside each feature, starting at M1.
+Tests are written alongside each feature, starting at M1. To check that the tests actually catch problems, the code was broken on purpose in a scratch copy, and the tests caught every break.
 
 ---
 
@@ -222,7 +247,7 @@ The full design, including screens explored for later versions (landing page, da
 
 ## Architecture
 
-The planned Version 1 architecture: the browser only talks to the Express API, which runs SQL against PostgreSQL and is the only part that talks to IGDB, keeping the Twitch credentials on the server. Everything below the client arrives in M3.
+The browser only talks to the site, which passes `/api` requests to the Express server. The server is the only part that talks to IGDB, keeping the Twitch credentials out of the browser, and it will run SQL against PostgreSQL for accounts and saved collections. The client, server, and IGDB search are live; the database is set up and accounts come next.
 
 ![MyGameFolio System Architecture](docs/architecture/mygamefolio-system.svg)
 
@@ -262,13 +287,13 @@ Production Deployment
 | Layer              | Technology                                   |
 | ------------------ | -------------------------------------------- |
 | Frontend           | React, TypeScript, React Router, Vite        |
-| Backend            | Node.js, Express, TypeScript (in progress)   |
-| Database           | PostgreSQL on Neon (in progress)             |
+| Backend            | Node.js, Express, TypeScript                 |
+| Database           | PostgreSQL on Neon, plain SQL migrations     |
 | External API       | IGDB                                         |
 | AI                 | LLM with tool calling and streaming (planned) |
-| Testing            | Vitest, React Testing Library, Supertest     |
+| Testing            | Vitest, React Testing Library, Supertest, PGlite |
 | Linting            | ESLint, typescript-eslint                    |
-| Hosting            | Render                                       |
+| Hosting            | Render (static site and web service)         |
 | Package Management | npm                                          |
 | Version Control    | Git & GitHub                                 |
 
@@ -278,10 +303,22 @@ Production Deployment
 
 ```text
 MyGameFolio/
-├── client/          # React + TypeScript app (Vite)
+├── client/               # React + TypeScript app (Vite)
 │   └── src/
-│       └── test/    # Test setup and tests
-├── server/          # Express + TypeScript API (in progress)
+│       ├── api/          # Calls to the Express API
+│       ├── components/   # Reusable UI pieces
+│       ├── data/         # The sample collection
+│       ├── hooks/        # Custom hooks, such as debounced game search
+│       ├── lib/          # Pure functions: filtering, sorting, stats, updates
+│       ├── pages/        # My Collection, Discover, Gaming DNA, 404
+│       └── types/        # Shared TypeScript types
+├── server/               # Express + TypeScript API
+│   ├── migrations/       # Numbered SQL files that build the database
+│   └── src/
+│       ├── db/           # Migration runner
+│       ├── games/        # Game search route
+│       └── igdb/         # IGDB client: tokens, queries, errors
+├── render.yaml           # Render Blueprint for the site and API
 └── docs/
     ├── planning/    # Project outline and roadmap
     ├── design/      # User flow and wireframes
@@ -317,9 +354,10 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 - [x] Derived stats, grouping, and sorting
 
-### M3: Server, Accounts, And Game Search
+### 🚧 M3: Server, Accounts, And Game Search
 
-- [ ] Express server with PostgreSQL
+- [x] Express server, deployed on Render
+- [x] PostgreSQL schema and migrations
 - [ ] Sign up, log in, and log out
 - [ ] Collections saved per user
 - [x] Backend proxy for IGDB
@@ -393,17 +431,21 @@ Or run `npm test` inside `client/` or `server/` to rerun tests as you edit.
 
 # Lessons Learned
 
-_Added as the project progresses._
+- **Passing tests aren't the same as useful tests.** Breaking the code on purpose showed which tests would have caught a real bug, and which ones only looked thorough.
+- **Derive values instead of storing them.** Filtered lists, stats, and loading states are calculated from the collection on each render, so they can't drift out of sync.
+- **Searching as you type needs two things:** waiting for a pause in typing to avoid a request per letter, and cancelling old requests so a slow answer can't replace a newer one.
+- **One place should own each setting.** A `plan` line in `render.yaml` would have silently overwritten the plan chosen in Render's dashboard.
+- **Run migrations through the tool, not by hand.** SQL pasted into the database isn't recorded, so the migration tool doesn't know it ran.
 
 ---
 
 # Acknowledgements
 
-Game data will be provided by **IGDB**.
+Game data and cover art are provided by **IGDB**.
 
 https://www.igdb.com/
 
-MyGameFolio is an educational portfolio project and is not affiliated with or endorsed by IGDB, Twitch, or any game publisher. Game titles, cover art, and related trademarks shown in the mockups are the property of their respective owners.
+MyGameFolio is an educational portfolio project and is not affiliated with or endorsed by IGDB, Twitch, or any game publisher. Game titles, cover art, and related trademarks shown in the app and mockups are the property of their respective owners.
 
 ---
 
