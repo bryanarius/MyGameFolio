@@ -43,7 +43,7 @@ Decided 20 Dec 2026.
 **Why:**
 - **Log-out works immediately.** Deleting the row ends the session. A JWT stays valid until it expires, unless we add refresh tokens or a blocklist, which brings back a database lookup.
 - **Scripts can't read the session.** An `HttpOnly` cookie is out of reach of JavaScript, so an XSS bug can't steal it. A JWT in `localStorage` can be stolen that way.
-- **Cookies stay first-party.** The site and the API share one address (`mygamefolio.com`, with Render passing `/api` to the server), so there's no CORS or cross-site cookie setup.
+- **Cookies stay first-party.** The site and the API share one address (`mygamefolio.com`, with Render passing `/api` to the server), so there's no CORS or cross-site cookie setup. Checked on the live site on 21 Dec 2026: the session cookie passes through the rewrite and survives a reload.
 - **JWTs solve a problem we don't have.** Their benefit is checking identity without a shared database, which matters with many servers or services. This app has one server and one database.
 - **A mobile app can use it too.** A React Native app can send the same session ID in an `Authorization` header instead of a cookie.
 

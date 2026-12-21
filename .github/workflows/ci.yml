@@ -1,0 +1,66 @@
+# Checks every push and pull request: lint, types, tests, and (for the client) a
+# production build. None of it needs secrets: the server tests use an in-memory
+# PostgreSQL (PGlite) and a fake IGDB, never Neon or Twitch.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Only reads the code; it can't push, comment, or change settings.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run that's still going for the
+# older one, since only the latest result matters.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Two jobs, so the client and server are checked at the same time, and a
+# failure shows which side broke.
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          # The same version Render uses (render.yaml), so passing here means
+          # it works on the host. Change both together.
+          node-version: 22.23.2
+          # Saves downloaded packages between runs, keyed on the lockfile.
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      # npm ci installs exactly what package-lock.json lists, and fails if it
+      # doesn't match package.json. npm install could quietly change versions.
+      - run: npm ci
+      - run: npm run lint
+      # The build type-checks first (tsc -b), then bundles with Vite, the
+      # same command Render runs.
+      - run: npm run build
+      # --run runs the tests once instead of watching for changes.
+      - run: npm test -- --run
+
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.23.2
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      # Node runs the server's TypeScript without checking the types, so this
+      # is the only place type errors get caught.
+      - run: npm run typecheck
+      - run: npm test -- --run
