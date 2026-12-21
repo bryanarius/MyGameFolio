@@ -48,8 +48,9 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Decide on sessions or JWTs, and write down why (decided: sessions in PostgreSQL; see `docs/architecture/decisions.md`)
 
 **Continuous integration**
-- [ ] GitHub Actions runs lint, type checks, tests, and the client build on every push and pull request (`.github/workflows/ci.yml`)
-- [ ] Render deploys only after CI passes, and the README shows a CI badge
+- [x] GitHub Actions runs lint, type checks, tests, and the client build on every push and pull request (`.github/workflows/ci.yml`)
+- [x] The README shows a CI badge
+- [ ] Render deploys only after CI passes (Auto-Deploy setting on both services)
 
 **Accounts**
 - [x] Sign-up route with password hashing and validation
