@@ -122,4 +122,14 @@ describe('the schema', () => {
     expect((await db.query('SELECT 1 FROM collection_entries')).rows).toHaveLength(0)
     expect((await db.query('SELECT 1 FROM games')).rows).toHaveLength(1)
   })
+
+  it('deletes sessions with their account', async () => {
+    await db.query(
+      "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '30 days')",
+      ['hash', userId],
+    )
+    await db.query('DELETE FROM users WHERE id = $1', [userId])
+
+    expect((await db.query('SELECT 1 FROM sessions')).rows).toHaveLength(0)
+  })
 })
