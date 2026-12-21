@@ -1,0 +1,159 @@
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import App from '../App'
+import type { User } from '../api/auth'
+import { AuthProvider } from '../auth/AuthProvider'
+
+const sam: User = { id: 'user-1', displayName: 'Sam', email: 'sam@example.com' }
+
+// A fake server: each test says who's logged in at the start and how log-in,
+// sign-up and log-out answer.
+const fetchMock = vi.fn<typeof fetch>()
+
+function fakeServer({
+  currentUser = null as User | null,
+  logIn = (): Response => Response.json({ user: sam }),
+  signUp = (): Response => Response.json({ user: sam }, { status: 201 }),
+} = {}) {
+  fetchMock.mockImplementation(async (input) => {
+    switch (String(input)) {
+      case '/api/auth/me':
+        return Response.json({ user: currentUser })
+      case '/api/auth/login':
+        return logIn()
+      case '/api/auth/signup':
+        return signUp()
+      case '/api/auth/logout':
+        return new Response(null, { status: 204 })
+      default:
+        throw new Error(`Unexpected request: ${String(input)}`)
+    }
+  })
+}
+
+// What a request sent as its JSON body.
+const sentBody = (path: string) =>
+  JSON.parse(String(fetchMock.mock.calls.find(([input]) => input === path)![1]!.body))
+
+beforeEach(() => {
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+function renderAt(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+  return userEvent.setup()
+}
+
+describe('signing in', () => {
+  it('sends the details, then shows the collection with your name in the header', async () => {
+    fakeServer()
+    const user = renderAt('/login')
+
+    await user.type(screen.getByLabelText('Email address'), 'sam@example.com')
+    await user.type(screen.getByLabelText('Password'), 'correct horse')
+    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+
+    expect(await screen.findByRole('heading', { name: 'My Collection' })).toBeInTheDocument()
+    expect(screen.getByText('Sam')).toBeInTheDocument()
+    expect(sentBody('/api/auth/login')).toEqual({ email: 'sam@example.com', password: 'correct horse' })
+  })
+
+  it('shows the server’s message and stays on the form when it fails', async () => {
+    fakeServer({ logIn: () => Response.json({ error: 'Email or password is incorrect' }, { status: 401 }) })
+    const user = renderAt('/login')
+
+    await user.type(screen.getByLabelText('Email address'), 'sam@example.com')
+    await user.type(screen.getByLabelText('Password'), 'wrong horse')
+    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is incorrect')
+    expect(screen.getByRole('button', { name: 'Sign In' })).toBeEnabled()
+  })
+
+  it('shows and hides the password', async () => {
+    fakeServer()
+    const user = renderAt('/login')
+    const password = screen.getByLabelText('Password')
+
+    expect(password).toHaveAttribute('type', 'password')
+    await user.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(password).toHaveAttribute('type', 'text')
+    await user.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(password).toHaveAttribute('type', 'password')
+  })
+
+  it('sends someone already logged in to the collection', async () => {
+    fakeServer({ currentUser: sam })
+    renderAt('/login')
+
+    expect(await screen.findByRole('heading', { name: 'My Collection' })).toBeInTheDocument()
+  })
+})
+
+describe('creating an account', () => {
+  it('sends the details and logs the new account in', async () => {
+    fakeServer()
+    const user = renderAt('/signup')
+
+    await user.type(screen.getByLabelText('Display name'), 'Sam')
+    await user.type(screen.getByLabelText('Email address'), 'sam@example.com')
+    await user.type(screen.getByLabelText('Password'), 'correct horse')
+    await user.click(screen.getByRole('button', { name: 'Create Account' }))
+
+    expect(await screen.findByRole('heading', { name: 'My Collection' })).toBeInTheDocument()
+    expect(screen.getByText('Sam')).toBeInTheDocument()
+    expect(sentBody('/api/auth/signup')).toEqual({
+      displayName: 'Sam',
+      email: 'sam@example.com',
+      password: 'correct horse',
+    })
+  })
+
+  it('shows the server’s message when the email is taken', async () => {
+    fakeServer({
+      signUp: () => Response.json({ error: 'An account with that email already exists' }, { status: 409 }),
+    })
+    const user = renderAt('/signup')
+
+    await user.type(screen.getByLabelText('Display name'), 'Sam')
+    await user.type(screen.getByLabelText('Email address'), 'sam@example.com')
+    await user.type(screen.getByLabelText('Password'), 'correct horse')
+    await user.click(screen.getByRole('button', { name: 'Create Account' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('An account with that email already exists')
+  })
+})
+
+describe('the header', () => {
+  it('offers Sign in and Sign up when logged out', async () => {
+    fakeServer()
+    renderAt('/')
+
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/signup')
+  })
+
+  it('logs out, then offers Sign in again', async () => {
+    fakeServer({ currentUser: sam })
+    const user = renderAt('/')
+
+    await user.click(await screen.findByRole('button', { name: 'Log out' }))
+
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.queryByText('Sam')).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' })
+  })
+})

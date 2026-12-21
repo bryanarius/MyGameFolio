@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
+import { logOut } from '../api/auth'
 import logo from '../assets/logo.png'
+import { useAuth } from '../auth/AuthContext'
 
 // Pages that don't exist yet are shown but not clickable, so the header
 // matches the mockups without linking anywhere broken. Version 2 features
@@ -42,17 +45,55 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        {/* Accounts arrive in M3; until then this is a placeholder, not a menu. */}
-        <div className="profile-pill" title="Accounts arrive in M3">
-          <span className="avatar" aria-hidden="true">
-            M
-          </span>
-          <span className="profile-name">My Profile</span>
-          <svg className="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
+        <AccountArea />
       </div>
     </header>
+  )
+}
+
+// Sign in and Sign up when logged out; your name and Log out when logged in.
+function AccountArea() {
+  const { user, checking, setUser } = useAuth()
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  // Shows nothing until the server has answered, rather than flashing "Sign in"
+  // at someone who is logged in.
+  if (checking) return <div className="account-area" />
+
+  if (!user) {
+    return (
+      <div className="account-area">
+        <Link className="sign-in-link" to="/login">
+          Sign in
+        </Link>
+        <Link className="sign-up-link" to="/signup">
+          Sign up
+        </Link>
+      </div>
+    )
+  }
+
+  async function handleLogOut() {
+    setLoggingOut(true)
+    try {
+      await logOut()
+      setUser(null)
+    } catch {
+      // Still logged in on the server, so stay logged in here too. They can try again.
+    } finally {
+      setLoggingOut(false)
+    }
+  }
+
+  return (
+    <div className="account-area profile-pill">
+      <span className="avatar" aria-hidden="true">
+        {user.displayName.charAt(0).toUpperCase()}
+      </span>
+      <span className="profile-name">{user.displayName}</span>
+      <button className="log-out-button" type="button" onClick={handleLogOut} disabled={loggingOut}>
+        {loggingOut ? 'Logging out…' : 'Log out'}
+      </button>
+    </div>
   )
 }

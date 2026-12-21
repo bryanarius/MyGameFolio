@@ -48,10 +48,12 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Decide on sessions or JWTs, and write down why (decided: sessions in PostgreSQL; see `docs/architecture/decisions.md`)
 
 **Accounts**
-- [ ] Sign-up route with password hashing and validation
-- [ ] Log-in and log-out routes
-- [ ] Sign-up and log-in pages
-- [ ] Tests for the auth routes
+- [x] Sign-up route with password hashing and validation
+- [x] Log-in and log-out routes
+- [x] `GET /api/auth/me` route, so the client knows who's logged in
+- [ ] "Who's logged in" middleware for protected routes, plus the CSRF `Origin` check on changing requests
+- [x] Sign-up and log-in pages, and Log out in the header
+- [x] Tests for the auth routes
 
 **Collection on the server**
 - [ ] Collection routes (list, add, update rating and status, remove), limited to the logged-in user's games

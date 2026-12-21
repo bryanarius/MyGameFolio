@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Route, Routes } from 'react-router'
+import { Outlet, Route, Routes } from 'react-router'
 import { SiteHeader } from './components/SiteHeader'
 import { CollectionPage } from './pages/CollectionPage'
 import { DiscoverPage } from './pages/DiscoverPage'
 import { GamingDnaPage } from './pages/GamingDnaPage'
+import { LogInPage } from './pages/LogInPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { SignUpPage } from './pages/SignUpPage'
 import { sampleCollection } from './data/sampleCollection'
 import { addGame, updateRating, updateStatus } from './lib/updateCollection'
 import type { CollectionEntry, Game, PlayStatus } from './types/collection'
@@ -32,9 +34,10 @@ function App() {
   }
 
   return (
-    <>
-      <SiteHeader />
-      <Routes>
+    <Routes>
+      {/* A layout route: no path of its own, it wraps the pages inside it.
+          Those pages get the site header; the account pages below don't. */}
+      <Route element={<MainLayout />}>
         <Route
           path="/"
           element={
@@ -48,7 +51,19 @@ function App() {
         <Route path="/discover" element={<DiscoverPage collection={collection} onAddGame={handleAddGame} />} />
         <Route path="/gaming-dna" element={<GamingDnaPage collection={collection} />} />
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      </Route>
+      <Route path="/login" element={<LogInPage />} />
+      <Route path="/signup" element={<SignUpPage />} />
+    </Routes>
+  )
+}
+
+// Outlet is where the matching page inside the layout route appears.
+function MainLayout() {
+  return (
+    <>
+      <SiteHeader />
+      <Outlet />
     </>
   )
 }
