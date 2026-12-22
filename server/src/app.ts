@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser'
 import express from 'express'
 import { rejectCrossSite } from './auth/middleware.ts'
 import { createAuthRouter } from './auth/router.ts'
+import { createCollectionRouter } from './collection/router.ts'
 import type { Database } from './db/types.ts'
 import { errorHandler, notFoundHandler } from './errors.ts'
 import { createGamesRouter } from './games/router.ts'
@@ -33,6 +34,7 @@ export function createApp({ searchGames, db }: AppDependencies) {
   })
 
   app.use('/api/auth', createAuthRouter(db))
+  app.use('/api/collection', createCollectionRouter(db))
   app.use('/api/games', createGamesRouter(searchGames))
 
   // Order matters: these come last, so they only run when no route has answered.
