@@ -50,13 +50,13 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 **Continuous integration**
 - [x] GitHub Actions runs lint, type checks, tests, and the client build on every push and pull request (`.github/workflows/ci.yml`)
 - [x] The README shows a CI badge
-- [ ] Render deploys only after CI passes (Auto-Deploy setting on both services)
+- [x] Render deploys only after CI passes (Auto-Deploy setting on both services)
 
 **Accounts**
 - [x] Sign-up route with password hashing and validation
 - [x] Log-in and log-out routes
 - [x] `GET /api/auth/me` route, so the client knows who's logged in
-- [ ] "Who's logged in" middleware for protected routes, plus the CSRF `Origin` check on changing requests
+- [x] "Who's logged in" middleware for protected routes (`requireUser`), plus a CSRF check on changing requests (`Sec-Fetch-Site`)
 - [x] Sign-up and log-in pages, and Log out in the header
 - [x] Tests for the auth routes
 

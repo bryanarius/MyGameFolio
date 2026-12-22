@@ -1,5 +1,6 @@
 import cookieParser from 'cookie-parser'
 import express from 'express'
+import { rejectCrossSite } from './auth/middleware.ts'
 import { createAuthRouter } from './auth/router.ts'
 import type { Database } from './db/types.ts'
 import { errorHandler, notFoundHandler } from './errors.ts'
@@ -22,6 +23,9 @@ export function createApp({ searchGames, db }: AppDependencies) {
   app.use(express.json())
   // Turns the Cookie header into req.cookies.
   app.use(cookieParser())
+  // Before every route, so no changing request from another site gets through.
+  // It only reads a header, so it costs nothing to run on every request.
+  app.use(rejectCrossSite)
 
   // A quick "is the server up?" check, for us and for the hosting provider.
   app.get('/api/health', (_req, res) => {

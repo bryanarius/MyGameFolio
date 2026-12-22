@@ -49,7 +49,7 @@ Decided 20 Dec 2026.
 
 **Costs we accept:**
 - One database lookup per request. Small at this scale.
-- CSRF protection, because browsers send cookies automatically: `SameSite=Lax` plus a check of the `Origin` header on POST, PATCH and DELETE requests.
+- CSRF protection, because browsers send cookies automatically: `SameSite=Lax` cookies, plus a check of the browser's `Sec-Fetch-Site` header on POST, PUT, PATCH and DELETE requests (`server/src/auth/middleware.ts`). Anything other than `same-origin` or `none` gets a 403. This replaced the planned `Origin` check: behind Render's rewrite, the server's own address isn't the site's address, so comparing `Origin` would need a list of allowed addresses kept in step with the domain. A request with no `Sec-Fetch-Site` header isn't from a modern browser (curl, a mobile app), so it can't carry a visitor's cookies, and it's let through.
 - Expired rows need cleaning up now and then.
 
 ## Figma vs Version 1 Scope
