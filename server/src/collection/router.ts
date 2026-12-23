@@ -1,8 +1,10 @@
 import { Router, type Request } from 'express'
 import { requireUser } from '../auth/middleware.ts'
-import type { Database } from '../db/types.ts'
+import { isUniqueViolation, type Database } from '../db/types.ts'
 import { AppError } from '../errors.ts'
+import type { FindGame } from '../games/types.ts'
 import { findEntry, listEntries, PLAY_STATUSES, type PlayStatus } from './entries.ts'
+import { saveGame } from './saveGame.ts'
 
 // Entry ids are UUIDs. Anything else can't be an entry, and passing it to
 // PostgreSQL would be an error (a 500) instead of a plain "not found".
@@ -50,7 +52,18 @@ function parseChanges(body: unknown): Changes {
   return changes
 }
 
-export function createCollectionRouter(db: Database) {
+// The client sends only the IGDB id, never the game's details: the server gets
+// those from IGDB itself, so nobody can save a made-up title or cover.
+function parseIgdbId(body: unknown): number {
+  const igdbId = typeof body === 'object' && body !== null ? (body as Record<string, unknown>).igdbId : undefined
+  if (typeof igdbId !== 'number' || !Number.isSafeInteger(igdbId) || igdbId < 1) {
+    throw new AppError(400, 'Send the igdbId of the game to add')
+  }
+  return igdbId
+}
+
+// The router is handed its IGDB lookup instead of importing it, so tests can pass a fake.
+export function createCollectionRouter(db: Database, findGame: FindGame) {
   const router = Router()
 
   // Every collection route needs an account. Adding it here, not to the whole
@@ -59,6 +72,32 @@ export function createCollectionRouter(db: Database) {
 
   router.get('/', async (req, res) => {
     res.json({ entries: await listEntries(db, userId(req)) })
+  })
+
+  router.post('/', async (req, res) => {
+    const details = await findGame(parseIgdbId(req.body))
+    if (!details) throw new AppError(404, 'Couldn’t find that game')
+
+    const gameId = await saveGame(db, details)
+
+    // New entries start as an unrated Backlog game (the table's defaults).
+    // The unique rule on (user_id, game_id) stops the same game being added
+    // twice, even if two requests arrive at once.
+    let entryId: string
+    try {
+      const { rows } = await db.query<{ id: string }>(
+        'INSERT INTO collection_entries (user_id, game_id) VALUES ($1, $2) RETURNING id',
+        [userId(req), gameId],
+      )
+      entryId = rows[0]!.id
+    } catch (error) {
+      if (isUniqueViolation(error, 'collection_entries_user_id_game_id_key')) {
+        throw new AppError(409, 'That game is already in your collection')
+      }
+      throw error
+    }
+
+    res.status(201).json({ entry: await findEntry(db, userId(req), entryId) })
   })
 
   router.patch('/:id', async (req, res) => {

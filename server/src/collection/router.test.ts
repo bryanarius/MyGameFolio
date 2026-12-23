@@ -1,11 +1,32 @@
 import { PGlite } from '@electric-sql/pglite'
 import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, it, expect } from 'vitest'
-import { createApp } from '../app.ts'
 import { migrate } from '../db/migrate.ts'
+import type { FindGame, GameDetails } from '../games/types.ts'
+import { testApp } from '../test/testApp.ts'
 
 let db: PGlite
-const app = () => createApp({ searchGames: async () => [], db })
+
+// A fake IGDB that knows one game. lookups records every id it was asked for.
+const stardew: GameDetails = {
+  igdbId: 17000,
+  title: 'Stardew Valley',
+  coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/xrpmydnu9rpxvxfjkiu7.jpg',
+  releaseDate: '2016-02-26',
+  summary: 'Farming and friendship.',
+  genres: [
+    { id: 13, name: 'Simulator' },
+    { id: 12, name: 'RPG' },
+  ],
+  platforms: [{ id: 6, name: 'PC', slug: 'win' }],
+}
+let lookups: number[]
+const findGame: FindGame = async (igdbId) => {
+  lookups.push(igdbId)
+  return igdbId === stardew.igdbId ? stardew : null
+}
+
+const app = () => testApp({ db, findGame })
 
 beforeAll(async () => {
   db = new PGlite()
@@ -51,6 +72,7 @@ let celesteEntry: string
 let hadesEntry: string
 
 beforeEach(async () => {
+  lookups = []
   sam = await signUp('sam@example.com')
   alex = await signUp('alex@example.com')
 
@@ -61,7 +83,9 @@ beforeEach(async () => {
     INSERT INTO game_genres (game_id, genre_id) VALUES ('${celeste}', 8), ('${celeste}', 31);
     INSERT INTO game_platforms (game_id, platform_id) VALUES ('${celeste}', 6), ('${celeste}', 130);
   `)
-  celesteEntry = await addEntry(sam.userId, celeste, { rating: 9 })
+  // A fixed date in the past: inside the test's transaction now() never changes,
+  // so anything added during a test would otherwise tie with Celeste.
+  celesteEntry = await addEntry(sam.userId, celeste, { rating: 9, createdAt: '2024-01-01' })
   hadesEntry = await addEntry(alex.userId, await addGame(113112, 'Hades'))
 })
 
@@ -114,6 +138,84 @@ describe('GET /api/collection', () => {
 
     const titles = (await list(sam.cookie)).body.entries.map((entry: { game: { title: string } }) => entry.game.title)
     expect(titles).toEqual(['Newer', 'Celeste', 'Older'])
+  })
+})
+
+describe('POST /api/collection', () => {
+  const add = (cookie: string, body: object) => request(app()).post('/api/collection').set('Cookie', cookie).send(body)
+
+  it('needs an account', async () => {
+    expect((await request(app()).post('/api/collection').send({ igdbId: 17000 })).status).toBe(401)
+    expect(lookups).toEqual([])
+  })
+
+  it('looks the game up on IGDB and adds it as an unrated Backlog game', async () => {
+    const response = await add(sam.cookie, { igdbId: 17000 })
+
+    expect(response.status).toBe(201)
+    expect(response.body.entry).toEqual({
+      id: expect.any(String),
+      game: {
+        igdbId: 17000,
+        title: 'Stardew Valley',
+        coverUrl: stardew.coverUrl,
+        releaseYear: 2016,
+        genres: ['RPG', 'Simulator'],
+        platforms: ['PC'],
+      },
+      status: 'backlog',
+      rating: null,
+      notes: null,
+      addedAt: expect.any(String),
+    })
+    expect(lookups).toEqual([17000])
+  })
+
+  it('appears in the collection afterward, newest first', async () => {
+    await add(sam.cookie, { igdbId: 17000 })
+
+    const titles = (await list(sam.cookie)).body.entries.map((entry: { game: { title: string } }) => entry.game.title)
+    expect(titles).toEqual(['Stardew Valley', 'Celeste'])
+  })
+
+  it('ignores any game details the client sends, and uses IGDB’s', async () => {
+    const response = await add(sam.cookie, { igdbId: 17000, title: 'Totally Real Game', coverUrl: 'https://evil.example' })
+
+    expect(response.body.entry.game).toMatchObject({ title: 'Stardew Valley', coverUrl: stardew.coverUrl })
+  })
+
+  it('stores the game once, however many people add it', async () => {
+    await add(sam.cookie, { igdbId: 17000 })
+    await add(alex.cookie, { igdbId: 17000 })
+
+    expect((await db.query('SELECT 1 FROM games WHERE igdb_id = 17000')).rows).toHaveLength(1)
+    expect((await db.query('SELECT 1 FROM game_genres')).rows).toHaveLength(4) // Celeste's 2 + Stardew's 2
+    expect((await list(alex.cookie)).body.entries).toHaveLength(2)
+  })
+
+  it('rejects a game already in your collection', async () => {
+    await add(sam.cookie, { igdbId: 17000 })
+    const response = await add(sam.cookie, { igdbId: 17000 })
+
+    expect(response.status).toBe(409)
+    expect(response.body).toEqual({ error: 'That game is already in your collection' })
+  })
+
+  it('answers 404 when IGDB has no such game', async () => {
+    const response = await add(sam.cookie, { igdbId: 999 })
+
+    expect(response.status).toBe(404)
+    expect((await list(sam.cookie)).body.entries).toHaveLength(1)
+  })
+
+  it.each([
+    ['no igdbId', {}],
+    ['an igdbId sent as text', { igdbId: '17000' }],
+    ['an igdbId of 0', { igdbId: 0 }],
+    ['an igdbId that is not whole', { igdbId: 1.5 }],
+  ])('rejects %s without asking IGDB', async (_label, body) => {
+    expect((await add(sam.cookie, body)).status).toBe(400)
+    expect(lookups).toEqual([])
   })
 })
 

@@ -31,7 +31,8 @@ interface EntryRow {
 
 // One row per entry, with its game's details joined in. ARRAY(subquery) turns
 // the game's genres and platforms into lists, and gives an empty list (not
-// null) when there are none.
+// null) when there are none. lower() sorts them ignoring capitals: some
+// databases put every capital first, so "iOS" came after "Xbox One".
 const SELECT_ENTRIES = `
   SELECT entry.id, entry.status, entry.rating, entry.notes, entry.created_at,
          game.igdb_id, game.title, game.cover_url,
@@ -40,13 +41,13 @@ const SELECT_ENTRIES = `
            SELECT genre.name FROM game_genres
            JOIN genres genre ON genre.id = game_genres.genre_id
            WHERE game_genres.game_id = game.id
-           ORDER BY genre.name
+           ORDER BY lower(genre.name)
          ) AS genres,
          ARRAY(
            SELECT platform.name FROM game_platforms
            JOIN platforms platform ON platform.id = game_platforms.platform_id
            WHERE game_platforms.game_id = game.id
-           ORDER BY platform.name
+           ORDER BY lower(platform.name)
          ) AS platforms
   FROM collection_entries entry
   JOIN games game ON game.id = entry.game_id`

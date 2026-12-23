@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { createIgdbSearch } from './client.ts'
+import { createIgdbClient, rankResults, type IgdbGame } from './client.ts'
 
 const HOUR = 3600
 
@@ -23,8 +23,11 @@ function setup(gamesResponses: (() => Response)[] = []) {
     return (gamesResponses.shift() ?? (() => Response.json([])))()
   })
 
+  const client = createIgdbClient({ clientId: 'id', clientSecret: 'secret', fetch, now: () => time })
+
   return {
-    search: createIgdbSearch({ clientId: 'id', clientSecret: 'secret', fetch, now: () => time }),
+    search: client.searchGames,
+    findGame: client.findGame,
     fetch,
     gameRequests,
     tokenBodies,
@@ -35,7 +38,7 @@ function setup(gamesResponses: (() => Response)[] = []) {
 
 const status = (code: number) => () => new Response('', { status: code })
 
-describe('createIgdbSearch', () => {
+describe('searchGames', () => {
   it('turns IGDB games into our Game shape', async () => {
     const { search } = setup([
       () =>
@@ -143,5 +146,94 @@ describe('createIgdbSearch', () => {
 
     expect(tokenBodies[0]).toContain('client_secret=secret')
     expect(fetch.mock.calls.every(([url]) => !String(url).includes('secret'))).toBe(true)
+  })
+})
+
+describe('findGame', () => {
+  it('asks IGDB for that one game and returns what the database stores', async () => {
+    const { findGame, gameRequests } = setup([
+      () =>
+        Response.json([
+          {
+            id: 26226,
+            name: 'Celeste',
+            first_release_date: 1516838400, // 25 Jan 2018
+            cover: { image_id: 'co3byy' },
+            summary: 'Help Madeline survive her inner demons.',
+            genres: [{ id: 12, name: 'Role-playing (RPG)' }],
+            platforms: [{ id: 49, name: 'Xbox One', abbreviation: 'XONE', slug: 'xboxone' }],
+          },
+        ]),
+    ])
+
+    expect(await findGame(26226)).toEqual({
+      igdbId: 26226,
+      title: 'Celeste',
+      coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co3byy.jpg',
+      releaseDate: '2018-01-25',
+      summary: 'Help Madeline survive her inner demons.',
+      genres: [{ id: 12, name: 'RPG' }],
+      platforms: [{ id: 49, name: 'Xbox One', slug: 'xboxone' }],
+    })
+    expect(gameRequests[0]?.body).toContain('where id = 26226;')
+  })
+
+  it('handles a game with missing details', async () => {
+    const { findGame } = setup([() => Response.json([{ id: 2, name: 'Mystery' }])])
+
+    expect(await findGame(2)).toEqual({
+      igdbId: 2,
+      title: 'Mystery',
+      coverUrl: null,
+      releaseDate: null,
+      summary: null,
+      genres: [],
+      platforms: [],
+    })
+  })
+
+  it('returns null when IGDB has no game with that id', async () => {
+    const { findGame } = setup([() => Response.json([])])
+
+    expect(await findGame(999999999)).toBeNull()
+  })
+
+  it.each([0, -1, 1.5, Number.NaN])('returns null for %s without asking IGDB', async (id) => {
+    const { findGame, gameRequests } = setup()
+
+    expect(await findGame(id)).toBeNull()
+    expect(gameRequests).toHaveLength(0)
+  })
+
+  it('shares the error handling with search', async () => {
+    const { findGame } = setup([status(500)])
+
+    await expect(findGame(26226)).rejects.toMatchObject({ name: 'AppError', status: 502 })
+  })
+})
+
+describe('rankResults', () => {
+  const game = (name: string, total_rating_count?: number): IgdbGame => ({ id: name.length, name, total_rating_count })
+  const names = (games: IgdbGame[]) => games.map((g) => g.name)
+
+  it('puts the most-rated games first', () => {
+    const ranked = rankResults([game('Mario & Sonic', 40), game('Super Mario 64', 900), game('Mario Kart', 500)], 'mario')
+    expect(names(ranked)).toEqual(['Super Mario 64', 'Mario Kart', 'Mario & Sonic'])
+  })
+
+  it('puts an exact title match first, whatever its ratings', () => {
+    const ranked = rankResults([game('Celeste 2', 50), game('Celeste', 3)], '  CELESTE ')
+    expect(names(ranked)).toEqual(['Celeste', 'Celeste 2'])
+  })
+
+  it('keeps IGDB’s order for games nobody has rated, after the rest', () => {
+    const ranked = rankResults([game('Unrated A'), game('Rated', 1), game('Unrated B')], 'x')
+    expect(names(ranked)).toEqual(['Rated', 'Unrated A', 'Unrated B'])
+  })
+
+  it('doesn’t change the list it was given', () => {
+    const games = [game('B', 1), game('A', 2)]
+    rankResults(games, 'x')
+    expect(names(games)).toEqual(['B', 'A'])
   })
 })

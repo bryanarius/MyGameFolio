@@ -1,10 +1,14 @@
 import { AppError } from '../errors.ts'
-import type { Game, SearchGames } from '../games/types.ts'
+import type { FindGame, Game, GameDetails, SearchGames } from '../games/types.ts'
 
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
 const GAMES_URL = 'https://api.igdb.com/v4/games'
 const TIMEOUT_MS = 8000
-const RESULT_LIMIT = 20
+// IGDB ranks search results by how well the text matches, not by which game
+// people mean: "mario" puts a dozen Mario & Sonic Olympics games ahead of
+// Super Mario Bros. So we ask for every match up to SEARCH_POOL and re-rank
+// them all (rankResults below). The games router then splits them into pages.
+const SEARCH_POOL = 200
 // Get a new token a minute early, so one never expires in the middle of a request.
 const EXPIRY_MARGIN_MS = 60_000
 
@@ -16,14 +20,18 @@ interface IgdbClientOptions {
   now?: () => number
 }
 
-// The fields we ask for. IGDB leaves out any field it has no value for.
-interface IgdbGame {
+// The fields we ask for. IGDB leaves out any field it has no value for, and
+// always includes the id of anything nested (genres, platforms).
+export interface IgdbGame {
   id: number
   name: string
   first_release_date?: number
   cover?: { image_id: string }
-  genres?: { name: string }[]
-  platforms?: { name: string; abbreviation?: string }[]
+  summary?: string
+  /** How many people have rated the game: our measure of how well known it is. */
+  total_rating_count?: number
+  genres?: { id: number; name: string }[]
+  platforms?: { id: number; name: string; abbreviation?: string; slug?: string }[]
 }
 
 // IGDB's names for a few common genres and platforms are long or cryptic.
@@ -39,23 +47,49 @@ const PLATFORM_NAMES: Record<string, string> = {
   WiiU: 'Wii U',
 }
 
+const genreName = (name: string) => GENRE_NAMES[name] ?? name
+
+function platformName({ name, abbreviation }: { name: string; abbreviation?: string }) {
+  const label = abbreviation ?? name
+  return PLATFORM_NAMES[label] ?? label
+}
+
+const coverUrl = (game: IgdbGame) =>
+  game.cover ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover.image_id}.jpg` : null
+
+// IGDB uses Unix time in seconds; JavaScript dates use milliseconds.
+const releaseDate = (game: IgdbGame) =>
+  game.first_release_date === undefined ? null : new Date(game.first_release_date * 1000)
+
+// For search results.
 function toGame(game: IgdbGame): Game {
   return {
     igdbId: game.id,
     title: game.name,
-    coverUrl: game.cover
-      ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover.image_id}.jpg`
-      : null,
-    // IGDB uses Unix time in seconds; JavaScript dates use milliseconds.
-    releaseYear:
-      game.first_release_date === undefined
-        ? null
-        : new Date(game.first_release_date * 1000).getUTCFullYear(),
-    genres: (game.genres ?? []).map(({ name }) => GENRE_NAMES[name] ?? name),
-    platforms: (game.platforms ?? []).map(({ name, abbreviation }) => {
-      const label = abbreviation ?? name
-      return PLATFORM_NAMES[label] ?? label
-    }),
+    coverUrl: coverUrl(game),
+    releaseYear: releaseDate(game)?.getUTCFullYear() ?? null,
+    genres: (game.genres ?? []).map(({ name }) => genreName(name)),
+    platforms: (game.platforms ?? []).map(platformName),
+  }
+}
+
+// For saving a game someone adds: the same names, plus the ids and extra fields
+// the database keeps.
+function toGameDetails(game: IgdbGame): GameDetails {
+  return {
+    igdbId: game.id,
+    title: game.name,
+    coverUrl: coverUrl(game),
+    // toISOString() gives "2018-01-25T00:00:00.000Z"; the database only wants the date.
+    releaseDate: releaseDate(game)?.toISOString().slice(0, 10) ?? null,
+    summary: game.summary ?? null,
+    genres: (game.genres ?? []).map(({ id, name }) => ({ id, name: genreName(name) })),
+    platforms: (game.platforms ?? []).map((platform) => ({
+      id: platform.id,
+      name: platformName(platform),
+      // Every IGDB platform has a slug; the id is a stand-in just in case.
+      slug: platform.slug ?? String(platform.id),
+    })),
   }
 }
 
@@ -66,20 +100,52 @@ function searchQuery(text: string): string {
   const escaped = text.replace(/[\\"]/g, '\\$&').replace(/\s+/g, ' ')
   return [
     `search "${escaped}";`,
-    'fields name, first_release_date, cover.image_id, genres.name, platforms.name, platforms.abbreviation;',
+    'fields name, first_release_date, cover.image_id, total_rating_count, genres.name, platforms.name,',
+    'platforms.abbreviation;',
     // Leaves out special editions, DLC, bundles and mods. These are IGDB's types for main games,
     // standalone expansions, remakes, remasters, expanded games and ports.
     'where version_parent = null & game_type = (0,4,8,9,10,11);',
-    `limit ${RESULT_LIMIT};`,
+    `limit ${SEARCH_POOL};`,
   ].join(' ')
 }
 
-export function createIgdbSearch({
+// Puts the game someone most likely means first:
+// 1. a title that exactly matches the search (ignoring capitals and spaces);
+// 2. then the most-rated games, since those are the ones most people look for;
+// 3. games nobody has rated keep IGDB's text-match order, after the rest.
+// sort() keeps the original order for ties, so IGDB's order breaks every tie.
+export function rankResults(games: IgdbGame[], query: string): IgdbGame[] {
+  const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').trim()
+  const wanted = normalize(query)
+  const isExact = (game: IgdbGame) => normalize(game.name) === wanted
+
+  return [...games].sort((a, b) => {
+    if (isExact(a) !== isExact(b)) return isExact(a) ? -1 : 1
+    return (b.total_rating_count ?? 0) - (a.total_rating_count ?? 0)
+  })
+}
+
+// The id is checked to be a whole number before it goes into the query text,
+// so it can't change the query the way unescaped search text could.
+function lookupQuery(igdbId: number): string {
+  return [
+    'fields name, first_release_date, cover.image_id, summary, genres.name,',
+    'platforms.name, platforms.abbreviation, platforms.slug;',
+    `where id = ${igdbId};`,
+  ].join(' ')
+}
+
+export interface IgdbClient {
+  searchGames: SearchGames
+  findGame: FindGame
+}
+
+export function createIgdbClient({
   clientId,
   clientSecret,
   fetch = globalThis.fetch,
   now = Date.now,
-}: IgdbClientOptions): SearchGames {
+}: IgdbClientOptions): IgdbClient {
   // Kept in memory between requests, because the server is one long-running process.
   // It stores the promise, so searches that arrive together share one token request.
   let token: Promise<{ value: string; expiresAt: number }> | null = null
@@ -131,31 +197,46 @@ export function createIgdbSearch({
     }
   }
 
-  async function requestGames(query: string): Promise<Response> {
+  async function requestGames(body: string): Promise<Response> {
     return send(GAMES_URL, {
       method: 'POST',
       headers: { 'Client-ID': clientId, Authorization: `Bearer ${await getToken()}` },
-      body: searchQuery(query),
+      body,
     })
   }
 
-  return async function searchGames(query) {
-    let response = await requestGames(query)
+  // Sends a query to IGDB's games endpoint. Search and lookup both go through
+  // here, so they share the token and the error handling.
+  async function queryGames(body: string): Promise<IgdbGame[]> {
+    let response = await requestGames(body)
 
     // The token was rejected early, so get a new one and try once more.
     if (response.status === 401) {
       token = null
-      response = await requestGames(query)
+      response = await requestGames(body)
     }
 
     if (response.status === 429) {
-      throw new AppError(503, 'Too many searches at once. Wait a moment and try again.')
+      throw new AppError(503, 'The game database is busy. Wait a moment and try again.')
     }
     if (!response.ok) {
-      throw new AppError(502, 'Game search is unavailable right now.', {
-        cause: new Error(`IGDB search failed with ${response.status}`),
+      throw new AppError(502, 'The game database is unavailable right now.', {
+        cause: new Error(`IGDB request failed with ${response.status}`),
       })
     }
-    return ((await response.json()) as IgdbGame[]).map(toGame)
+    return (await response.json()) as IgdbGame[]
+  }
+
+  return {
+    async searchGames(query) {
+      const games = await queryGames(searchQuery(query))
+      return rankResults(games, query).map(toGame)
+    },
+
+    async findGame(igdbId) {
+      if (!Number.isSafeInteger(igdbId) || igdbId < 1) return null
+      const [game] = await queryGames(lookupQuery(igdbId))
+      return game ? toGameDetails(game) : null
+    },
   }
 }

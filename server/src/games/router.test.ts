@@ -1,8 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import request from 'supertest'
-import { createApp } from '../app.ts'
 import { AppError } from '../errors.ts'
-import { unusedDatabase } from '../test/unusedDatabase.ts'
+import { testApp } from '../test/testApp.ts'
 import type { Game, SearchGames } from './types.ts'
 
 const celeste: Game = {
@@ -16,7 +15,7 @@ const celeste: Game = {
 
 function setup(search: SearchGames = async () => [celeste]) {
   const searchGames = vi.fn(search)
-  return { searchGames, app: createApp({ searchGames, db: unusedDatabase }) }
+  return { searchGames, app: testApp({ searchGames }) }
 }
 
 afterEach(() => {
@@ -30,7 +29,7 @@ describe('GET /api/games/search', () => {
     const response = await request(app).get('/api/games/search').query({ q: '  celeste ' })
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ games: [celeste] })
+    expect(response.body).toEqual({ games: [celeste], page: 1, totalPages: 1, totalResults: 1 })
     expect(searchGames).toHaveBeenCalledWith('celeste')
   })
 
@@ -60,5 +59,40 @@ describe('GET /api/games/search', () => {
 
     expect(response.status).toBe(502)
     expect(response.body).toEqual({ error: 'Game search is unavailable right now.' })
+  })
+
+  describe('pages', () => {
+    // 45 results: two full pages of 20 and a last page of 5.
+    const many: Game[] = Array.from({ length: 45 }, (_, i) => ({ ...celeste, igdbId: i + 1, title: `Game ${i + 1}` }))
+    const titlesOn = async (query: string) => {
+      const { app } = setup(async () => many)
+      const response = await request(app).get(`/api/games/search?q=game${query}`)
+      return { ...response.body, games: response.body.games.map((game: Game) => game.title) }
+    }
+
+    it('returns the first 20 by default, with the totals', async () => {
+      const body = await titlesOn('')
+
+      expect(body.games).toHaveLength(20)
+      expect(body.games[0]).toBe('Game 1')
+      expect(body).toMatchObject({ page: 1, totalPages: 3, totalResults: 45 })
+    })
+
+    it('returns the requested page, keeping the ranked order', async () => {
+      expect((await titlesOn('&page=2')).games.slice(0, 2)).toEqual(['Game 21', 'Game 22'])
+      expect((await titlesOn('&page=3')).games).toEqual(['Game 41', 'Game 42', 'Game 43', 'Game 44', 'Game 45'])
+    })
+
+    it('returns an empty page past the end', async () => {
+      expect(await titlesOn('&page=4')).toMatchObject({ games: [], page: 4, totalPages: 3 })
+    })
+
+    it.each(['0', '-1', '1.5', 'two'])('rejects page=%s', async (page) => {
+      const { app } = setup()
+      const response = await request(app).get(`/api/games/search?q=celeste&page=${page}`)
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({ error: 'Page must be a whole number from 1 up' })
+    })
   })
 })

@@ -1,15 +1,15 @@
 import { PGlite } from '@electric-sql/pglite'
 import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, it, expect } from 'vitest'
-import { createApp } from '../app.ts'
 import { migrate } from '../db/migrate.ts'
+import { testApp } from '../test/testApp.ts'
 import { verifyPassword } from './password.ts'
 import { hashToken } from './sessions.ts'
 
 // A real PostgreSQL in memory, with the real migrations, so the database's own
 // rules (like the unique email index) are part of the test.
 let db: PGlite
-const app = () => createApp({ searchGames: async () => [], db })
+const app = () => testApp({ db })
 
 beforeAll(async () => {
   db = new PGlite()

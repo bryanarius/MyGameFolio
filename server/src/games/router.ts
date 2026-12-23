@@ -4,6 +4,7 @@ import type { SearchGames } from './types.ts'
 
 const MIN_LENGTH = 2
 const MAX_LENGTH = 100
+export const PAGE_SIZE = 20
 
 // ?q= can be missing, repeated (an array), or nested (an object), so check it
 // before using it.
@@ -15,6 +16,15 @@ function parseQuery(value: unknown): string {
   return query
 }
 
+// ?page= is optional and starts at 1. Like ?q=, it arrives as text (or worse),
+// so it has to be checked and turned into a number.
+function parsePage(value: unknown): number {
+  if (value === undefined) return 1
+  const page = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : 0
+  if (page < 1) throw new AppError(400, 'Page must be a whole number from 1 up')
+  return page
+}
+
 // The router is handed its search function instead of importing IGDB itself,
 // so tests can pass in a fake one.
 export function createGamesRouter(searchGames: SearchGames) {
@@ -22,7 +32,19 @@ export function createGamesRouter(searchGames: SearchGames) {
 
   router.get('/search', async (req, res) => {
     const query = parseQuery(req.query.q)
-    res.json({ games: await searchGames(query) })
+    const page = parsePage(req.query.page)
+    const results = await searchGames(query)
+
+    // Offset pagination: page 1 is results 0–19, page 2 is 20–39, and so on.
+    // A page past the end just comes back empty.
+    const start = (page - 1) * PAGE_SIZE
+    res.json({
+      games: results.slice(start, start + PAGE_SIZE),
+      page,
+      // At least 1, so "page 1 of 1" still makes sense when nothing was found.
+      totalPages: Math.max(1, Math.ceil(results.length / PAGE_SIZE)),
+      totalResults: results.length,
+    })
   })
 
   return router

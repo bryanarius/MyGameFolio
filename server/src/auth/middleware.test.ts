@@ -3,10 +3,9 @@ import cookieParser from 'cookie-parser'
 import express from 'express'
 import request from 'supertest'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, it, expect } from 'vitest'
-import { createApp } from '../app.ts'
 import { migrate } from '../db/migrate.ts'
 import { errorHandler } from '../errors.ts'
-import { unusedDatabase } from '../test/unusedDatabase.ts'
+import { testApp } from '../test/testApp.ts'
 import { requireUser } from './middleware.ts'
 
 describe('requireUser', () => {
@@ -35,7 +34,7 @@ describe('requireUser', () => {
 
   // Signs up through the real app and returns the session cookie it set.
   async function sessionCookie() {
-    const response = await request(createApp({ searchGames: async () => [], db }))
+    const response = await request(testApp({ db }))
       .post('/api/auth/signup')
       .send({ displayName: 'Sam', email: 'sam@example.com', password: 'correct horse' })
     const cookies: string[] = response.get('Set-Cookie') ?? []
@@ -67,7 +66,7 @@ describe('requireUser', () => {
 describe('rejectCrossSite', () => {
   // Logging out is a changing request that needs no setup, so it stands in for all of them.
   const logOut = (site?: string) => {
-    const req = request(createApp({ searchGames: async () => [], db: unusedDatabase })).post('/api/auth/logout')
+    const req = request(testApp()).post('/api/auth/logout')
     return site ? req.set('Sec-Fetch-Site', site) : req
   }
 
@@ -87,7 +86,7 @@ describe('rejectCrossSite', () => {
   })
 
   it('allows reading requests from other sites', async () => {
-    const response = await request(createApp({ searchGames: async () => [], db: unusedDatabase }))
+    const response = await request(testApp())
       .get('/api/health')
       .set('Sec-Fetch-Site', 'cross-site')
 

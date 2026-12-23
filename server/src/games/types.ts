@@ -9,4 +9,21 @@ export interface Game {
   platforms: string[]
 }
 
+// Every match, best first. The router splits them into pages.
 export type SearchGames = (query: string) => Promise<Game[]>
+
+// Everything the database stores about a game when someone adds it. Genres and
+// platforms keep their IGDB ids, because the genres and platforms tables use them.
+export interface GameDetails {
+  igdbId: number
+  title: string
+  coverUrl: string | null
+  /** YYYY-MM-DD, or null if IGDB doesn't know. */
+  releaseDate: string | null
+  summary: string | null
+  genres: { id: number; name: string }[]
+  platforms: { id: number; name: string; slug: string }[]
+}
+
+// Looks up one game by its IGDB id; null if IGDB has no such game.
+export type FindGame = (igdbId: number) => Promise<GameDetails | null>
