@@ -14,7 +14,11 @@ describe('migrate', () => {
   let directory: string
 
   beforeEach(async () => {
-    db = new PGlite()
+    // create() waits until the database has started. With `new PGlite()` it would
+    // finish starting during the first query, inside the test, and that start
+    // (several seconds on a slow CI machine) would count against the test's
+    // 5-second limit. Hooks have their own, longer limit.
+    db = await PGlite.create()
     directory = await mkdtemp(path.join(tmpdir(), 'migrations-'))
     await writeFile(path.join(directory, '002_b.sql'), 'ALTER TABLE a ADD COLUMN b text;')
     await writeFile(path.join(directory, '001_a.sql'), 'CREATE TABLE a (id integer);')
