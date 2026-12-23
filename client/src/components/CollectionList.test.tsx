@@ -2,9 +2,9 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CollectionList } from './CollectionList'
-import { sampleCollection } from '../data/sampleCollection'
+import { makeEntry, testCollection } from '../test/fixtures'
 
-function renderList(entries = sampleCollection) {
+function renderList(entries = testCollection) {
   const onRatingChange = vi.fn()
   const onStatusChange = vi.fn()
   const onRemove = vi.fn()
@@ -23,38 +23,37 @@ describe('CollectionList', () => {
   it('renders one list item per collection entry', () => {
     renderList()
     const list = screen.getByRole('list', { name: 'Your collection' })
-    expect(within(list).getAllByRole('listitem')).toHaveLength(sampleCollection.length)
+    expect(within(list).getAllByRole('listitem')).toHaveLength(testCollection.length)
   })
 
   it('shows every game title as a heading', () => {
     renderList()
-    for (const entry of sampleCollection) {
+    for (const entry of testCollection) {
       expect(screen.getByRole('heading', { name: entry.game.title })).toBeInTheDocument()
     }
   })
 
   it('shows each game’s current rating, with unrated games on "Not rated"', () => {
     renderList()
-    expect(screen.getByLabelText('Rating for Resident Evil Requiem')).toHaveValue('8')
-    expect(screen.getByLabelText('Rating for Pragmata')).toHaveValue('')
+    expect(screen.getByLabelText('Rating for Sky Raiders')).toHaveValue('8')
+    expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveValue('')
   })
 
   it('reports rating and status changes with the entry id', async () => {
     const user = userEvent.setup()
     const { onRatingChange, onStatusChange } = renderList()
 
-    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '6')
-    await user.selectOptions(screen.getByLabelText('Status for Pragmata'), 'playing')
-    await user.selectOptions(screen.getByLabelText('Rating for Fortnite'), '')
+    await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '6')
+    await user.selectOptions(screen.getByLabelText('Status for Cozy Farm'), 'playing')
+    await user.selectOptions(screen.getByLabelText('Rating for Sky Raiders'), '')
 
     expect(onRatingChange).toHaveBeenCalledWith('entry-2', 6)
     expect(onStatusChange).toHaveBeenCalledWith('entry-2', 'playing')
-    expect(onRatingChange).toHaveBeenCalledWith('entry-3', null)
+    expect(onRatingChange).toHaveBeenCalledWith('entry-1', null)
   })
 
   it('shows the status badge, and "TBA" when there is no release year', () => {
-    const [entry] = sampleCollection
-    renderList([{ ...entry, status: 'dropped', game: { ...entry.game, releaseYear: null } }])
+    renderList([makeEntry({ status: 'dropped', game: { genres: ['Horror', 'Action'], releaseYear: null } })])
 
     // The status dropdown also contains "Dropped", so ignore its options.
     expect(screen.getByText('Dropped', { ignore: 'option' })).toBeInTheDocument()
@@ -62,8 +61,7 @@ describe('CollectionList', () => {
   })
 
   it('shows only the year when a game has no genres or platforms', () => {
-    const [entry] = sampleCollection
-    renderList([{ ...entry, game: { ...entry.game, genres: [], platforms: [] } }])
+    renderList([makeEntry({ game: { genres: [], platforms: [], releaseYear: 2026 } })])
 
     expect(screen.getByText('2026')).toBeInTheDocument()
   })
@@ -75,7 +73,7 @@ describe('CollectionList', () => {
 })
 
 describe('removing a game', () => {
-  const [first] = sampleCollection
+  const [first] = testCollection
 
   it('asks first, and only removes after "Yes, remove"', async () => {
     const user = userEvent.setup()

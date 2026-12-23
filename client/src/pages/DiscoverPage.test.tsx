@@ -144,13 +144,16 @@ describe('DiscoverPage', () => {
     await user.click(button)
 
     await user.click(screen.getByRole('link', { name: 'My Collection' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 9 of 9 games')
+    // Logged out, the app shows the sample collection, plus the game just added.
+    const total = sampleCollection.length + 1
+    expect(screen.getByRole('status')).toHaveTextContent(`Showing ${total} of ${total} games`)
     expect(screen.getByLabelText('Status for Celeste')).toHaveValue('backlog')
     // It sorts first, because "Recently added" is the default.
     expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Celeste')
   })
 
   it('marks games that are already in the collection', async () => {
+    // Logged out, the collection is the sample, so any sample game is "in" it.
     const { game } = sampleCollection[0]
     fetchMock.mockResolvedValue(found(game, celeste))
     const { user, input } = setup()
@@ -160,6 +163,7 @@ describe('DiscoverPage', () => {
     expect(await screen.findByRole('button', { name: `In collection: ${game.title}` })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add Celeste to collection' })).toBeInTheDocument()
   })
+
   describe('pages of results', () => {
     // A fake server with 45 matches: pages of 20, 20 and 5.
     const allGames: Game[] = Array.from({ length: 45 }, (_, i) => ({ ...celeste, igdbId: i + 1, title: `Mario ${i + 1}` }))

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { GamingDnaPage } from './GamingDnaPage'
-import { sampleCollection } from '../data/sampleCollection'
+import { makeEntry, testCollection } from '../test/fixtures'
 
 const itemTexts = (listName: string) =>
   within(screen.getByRole('list', { name: listName }))
@@ -10,49 +10,53 @@ const itemTexts = (listName: string) =>
 
 describe('GamingDnaPage', () => {
   it('shows the summary numbers', () => {
-    render(<GamingDnaPage collection={sampleCollection} isSample />)
+    render(<GamingDnaPage collection={testCollection} isSample />)
 
     const summary = screen.getAllByRole('term').map((term) => [term.textContent, term.nextElementSibling?.textContent])
     expect(summary).toEqual([
-      ['Games tracked', '8'],
-      ['Completed', '2'],
+      ['Games tracked', '4'],
+      ['Completed', '1'],
       ['Completion rate', '25%'],
-      ['Average rating', '7.5'],
+      // (8 + 10 + 4) / 3 rated games = 7.33…, shown to one decimal place
+      ['Average rating', '7.3'],
     ])
   })
 
   it('shows genres as a share of games and platforms as a count', () => {
-    render(<GamingDnaPage collection={sampleCollection} isSample />)
+    render(<GamingDnaPage collection={testCollection} isSample />)
 
+    // Shooter is in 2 of the 4 games; ties are in alphabetical order.
     expect(itemTexts('Favorite genres')).toEqual([
-      'Action 63%',
-      'Adventure 63%',
-      'Shooter 38%',
-      'Horror 13%',
-      'RPG 13%',
+      'Shooter 50%',
+      'Action 25%',
+      'Adventure 25%',
+      'RPG 25%',
+      'Simulation 25%',
     ])
-    expect(itemTexts('Your platforms')).toEqual([
-      'PS5 7 games',
-      'Xbox Series X|S 6 games',
-      'PC 5 games',
-      'Switch 2 games',
-    ])
+    expect(itemTexts('Your platforms')).toEqual(['PC 2 games', 'PS5 2 games', 'Switch 2 games'])
   })
 
   it('lists the four highest-rated games in order', () => {
-    render(<GamingDnaPage collection={sampleCollection} isSample />)
+    // Two more rated games, so there are five to choose from: 10, 9, 8, 6 and 4.
+    const collection = [
+      ...testCollection,
+      makeEntry({ id: 'entry-5', rating: 9, game: { igdbId: 105, title: 'Puzzle Box' } }),
+      makeEntry({ id: 'entry-6', rating: 6, game: { igdbId: 106, title: 'Tiny Kart' } }),
+    ]
+    render(<GamingDnaPage collection={collection} isSample />)
 
     const list = within(screen.getByRole('list', { name: 'Top-rated games' }))
+    // Night Run (4) is left out, and so is unrated Cozy Farm.
     expect(list.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
-      'The Legend of Zelda: Ocarina of Time',
-      'Marvel Rivals',
-      'Resident Evil Requiem',
-      'Fortnite',
+      'Dragon Saga',
+      'Puzzle Box',
+      'Sky Raiders',
+      'Tiny Kart',
     ])
   })
 
   it('handles a collection with no ratings', () => {
-    render(<GamingDnaPage collection={[{ ...sampleCollection[0], rating: null }]} isSample />)
+    render(<GamingDnaPage collection={[makeEntry({ rating: null })]} isSample />)
 
     expect(screen.getByText('—')).toBeInTheDocument()
     expect(screen.getByText('Rate a few games to see your favorites here.')).toBeInTheDocument()
