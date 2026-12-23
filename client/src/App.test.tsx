@@ -1,8 +1,16 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from './App'
+
+// These tests use the app logged out, which shows the sample collection. Swap
+// the sample for the four test games, so editing the demo data can't break
+// them. vi.mock runs before the imports above, which is why the factory loads
+// the fixtures itself instead of using an import from the top of the file.
+vi.mock('./data/sampleCollection', async () => ({
+  sampleCollection: (await import('./test/fixtures')).testCollection,
+}))
 
 type TabLabel = 'All Games' | 'Playing' | 'Completed' | 'Backlog' | 'Dropped'
 
@@ -54,19 +62,19 @@ describe('App layout', () => {
   it('shows the right number on every stat tile', () => {
     renderApp()
 
-    expect(statValue('Games saved')).toBe('8')
-    expect(statValue('Playing')).toBe('2')
-    expect(statValue('Completed')).toBe('2')
-    expect(statValue('Backlog')).toBe('2')
-    expect(statValue('Dropped')).toBe('2')
+    expect(statValue('Games saved')).toBe('4')
+    expect(statValue('Playing')).toBe('1')
+    expect(statValue('Completed')).toBe('1')
+    expect(statValue('Backlog')).toBe('1')
+    expect(statValue('Dropped')).toBe('1')
   })
 })
 
 describe('App filtering', () => {
-  it('shows all 8 games at first', () => {
+  it('shows every game at first', () => {
     renderApp()
-    expect(visibleTitles()).toHaveLength(8)
-    expect(screen.getByText('Showing 8 of 8 games')).toBeInTheDocument()
+    expect(visibleTitles()).toHaveLength(4)
+    expect(screen.getByText('Showing 4 of 4 games')).toBeInTheDocument()
   })
 
   it('narrows the list when a status tab is chosen, and marks only that tab as pressed', async () => {
@@ -76,7 +84,7 @@ describe('App filtering', () => {
     await user.click(statusTab('Dropped'))
 
     expect(statusTabs().getAllByRole('button', { pressed: true })).toEqual([statusTab('Dropped')])
-    expect(visibleTitles()).toEqual(['007 First Light', 'Grand Theft Auto VI'])
+    expect(visibleTitles()).toEqual(['Night Run'])
   })
 
   it('announces the new count to screen readers', async () => {
@@ -85,7 +93,7 @@ describe('App filtering', () => {
 
     await user.click(statusTab('Dropped'))
 
-    expect(screen.getByRole('status')).toHaveTextContent('Showing 2 of 8 games')
+    expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 4 games')
   })
 
   it('keeps the other filters when one changes', async () => {
@@ -93,13 +101,14 @@ describe('App filtering', () => {
     renderApp()
 
     await user.click(statusTab('Playing'))
-    await user.selectOptions(filter('Platform'), 'Switch')
-    expect(visibleTitles()).toEqual(['Fortnite'])
+    await user.selectOptions(filter('Platform'), 'PC')
+    // Cozy Farm is on PC too, but it's in the backlog.
+    expect(visibleTitles()).toEqual(['Sky Raiders'])
 
     await user.selectOptions(filter('Genre'), 'Shooter')
     expect(statusTab('Playing')).toHaveAttribute('aria-pressed', 'true')
-    expect(filter('Platform')).toHaveValue('Switch')
-    expect(visibleTitles()).toEqual(['Fortnite'])
+    expect(filter('Platform')).toHaveValue('PC')
+    expect(visibleTitles()).toEqual(['Sky Raiders'])
   })
 
   it('shows every game again when each filter goes back to "All"', async () => {
@@ -107,19 +116,19 @@ describe('App filtering', () => {
     renderApp()
 
     await user.click(statusTab('Dropped'))
-    expect(visibleTitles()).toHaveLength(2)
+    expect(visibleTitles()).toHaveLength(1)
     await user.click(statusTab('All Games'))
-    expect(visibleTitles()).toHaveLength(8)
+    expect(visibleTitles()).toHaveLength(4)
 
     await user.selectOptions(filter('Genre'), 'RPG')
     expect(visibleTitles()).toHaveLength(1)
     await user.selectOptions(filter('Genre'), 'All genres')
-    expect(visibleTitles()).toHaveLength(8)
+    expect(visibleTitles()).toHaveLength(4)
 
     await user.selectOptions(filter('Platform'), 'Switch')
     expect(visibleTitles()).toHaveLength(2)
     await user.selectOptions(filter('Platform'), 'All platforms')
-    expect(visibleTitles()).toHaveLength(8)
+    expect(visibleTitles()).toHaveLength(4)
   })
 
   it('shows a message and a Clear filters button when nothing matches', async () => {
@@ -133,7 +142,7 @@ describe('App filtering', () => {
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
 
-    expect(visibleTitles()).toHaveLength(8)
+    expect(visibleTitles()).toHaveLength(4)
     expect(filter('Genre')).toHaveValue('')
     expect(statusTab('All Games')).toHaveAttribute('aria-pressed', 'true')
   })
@@ -144,39 +153,42 @@ describe('App rating and status', () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '9')
+    await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '9')
 
-    expect(screen.getByLabelText('Rating for Pragmata')).toHaveValue('9')
+    expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveValue('9')
   })
 
   it('clears a rating', async () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Rating for Fortnite'), 'Not rated')
+    await user.selectOptions(screen.getByLabelText('Rating for Sky Raiders'), 'Not rated')
 
-    expect(screen.getByLabelText('Rating for Fortnite')).toHaveValue('')
+    expect(screen.getByLabelText('Rating for Sky Raiders')).toHaveValue('')
   })
 
   it('moves a game between status tabs and updates every count', async () => {
     const user = userEvent.setup()
     renderApp()
 
+    // Start Cozy Farm too, so two games are playing.
+    await user.selectOptions(screen.getByLabelText('Status for Cozy Farm'), 'playing')
     await user.click(statusTab('Playing'))
-    expect(visibleTitles()).toEqual(['Resident Evil Requiem', 'Fortnite'])
+    expect(visibleTitles()).toEqual(['Cozy Farm', 'Sky Raiders'])
 
-    // Changing Fortnite to Completed removes it from the "Playing" view.
-    await user.selectOptions(screen.getByLabelText('Status for Fortnite'), 'completed')
-    expect(visibleTitles()).toEqual(['Resident Evil Requiem'])
+    // Changing Sky Raiders to Completed removes it from the "Playing" view.
+    await user.selectOptions(screen.getByLabelText('Status for Sky Raiders'), 'completed')
+    expect(visibleTitles()).toEqual(['Cozy Farm'])
 
     expect(statusTab('Playing')).toHaveAccessibleName('Playing 1')
-    expect(statusTab('Completed')).toHaveAccessibleName('Completed 3')
+    expect(statusTab('Completed')).toHaveAccessibleName('Completed 2')
+    expect(statusTab('Backlog')).toHaveAccessibleName('Backlog 0')
     expect(statValue('Playing')).toBe('1')
-    expect(statValue('Completed')).toBe('3')
-    expect(statValue('Games saved')).toBe('8')
+    expect(statValue('Completed')).toBe('2')
+    expect(statValue('Games saved')).toBe('4')
 
     await user.click(statusTab('Completed'))
-    expect(visibleTitles()).toContain('Fortnite')
+    expect(visibleTitles()).toContain('Sky Raiders')
   })
 })
 
@@ -186,7 +198,7 @@ describe('App keyboard focus', () => {
     renderApp()
 
     await user.click(statusTab('Playing'))
-    await user.selectOptions(screen.getByLabelText('Status for Fortnite'), 'completed')
+    await user.selectOptions(screen.getByLabelText('Status for Sky Raiders'), 'completed')
 
     expect(screen.getByRole('status')).toHaveFocus()
   })
@@ -195,9 +207,9 @@ describe('App keyboard focus', () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Status for Fortnite'), 'completed')
+    await user.selectOptions(screen.getByLabelText('Status for Sky Raiders'), 'completed')
 
-    expect(screen.getByLabelText('Status for Fortnite')).toHaveFocus()
+    expect(screen.getByLabelText('Status for Sky Raiders')).toHaveFocus()
   })
 
   it('moves focus to the results count after clearing filters', async () => {
@@ -217,24 +229,24 @@ describe('App navigation', () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '10')
-    await user.selectOptions(screen.getByLabelText('Status for Pragmata'), 'completed')
+    await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
+    await user.selectOptions(screen.getByLabelText('Status for Cozy Farm'), 'completed')
     await user.click(screen.getByRole('link', { name: 'Gaming DNA' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Your Gaming DNA' })).toBeInTheDocument()
-    expect(statValue('Completed')).toBe('3')
-    expect(statValue('Average rating')).toBe('7.9') // 55 over 7 rated games
+    expect(statValue('Completed')).toBe('2')
+    expect(statValue('Average rating')).toBe('8.0') // (8 + 10 + 10 + 4) / 4 rated games
   })
 
   it('keeps changes after going to another page and back', async () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '10')
+    await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
     await user.click(screen.getByRole('link', { name: 'Gaming DNA' }))
     await user.click(screen.getByRole('link', { name: 'MyGameFolio' }))
 
-    expect(screen.getByLabelText('Rating for Pragmata')).toHaveValue('10')
+    expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveValue('10')
   })
 
   it('sets the browser tab title for each page', async () => {
@@ -252,7 +264,7 @@ describe('App navigation', () => {
 
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Go to My Collection' }))
-    expect(visibleTitles()).toHaveLength(8)
+    expect(visibleTitles()).toHaveLength(4)
   })
 })
 
@@ -261,7 +273,7 @@ describe('App sorting', () => {
     renderApp()
 
     expect(screen.getByLabelText('Sort by')).toHaveValue('added')
-    expect(visibleTitles().slice(0, 2)).toEqual(['Resident Evil Requiem', 'Pragmata'])
+    expect(visibleTitles()).toEqual(['Cozy Farm', 'Sky Raiders', 'Dragon Saga', 'Night Run'])
   })
 
   it('sorts the filtered games, and keeps the sort when filters are cleared', async () => {
@@ -270,12 +282,13 @@ describe('App sorting', () => {
 
     await user.selectOptions(filter('Platform'), 'Switch')
     await user.selectOptions(screen.getByLabelText('Sort by'), 'Highest rated')
-    expect(visibleTitles()).toEqual(['The Legend of Zelda: Ocarina of Time', 'Fortnite'])
+    // Unrated games go last.
+    expect(visibleTitles()).toEqual(['Dragon Saga', 'Cozy Farm'])
 
     await user.click(statusTab('Dropped'))
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.getByLabelText('Sort by')).toHaveValue('rating')
-    expect(visibleTitles()[0]).toBe('The Legend of Zelda: Ocarina of Time')
+    expect(visibleTitles()).toEqual(['Dragon Saga', 'Sky Raiders', 'Night Run', 'Cozy Farm'])
   })
 
   it('moves a game to its new place when its rating changes', async () => {
@@ -283,11 +296,12 @@ describe('App sorting', () => {
     renderApp()
 
     await user.selectOptions(screen.getByLabelText('Sort by'), 'Highest rated')
-    expect(visibleTitles().slice(-2)).toEqual(['Marvel’s Wolverine', 'Pragmata'])
+    expect(visibleTitles().at(-1)).toBe('Cozy Farm')
 
-    await user.selectOptions(screen.getByLabelText('Rating for Pragmata'), '10')
-    expect(visibleTitles()[0]).toBe('Pragmata')
-    expect(screen.getByLabelText('Rating for Pragmata')).toHaveFocus()
+    // A 10 ties with Dragon Saga, and ties go in title order, so Cozy Farm is first.
+    await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
+    expect(visibleTitles()[0]).toBe('Cozy Farm')
+    expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveFocus()
   })
 })
 
@@ -301,6 +315,6 @@ describe('App removing a game (logged out)', () => {
     await user.click(screen.getByRole('button', { name: 'Yes, remove' }))
 
     expect(visibleTitles()).not.toContain(first)
-    expect(screen.getByText('Showing 7 of 7 games')).toHaveFocus()
+    expect(screen.getByText('Showing 3 of 3 games')).toHaveFocus()
   })
 })

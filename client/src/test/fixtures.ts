@@ -32,8 +32,9 @@ export function makeEntry({ game, ...overrides }: EntryOverrides = {}): Collecti
 }
 
 // A small collection for tests that need several games. Four entries, one per
-// status, with genres and platforms chosen so each filter matches something
-// different:
+// status, each added on a different date (newest first: Cozy Farm, Sky Raiders,
+// Dragon Saga, Night Run), with genres and platforms chosen so each filter
+// matches something different:
 //   Shooter: Sky Raiders, Night Run    RPG: Dragon Saga only
 //   Switch: Cozy Farm, Dragon Saga     PS5: Sky Raiders, Night Run
 export const testCollection: CollectionEntry[] = [
@@ -41,24 +42,28 @@ export const testCollection: CollectionEntry[] = [
     id: 'entry-1',
     status: 'playing',
     rating: 8,
+    addedAt: '2026-03-01',
     game: { igdbId: 101, title: 'Sky Raiders', genres: ['Shooter', 'Action'], platforms: ['PC', 'PS5'] },
   }),
   makeEntry({
     id: 'entry-2',
     status: 'backlog',
     rating: null,
+    addedAt: '2026-04-01',
     game: { igdbId: 102, title: 'Cozy Farm', genres: ['Simulation'], platforms: ['Switch', 'PC'] },
   }),
   makeEntry({
     id: 'entry-3',
     status: 'completed',
     rating: 10,
+    addedAt: '2026-02-01',
     game: { igdbId: 103, title: 'Dragon Saga', genres: ['RPG', 'Adventure'], platforms: ['Switch'] },
   }),
   makeEntry({
     id: 'entry-4',
     status: 'dropped',
     rating: 4,
+    addedAt: '2026-01-01',
     game: { igdbId: 104, title: 'Night Run', genres: ['Shooter'], platforms: ['PS5'] },
   }),
 ]

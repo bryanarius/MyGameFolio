@@ -65,7 +65,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Load and save the collection from the client instead of sample data
 - [x] Logged-out visitors see the sample collection
 - [x] A Remove button on each collection card, with a confirm step
-- [ ] Give the tests their own small fixtures instead of importing `sampleCollection`, so editing the demo data can't break tests
+- [x] Give the tests their own small fixtures instead of importing `sampleCollection`, so editing the demo data can't break tests
 
 **IGDB search**
 - [x] Keep the Twitch credentials in env vars and fetch an IGDB access token
