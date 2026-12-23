@@ -1,55 +1,56 @@
 import { describe, it, expect } from 'vitest'
 import { filterCollection, getFilterOptions, hasActiveFilters, NO_FILTERS } from './filterCollection'
-import { sampleCollection } from '../data/sampleCollection'
+import { testCollection } from '../test/fixtures'
 
-const titles = (entries: typeof sampleCollection) => entries.map((entry) => entry.game.title)
+const titles = (entries: typeof testCollection) => entries.map((entry) => entry.game.title)
 
 describe('filterCollection', () => {
   it('returns every entry when no filters are set', () => {
-    expect(filterCollection(sampleCollection, NO_FILTERS)).toHaveLength(sampleCollection.length)
+    expect(filterCollection(testCollection, NO_FILTERS)).toHaveLength(testCollection.length)
   })
 
   it('filters by genre', () => {
-    const result = filterCollection(sampleCollection, { ...NO_FILTERS, genre: 'RPG' })
-    expect(titles(result)).toEqual(['The Legend of Zelda: Ocarina of Time'])
+    const result = filterCollection(testCollection, { ...NO_FILTERS, genre: 'RPG' })
+    expect(titles(result)).toEqual(['Dragon Saga'])
   })
 
   it('filters by platform', () => {
-    const result = filterCollection(sampleCollection, { ...NO_FILTERS, platform: 'Switch' })
-    expect(titles(result)).toEqual(['Fortnite', 'The Legend of Zelda: Ocarina of Time'])
+    const result = filterCollection(testCollection, { ...NO_FILTERS, platform: 'Switch' })
+    expect(titles(result)).toEqual(['Cozy Farm', 'Dragon Saga'])
   })
 
   it('filters by status', () => {
-    const result = filterCollection(sampleCollection, { ...NO_FILTERS, status: 'dropped' })
-    expect(titles(result)).toEqual(['007 First Light', 'Grand Theft Auto VI'])
+    const result = filterCollection(testCollection, { ...NO_FILTERS, status: 'dropped' })
+    expect(titles(result)).toEqual(['Night Run'])
   })
 
   it('combines filters so every one must match', () => {
-    const result = filterCollection(sampleCollection, {
+    const result = filterCollection(testCollection, {
       genre: 'Shooter',
       platform: 'PC',
       status: 'playing',
     })
-    expect(titles(result)).toEqual(['Fortnite'])
+    // Night Run is a Shooter too, but it's on PS5 and dropped.
+    expect(titles(result)).toEqual(['Sky Raiders'])
   })
 
   it('returns an empty array when nothing matches', () => {
-    const result = filterCollection(sampleCollection, { ...NO_FILTERS, genre: 'RPG', status: 'dropped' })
+    const result = filterCollection(testCollection, { ...NO_FILTERS, genre: 'RPG', status: 'dropped' })
     expect(result).toEqual([])
   })
 
   it('does not change the original array', () => {
-    const before = [...sampleCollection]
-    filterCollection(sampleCollection, { ...NO_FILTERS, status: 'backlog' })
-    expect(sampleCollection).toEqual(before)
+    const before = [...testCollection]
+    filterCollection(testCollection, { ...NO_FILTERS, status: 'backlog' })
+    expect(testCollection).toEqual(before)
   })
 })
 
 describe('getFilterOptions', () => {
   it('lists each genre and platform once, sorted', () => {
-    const { genres, platforms } = getFilterOptions(sampleCollection)
-    expect(genres).toEqual(['Action', 'Adventure', 'Horror', 'RPG', 'Shooter'])
-    expect(platforms).toEqual(['PC', 'PS5', 'Switch', 'Xbox Series X|S'])
+    const { genres, platforms } = getFilterOptions(testCollection)
+    expect(genres).toEqual(['Action', 'Adventure', 'RPG', 'Shooter', 'Simulation'])
+    expect(platforms).toEqual(['PC', 'PS5', 'Switch'])
   })
 })
 

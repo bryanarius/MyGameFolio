@@ -1,18 +1,16 @@
 import { describe, it, expect } from 'vitest'
 import { isSortOption, sortCollection } from './sortCollection'
-import { sampleCollection } from '../data/sampleCollection'
+import { makeEntry } from '../test/fixtures'
 import type { CollectionEntry } from '../types/collection'
 
-const [base] = sampleCollection
-
+// The title doubles as the id, so every entry in a test is distinct.
 function entry(title: string, values: { rating?: number | null; year?: number | null; addedAt?: string }) {
-  return {
-    ...base,
+  return makeEntry({
     id: title,
     rating: values.rating ?? null,
     addedAt: values.addedAt ?? '2026-01-01',
-    game: { ...base.game, title, releaseYear: values.year ?? null },
-  }
+    game: { title, releaseYear: values.year ?? null },
+  })
 }
 
 const titles = (entries: CollectionEntry[]) => entries.map((e) => e.game.title)
@@ -54,9 +52,9 @@ describe('sortCollection', () => {
   })
 
   it('does not reorder the original array', () => {
-    const before = titles(sampleCollection)
-    sortCollection(sampleCollection, 'title')
-    expect(titles(sampleCollection)).toEqual(before)
+    const entries = [entry('Zelda', {}), entry('Astro Bot', {})]
+    sortCollection(entries, 'title')
+    expect(titles(entries)).toEqual(['Zelda', 'Astro Bot'])
   })
 })
 

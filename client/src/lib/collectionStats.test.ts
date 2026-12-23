@@ -7,26 +7,17 @@ import {
   countByStatus,
   topRated,
 } from './collectionStats'
-import { sampleCollection } from '../data/sampleCollection'
+import { makeEntry, type EntryOverrides } from '../test/fixtures'
 import type { CollectionEntry } from '../types/collection'
 
-const [base] = sampleCollection
-
-// Builds a small entry with only the fields a test cares about.
-function entry(overrides: Partial<CollectionEntry> & { title?: string; genres?: string[]; platforms?: string[] }) {
-  const { title, genres, platforms, ...rest } = overrides
-  return {
-    ...base,
-    id: title ?? 'x',
-    rating: null,
+// A shorter way to write the game fields these tests use. Only the ones given
+// are passed on, so the rest keep makeGame's defaults.
+function entry({ title, genres, platforms, ...rest }: Omit<EntryOverrides, 'game'> & { title?: string; genres?: string[]; platforms?: string[] }) {
+  return makeEntry({
+    id: title,
     ...rest,
-    game: {
-      ...base.game,
-      title: title ?? base.game.title,
-      genres: genres ?? base.game.genres,
-      platforms: platforms ?? base.game.platforms,
-    },
-  }
+    game: { ...(title && { title }), ...(genres && { genres }), ...(platforms && { platforms }) },
+  })
 }
 
 const titles = (entries: CollectionEntry[]) => entries.map((e) => e.game.title)
@@ -35,7 +26,7 @@ describe('countByStatus', () => {
   it('counts entries in each status', () => {
     // A different count per status, so mixing two statuses up would fail.
     const statuses = ['playing', 'playing', 'playing', 'completed', 'dropped', 'dropped'] as const
-    const entries = statuses.map((status, i) => ({ ...base, id: `entry-${i}`, status }))
+    const entries = statuses.map((status, i) => makeEntry({ id: `entry-${i}`, status }))
 
     expect(countByStatus(entries)).toEqual({ playing: 3, completed: 1, backlog: 0, dropped: 2 })
   })
@@ -49,11 +40,6 @@ describe('averageRating', () => {
   it('averages only the rated games', () => {
     const entries = [entry({ rating: 8 }), entry({ rating: 5 }), entry({ rating: null })]
     expect(averageRating(entries)).toBe(6.5)
-  })
-
-  it('matches the sample collection', () => {
-    // 8 + 7 + 9 + 5 + 6 + 10 = 45, over 6 rated games
-    expect(averageRating(sampleCollection)).toBe(7.5)
   })
 
   it('is null when nothing is rated', () => {
@@ -92,12 +78,11 @@ describe('countByGenre and countByPlatform', () => {
     expect(countByPlatform(entries).map((p) => p.name)).toEqual(['PC', 'Xbox'])
   })
 
-  it('matches the sample collection', () => {
-    expect(countByPlatform(sampleCollection)).toEqual([
-      { name: 'PS5', count: 7 },
-      { name: 'Xbox Series X|S', count: 6 },
-      { name: 'PC', count: 5 },
-      { name: 'Switch', count: 2 },
+  it('counts a game once for each of its platforms', () => {
+    const entries = [entry({ title: 'A', platforms: ['PS5', 'PC'] }), entry({ title: 'B', platforms: ['PS5'] })]
+    expect(countByPlatform(entries)).toEqual([
+      { name: 'PS5', count: 2 },
+      { name: 'PC', count: 1 },
     ])
   })
 
@@ -119,16 +104,13 @@ describe('topRated', () => {
   })
 
   it('stops at the limit', () => {
-    expect(titles(topRated(sampleCollection, 3))).toEqual([
-      'The Legend of Zelda: Ocarina of Time',
-      'Marvel Rivals',
-      'Resident Evil Requiem',
-    ])
+    const entries = [7, 10, 5, 9].map((rating) => entry({ title: `Rated ${rating}`, rating }))
+    expect(titles(topRated(entries, 3))).toEqual(['Rated 10', 'Rated 9', 'Rated 7'])
   })
 
   it('does not reorder the original collection', () => {
-    const before = titles(sampleCollection)
-    topRated(sampleCollection)
-    expect(titles(sampleCollection)).toEqual(before)
+    const entries = [entry({ title: 'Low', rating: 3 }), entry({ title: 'High', rating: 9 })]
+    topRated(entries)
+    expect(titles(entries)).toEqual(['Low', 'High'])
   })
 })
