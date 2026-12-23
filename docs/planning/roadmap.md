@@ -61,9 +61,10 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Tests for the auth routes
 
 **Collection on the server**
-- [ ] Collection routes (list, add, update rating and status, remove), limited to the logged-in user's games
-- [ ] Load and save the collection from the client instead of sample data
-- [ ] Logged-out visitors see the sample collection
+- [x] Collection routes (list, add, update rating and status, remove), limited to the logged-in user's games
+- [x] Load and save the collection from the client instead of sample data
+- [x] Logged-out visitors see the sample collection
+- [ ] A Remove button on each collection card (the server route already exists)
 - [ ] Give the tests their own small fixtures instead of importing `sampleCollection`, so editing the demo data can't break tests
 
 **IGDB search**
@@ -73,6 +74,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Search UI with loading and error states
 - [x] Cancel stale searches with AbortController
 - [x] Add a search result to the collection
+- [x] Rank results by exact title match, then popularity (IGDB ranks by text match only), and page through them 20 at a time
 
 **Ship it**
 - [ ] Update the architecture diagram to match what was built (`docs/architecture/`)

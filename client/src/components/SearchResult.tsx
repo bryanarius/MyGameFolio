@@ -1,14 +1,29 @@
+import { useState } from 'react'
 import type { Game } from '../types/collection'
 import { CoverArt } from './CoverArt'
 
 interface SearchResultProps {
   game: Game
   inCollection: boolean
-  onAdd: (game: Game) => void
+  onAdd: (game: Game) => Promise<void>
 }
 
 export function SearchResult({ game, inCollection, onAdd }: SearchResultProps) {
+  // While the server saves the game, so the button can say so and ignore extra clicks.
+  const [adding, setAdding] = useState(false)
   const details = [game.releaseYear ?? 'TBA', game.platforms.join(', ')].filter(Boolean).join(' · ')
+  const unavailable = inCollection || adding
+
+  async function handleClick() {
+    if (unavailable) return
+    setAdding(true)
+    try {
+      await onAdd(game)
+    } finally {
+      // On success the game is now in the collection, so the button shows that instead.
+      setAdding(false)
+    }
+  }
 
   return (
     <li className="search-result">
@@ -23,13 +38,11 @@ export function SearchResult({ game, inCollection, onAdd }: SearchResultProps) {
       <button
         type="button"
         className="add-button"
-        aria-disabled={inCollection}
+        aria-disabled={unavailable}
         aria-label={inCollection ? `In collection: ${game.title}` : `Add ${game.title} to collection`}
-        onClick={() => {
-          if (!inCollection) onAdd(game)
-        }}
+        onClick={handleClick}
       >
-        {inCollection ? '✓ In collection' : '+ Add'}
+        {inCollection ? '✓ In collection' : adding ? 'Adding…' : '+ Add'}
       </button>
     </li>
   )

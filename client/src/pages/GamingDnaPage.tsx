@@ -17,9 +17,10 @@ const formatGames = (count: number) => `${count} ${count === 1 ? 'game' : 'games
 
 interface GamingDnaPageProps {
   collection: CollectionEntry[]
+  isSample: boolean
 }
 
-export function GamingDnaPage({ collection }: GamingDnaPageProps) {
+export function GamingDnaPage({ collection, isSample }: GamingDnaPageProps) {
   usePageTitle('Gaming DNA')
 
   const total = collection.length
@@ -99,7 +100,9 @@ export function GamingDnaPage({ collection }: GamingDnaPageProps) {
         </>
       )}
 
-      <p className="sample-note">Calculated from the sample collection, including any changes you’ve made to it.</p>
+      {isSample && (
+        <p className="sample-note">Calculated from the sample collection, including any changes you’ve made to it.</p>
+      )}
     </main>
   )
 }

@@ -1,55 +1,43 @@
-import { useState } from 'react'
 import { Outlet, Route, Routes } from 'react-router'
 import { SiteHeader } from './components/SiteHeader'
+import { useCollection } from './hooks/useCollection'
 import { CollectionPage } from './pages/CollectionPage'
 import { DiscoverPage } from './pages/DiscoverPage'
 import { GamingDnaPage } from './pages/GamingDnaPage'
 import { LogInPage } from './pages/LogInPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SignUpPage } from './pages/SignUpPage'
-import { sampleCollection } from './data/sampleCollection'
-import { addGame, updateRating, updateStatus } from './lib/updateCollection'
-import type { CollectionEntry, Game, PlayStatus } from './types/collection'
 import './App.css'
 
 function App() {
-  // The collection lives above the routes, so both pages share it and changes
-  // survive moving between them. A page's own state resets when you leave it.
-  const [collection, setCollection] = useState<CollectionEntry[]>(sampleCollection)
-
-  // Functional updates (prev => ...) always start from the latest state,
-  // even if several updates happen before React re-renders.
-  function handleRatingChange(id: string, rating: number | null) {
-    setCollection((prev) => updateRating(prev, id, rating))
-  }
-
-  function handleStatusChange(id: string, status: PlayStatus) {
-    setCollection((prev) => updateStatus(prev, id, status))
-  }
-
-  function handleAddGame(game: Game) {
-    // Created out here because React may run the update function more than once.
-    const details = { id: crypto.randomUUID(), addedAt: new Date().toISOString() }
-    setCollection((prev) => addGame(prev, game, details))
-  }
+  // The collection lives above the routes, so every page shares it and changes
+  // survive moving between them. The hook decides whose collection it is.
+  const collection = useCollection()
 
   return (
     <Routes>
       {/* A layout route: no path of its own, it wraps the pages inside it.
           Those pages get the site header; the account pages below don't. */}
-      <Route element={<MainLayout />}>
+      <Route element={<MainLayout collection={collection} />}>
         <Route
           path="/"
           element={
             <CollectionPage
-              collection={collection}
-              onRatingChange={handleRatingChange}
-              onStatusChange={handleStatusChange}
+              collection={collection.entries}
+              isSample={collection.isSample}
+              onRatingChange={collection.changeRating}
+              onStatusChange={collection.changeStatus}
             />
           }
         />
-        <Route path="/discover" element={<DiscoverPage collection={collection} onAddGame={handleAddGame} />} />
-        <Route path="/gaming-dna" element={<GamingDnaPage collection={collection} />} />
+        <Route
+          path="/discover"
+          element={<DiscoverPage collection={collection.entries} isSample={collection.isSample} onAddGame={collection.addGame} />}
+        />
+        <Route
+          path="/gaming-dna"
+          element={<GamingDnaPage collection={collection.entries} isSample={collection.isSample} />}
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/login" element={<LogInPage />} />
@@ -58,12 +46,42 @@ function App() {
   )
 }
 
-// Outlet is where the matching page inside the layout route appears.
-function MainLayout() {
+interface MainLayoutProps {
+  collection: ReturnType<typeof useCollection>
+}
+
+// The header, then either the page (Outlet), or a loading or error message while
+// the collection isn't ready. Pages never have to handle that themselves.
+function MainLayout({ collection }: MainLayoutProps) {
   return (
     <>
       <SiteHeader />
-      <Outlet />
+      {collection.saveError && (
+        <div className="save-error" role="alert">
+          <p>{collection.saveError}</p>
+          <button type="button" onClick={collection.dismissSaveError}>
+            Dismiss
+          </button>
+        </div>
+      )}
+      {collection.loading ? (
+        <main className="page">
+          <p className="loading-message" role="status">
+            Loading your collection…
+          </p>
+        </main>
+      ) : collection.loadError ? (
+        <main className="page">
+          <div className="empty-state" role="alert">
+            <p>{collection.loadError}</p>
+            <button type="button" onClick={collection.retry}>
+              Try again
+            </button>
+          </div>
+        </main>
+      ) : (
+        <Outlet />
+      )}
     </>
   )
 }

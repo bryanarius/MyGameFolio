@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
@@ -27,6 +27,9 @@ function fakeServer({
         return signUp()
       case '/api/auth/logout':
         return new Response(null, { status: 204 })
+      // A logged-in user's collection loads after signing in; these tests start with none.
+      case '/api/collection':
+        return Response.json({ entries: [] })
       default:
         throw new Error(`Unexpected request: ${String(input)}`)
     }
@@ -142,8 +145,10 @@ describe('the header', () => {
     fakeServer()
     renderAt('/')
 
-    expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
-    expect(screen.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/signup')
+    // The page has its own "Sign up" link too, so look only inside the header.
+    const header = within(screen.getByRole('banner'))
+    expect(await header.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
+    expect(header.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/signup')
   })
 
   it('logs out, then offers Sign in again', async () => {

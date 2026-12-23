@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { StatTiles } from '../components/StatTiles'
 import { StatusTabs } from '../components/StatusTabs'
 import { CollectionFiltersBar } from '../components/CollectionFiltersBar'
@@ -19,11 +20,13 @@ import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/c
 
 interface CollectionPageProps {
   collection: CollectionEntry[]
+  /** True when logged out: the sample collection, which isn't saved. */
+  isSample: boolean
   onRatingChange: (id: string, rating: number | null) => void
   onStatusChange: (id: string, status: PlayStatus) => void
 }
 
-export function CollectionPage({ collection, onRatingChange, onStatusChange }: CollectionPageProps) {
+export function CollectionPage({ collection, isSample, onRatingChange, onStatusChange }: CollectionPageProps) {
   usePageTitle('My Collection')
   const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
   const [sort, setSort] = useState<SortOption>('added')
@@ -85,7 +88,14 @@ export function CollectionPage({ collection, onRatingChange, onStatusChange }: C
         </p>
       </div>
 
-      {visibleEntries.length > 0 ? (
+      {collection.length === 0 ? (
+        <div className="empty-state">
+          <p>Your collection is empty. Find games you’ve played, or want to play, on Discover.</p>
+          <Link className="empty-state-link" to="/discover">
+            Discover games
+          </Link>
+        </div>
+      ) : visibleEntries.length > 0 ? (
         <CollectionList
           entries={visibleEntries}
           onRatingChange={onRatingChange}
@@ -102,9 +112,12 @@ export function CollectionPage({ collection, onRatingChange, onStatusChange }: C
         </div>
       )}
 
-      <p className="sample-note">
-        Sample collection. Changes last until you refresh; saved collections arrive with accounts in M3.
-      </p>
+      {isSample && (
+        <p className="sample-note">
+          This is a sample collection, and changes last until you refresh. <Link to="/signup">Sign up</Link> to
+          save your own.
+        </p>
+      )}
     </main>
   )
 }

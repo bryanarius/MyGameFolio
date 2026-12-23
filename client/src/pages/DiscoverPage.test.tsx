@@ -52,7 +52,7 @@ describe('DiscoverPage', () => {
     expect(await resultTitles()).toEqual(['Celeste'])
     expect(screen.getByRole('status')).toHaveTextContent('1 game found')
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/games/search?q=celeste')
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/games/search?q=celeste&page=1')
   })
 
   it('does not search for a single character', async () => {
@@ -159,5 +159,66 @@ describe('DiscoverPage', () => {
 
     expect(await screen.findByRole('button', { name: `In collection: ${game.title}` })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add Celeste to collection' })).toBeInTheDocument()
+  })
+  describe('pages of results', () => {
+    // A fake server with 45 matches: pages of 20, 20 and 5.
+    const allGames: Game[] = Array.from({ length: 45 }, (_, i) => ({ ...celeste, igdbId: i + 1, title: `Mario ${i + 1}` }))
+    function pagedServer() {
+      fetchMock.mockImplementation(async (input) => {
+        const params = new URL(String(input), 'http://test').searchParams
+        const page = Number(params.get('page'))
+        return Response.json({
+          games: allGames.slice((page - 1) * 20, page * 20),
+          page,
+          totalPages: 3,
+          totalResults: 45,
+        })
+      })
+    }
+    const requestedPages = () =>
+      fetchMock.mock.calls.map(([input]) => new URL(String(input), 'http://test').searchParams.get('page'))
+
+    it('shows which results are on screen, and moves between pages', async () => {
+      pagedServer()
+      const { user, input } = setup()
+
+      await user.type(input, 'mario')
+      expect((await resultTitles())[0]).toBe('Mario 1')
+      expect(screen.getByRole('status')).toHaveTextContent('Showing 1–20 of 45 games')
+      expect(screen.getByText('Page 1 of 3')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '← Previous' })).toBeDisabled()
+
+      await user.click(screen.getByRole('button', { name: 'Next →' }))
+      expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument()
+      expect((await resultTitles())[0]).toBe('Mario 21')
+      expect(screen.getByRole('status')).toHaveTextContent('Showing 21–40 of 45 games')
+
+      await user.click(screen.getByRole('button', { name: 'Next →' }))
+      expect(await screen.findByText('Showing 41–45 of 45 games')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Next →' })).toBeDisabled()
+      expect(requestedPages()).toEqual(['1', '2', '3'])
+    })
+
+    it('goes back to page 1 when the search changes', async () => {
+      pagedServer()
+      const { user, input } = setup()
+
+      await user.type(input, 'mario')
+      await user.click(await screen.findByRole('button', { name: 'Next →' }))
+      expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument()
+
+      await user.type(input, ' kart')
+      expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument()
+      expect(requestedPages().at(-1)).toBe('1')
+    })
+
+    it('hides the page controls when everything fits on one page', async () => {
+      fetchMock.mockResolvedValue(found(celeste))
+      const { user, input } = setup()
+
+      await user.type(input, 'celeste')
+      await resultTitles()
+      expect(screen.queryByRole('navigation', { name: 'Search result pages' })).not.toBeInTheDocument()
+    })
   })
 })

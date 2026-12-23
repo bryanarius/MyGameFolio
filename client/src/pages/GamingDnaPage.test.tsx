@@ -10,7 +10,7 @@ const itemTexts = (listName: string) =>
 
 describe('GamingDnaPage', () => {
   it('shows the summary numbers', () => {
-    render(<GamingDnaPage collection={sampleCollection} />)
+    render(<GamingDnaPage collection={sampleCollection} isSample />)
 
     const summary = screen.getAllByRole('term').map((term) => [term.textContent, term.nextElementSibling?.textContent])
     expect(summary).toEqual([
@@ -22,7 +22,7 @@ describe('GamingDnaPage', () => {
   })
 
   it('shows genres as a share of games and platforms as a count', () => {
-    render(<GamingDnaPage collection={sampleCollection} />)
+    render(<GamingDnaPage collection={sampleCollection} isSample />)
 
     expect(itemTexts('Favorite genres')).toEqual([
       'Action 63%',
@@ -40,7 +40,7 @@ describe('GamingDnaPage', () => {
   })
 
   it('lists the four highest-rated games in order', () => {
-    render(<GamingDnaPage collection={sampleCollection} />)
+    render(<GamingDnaPage collection={sampleCollection} isSample />)
 
     const list = within(screen.getByRole('list', { name: 'Top-rated games' }))
     expect(list.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
@@ -52,7 +52,7 @@ describe('GamingDnaPage', () => {
   })
 
   it('handles a collection with no ratings', () => {
-    render(<GamingDnaPage collection={[{ ...sampleCollection[0], rating: null }]} />)
+    render(<GamingDnaPage collection={[{ ...sampleCollection[0], rating: null }]} isSample />)
 
     expect(screen.getByText('—')).toBeInTheDocument()
     expect(screen.getByText('Rate a few games to see your favorites here.')).toBeInTheDocument()
@@ -61,7 +61,7 @@ describe('GamingDnaPage', () => {
   })
 
   it('shows a message instead of stats for an empty collection', () => {
-    render(<GamingDnaPage collection={[]} />)
+    render(<GamingDnaPage collection={[]} isSample />)
 
     expect(screen.getByText('Add games to see your stats.')).toBeInTheDocument()
     expect(screen.queryAllByRole('term')).toHaveLength(0)

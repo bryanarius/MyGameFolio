@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { searchGames } from '../api/games'
-import type { Game } from '../types/collection'
+import { searchGames, type SearchPage } from '../api/games'
 
 const DEBOUNCE_MS = 300
 const MIN_LENGTH = 2
@@ -13,9 +12,10 @@ export type SearchState =
   | { status: 'idle' }
   | { status: 'loading'; isSlow: boolean }
   | { status: 'error'; message: string }
-  | { status: 'success'; games: Game[] }
+  | ({ status: 'success' } & SearchPage)
 
-export function useGameSearch(text: string): { state: SearchState; retry: () => void } {
+// page starts at 1. The caller resets it to 1 when the text changes.
+export function useGameSearch(text: string, page: number): { state: SearchState; retry: () => void } {
   const query = text.trim()
   const [attempt, setAttempt] = useState(0)
   const [finished, setFinished] = useState<{ key: string; state: SearchState } | null>(null)
@@ -24,7 +24,7 @@ export function useGameSearch(text: string): { state: SearchState; retry: () => 
 
   const isSearchable = query.length >= MIN_LENGTH
   // Says which search a result belongs to. Retrying changes it, so the same text searches again.
-  const key = `${attempt}:${query}`
+  const key = `${attempt}:${page}:${query}`
 
   useEffect(() => {
     if (!isSearchable) return
@@ -32,8 +32,8 @@ export function useGameSearch(text: string): { state: SearchState; retry: () => 
 
     async function search() {
       try {
-        const games = await searchGames(query, controller.signal)
-        if (!controller.signal.aborted) setFinished({ key, state: { status: 'success', games } })
+        const results = await searchGames(query, page, controller.signal)
+        if (!controller.signal.aborted) setFinished({ key, state: { status: 'success', ...results } })
       } catch (error) {
         // Cancelling makes fetch fail too, but that isn't a problem to show.
         if (controller.signal.aborted) return
@@ -53,7 +53,7 @@ export function useGameSearch(text: string): { state: SearchState; retry: () => 
       clearTimeout(slowTimer)
       controller.abort()
     }
-  }, [isSearchable, query, key])
+  }, [isSearchable, query, page, key])
 
   // Derived, not stored: until the current search has finished, it's loading.
   let state: SearchState = { status: 'loading', isSlow: slowKey === key }
