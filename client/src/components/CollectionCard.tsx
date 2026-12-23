@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
 import { isPlayStatus, STATUS_LABELS } from '../lib/playStatus'
 import { MAX_RATING, MIN_RATING } from '../lib/updateCollection'
@@ -9,10 +10,24 @@ interface CollectionCardProps {
   entry: CollectionEntry
   onRatingChange: (id: string, rating: number | null) => void
   onStatusChange: (id: string, status: PlayStatus) => void
+  onRemove: (id: string) => void
 }
 
-export function CollectionCard({ entry, onRatingChange, onStatusChange }: CollectionCardProps) {
+export function CollectionCard({ entry, onRatingChange, onStatusChange, onRemove }: CollectionCardProps) {
   const { id, game, status, rating } = entry
+  // Removing takes two clicks, because it also deletes the rating and status
+  // and there's no undo.
+  const [confirming, setConfirming] = useState(false)
+  const removeButtonRef = useRef<HTMLButtonElement>(null)
+  const wasConfirming = useRef(false)
+
+  // After Cancel, the Remove button comes back: put keyboard focus on it, instead
+  // of letting it fall to the top of the page. Focus lives outside React's
+  // rendering, so changing it is a side effect, which is what useEffect is for.
+  useEffect(() => {
+    if (wasConfirming.current && !confirming) removeButtonRef.current?.focus()
+    wasConfirming.current = confirming
+  }, [confirming])
   // Drops the genres when there are none, so the "·" separator never stands alone.
   const meta = [game.genres.join(', '), game.releaseYear ?? 'TBA'].filter(Boolean).join(' · ')
 
@@ -65,6 +80,30 @@ export function CollectionCard({ entry, onRatingChange, onStatusChange }: Collec
               ))}
             </select>
           </label>
+        </div>
+
+        <div className="card-remove">
+          {confirming ? (
+            <>
+              <span>Remove from your collection?</span>
+              <button type="button" className="remove-confirm" onClick={() => onRemove(id)}>
+                Yes, remove
+              </button>
+              {/* Focus starts on Cancel, so pressing Enter by accident doesn't delete. */}
+              <button type="button" onClick={() => setConfirming(false)} autoFocus>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              ref={removeButtonRef}
+              onClick={() => setConfirming(true)}
+              aria-label={`Remove ${game.title}`}
+            >
+              Remove
+            </button>
+          )}
         </div>
       </div>
     </article>

@@ -24,9 +24,10 @@ interface CollectionPageProps {
   isSample: boolean
   onRatingChange: (id: string, rating: number | null) => void
   onStatusChange: (id: string, status: PlayStatus) => void
+  onRemove: (id: string) => void
 }
 
-export function CollectionPage({ collection, isSample, onRatingChange, onStatusChange }: CollectionPageProps) {
+export function CollectionPage({ collection, isSample, onRatingChange, onStatusChange, onRemove }: CollectionPageProps) {
   usePageTitle('My Collection')
   const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
   const [sort, setSort] = useState<SortOption>('added')
@@ -48,6 +49,13 @@ export function CollectionPage({ collection, isSample, onRatingChange, onStatusC
     onStatusChange(id, status)
     const leavesCurrentView = filters.status !== null && filters.status !== status
     if (leavesCurrentView) focusResultsCount()
+  }
+
+  // The removed card, and the button that was focused, disappear, so focus moves
+  // to the results count, which also tells screen readers the new total.
+  function handleRemove(id: string) {
+    onRemove(id)
+    focusResultsCount()
   }
 
   function handleClearFilters() {
@@ -100,6 +108,7 @@ export function CollectionPage({ collection, isSample, onRatingChange, onStatusC
           entries={visibleEntries}
           onRatingChange={onRatingChange}
           onStatusChange={handleStatusChange}
+          onRemove={handleRemove}
         />
       ) : (
         <div className="empty-state">

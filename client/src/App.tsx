@@ -27,6 +27,7 @@ function App() {
               isSample={collection.isSample}
               onRatingChange={collection.changeRating}
               onStatusChange={collection.changeStatus}
+              onRemove={collection.removeGame}
             />
           }
         />

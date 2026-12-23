@@ -290,3 +290,17 @@ describe('App sorting', () => {
     expect(screen.getByLabelText('Rating for Pragmata')).toHaveFocus()
   })
 })
+
+describe('App removing a game (logged out)', () => {
+  it('takes it out of the sample collection, and moves focus to the count', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    const [first] = visibleTitles()
+
+    await user.click(screen.getByRole('button', { name: `Remove ${first}` }))
+    await user.click(screen.getByRole('button', { name: 'Yes, remove' }))
+
+    expect(visibleTitles()).not.toContain(first)
+    expect(screen.getByText('Showing 7 of 7 games')).toHaveFocus()
+  })
+})

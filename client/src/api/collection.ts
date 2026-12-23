@@ -42,3 +42,17 @@ export async function updateEntry(
 ): Promise<CollectionEntry> {
   return (await send<{ entry: CollectionEntry }>(`/api/collection/${id}`, jsonRequest('PATCH', changes))).entry
 }
+
+// Removing answers 204 with no body, so it can't use send(), which reads JSON.
+export async function removeFromCollection(id: string): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch(`/api/collection/${id}`, { method: 'DELETE' })
+  } catch (cause) {
+    throw new Error(UNREACHABLE, { cause })
+  }
+  if (response.ok) return
+  // An error answer does have a JSON body with the message.
+  const body: { error?: string } = await response.json().catch(() => ({}))
+  throw new Error(body.error ?? 'Couldn’t remove that game. Try again.')
+}

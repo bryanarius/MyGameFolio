@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { addGame, updateRating, updateStatus, isValidRating } from './updateCollection'
+import { addGame, removeEntry, updateRating, updateStatus, isValidRating } from './updateCollection'
 import { sampleCollection } from '../data/sampleCollection'
 
 const find = (entries: typeof sampleCollection, id: string) => entries.find((entry) => entry.id === id)
@@ -77,5 +77,24 @@ describe('addGame', () => {
 
   it('does not add a game that is already in the collection', () => {
     expect(addGame(sampleCollection, sampleCollection[0].game, details)).toBe(sampleCollection)
+  })
+})
+
+describe('removeEntry', () => {
+  it('leaves out only that entry, keeping the order', () => {
+    const [first, second, third] = sampleCollection
+    expect(removeEntry([first, second, third], second.id)).toEqual([first, third])
+  })
+
+  it('returns a new array and leaves the original alone', () => {
+    const before = [...sampleCollection]
+    const after = removeEntry(sampleCollection, sampleCollection[0].id)
+
+    expect(after).not.toBe(sampleCollection)
+    expect(sampleCollection).toEqual(before)
+  })
+
+  it('changes nothing for an id that isn’t there', () => {
+    expect(removeEntry(sampleCollection, 'no-such-id')).toEqual(sampleCollection)
   })
 })

@@ -7,8 +7,16 @@ import { sampleCollection } from '../data/sampleCollection'
 function renderList(entries = sampleCollection) {
   const onRatingChange = vi.fn()
   const onStatusChange = vi.fn()
-  render(<CollectionList entries={entries} onRatingChange={onRatingChange} onStatusChange={onStatusChange} />)
-  return { onRatingChange, onStatusChange }
+  const onRemove = vi.fn()
+  render(
+    <CollectionList
+      entries={entries}
+      onRatingChange={onRatingChange}
+      onStatusChange={onStatusChange}
+      onRemove={onRemove}
+    />,
+  )
+  return { onRatingChange, onStatusChange, onRemove }
 }
 
 describe('CollectionList', () => {
@@ -63,5 +71,43 @@ describe('CollectionList', () => {
   it('renders an empty list without crashing', () => {
     renderList([])
     expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+  })
+})
+
+describe('removing a game', () => {
+  const [first] = sampleCollection
+
+  it('asks first, and only removes after "Yes, remove"', async () => {
+    const user = userEvent.setup()
+    const { onRemove } = renderList()
+
+    await user.click(screen.getByRole('button', { name: `Remove ${first.game.title}` }))
+    expect(onRemove).not.toHaveBeenCalled()
+    expect(screen.getByText('Remove from your collection?')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Yes, remove' }))
+    expect(onRemove).toHaveBeenCalledWith(first.id)
+  })
+
+  it('puts focus on Cancel, so Enter can’t remove by accident', async () => {
+    const user = userEvent.setup()
+    const { onRemove } = renderList()
+
+    await user.click(screen.getByRole('button', { name: `Remove ${first.game.title}` }))
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    expect(onRemove).not.toHaveBeenCalled()
+  })
+
+  it('goes back to the Remove button on Cancel, with focus on it', async () => {
+    const user = userEvent.setup()
+    renderList()
+
+    await user.click(screen.getByRole('button', { name: `Remove ${first.game.title}` }))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByText('Remove from your collection?')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Remove ${first.game.title}` })).toHaveFocus()
   })
 })

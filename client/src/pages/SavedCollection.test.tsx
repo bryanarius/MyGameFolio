@@ -37,6 +37,7 @@ function fakeServer(routes: Record<string, Handler> = {}) {
     'GET /api/collection': () => Response.json({ entries: [savedCeleste] }),
     'PATCH /api/collection/entry-1': (init) =>
       Response.json({ entry: { ...savedCeleste, ...JSON.parse(String(init?.body)) } }),
+    'DELETE /api/collection/entry-1': () => new Response(null, { status: 204 }),
     'POST /api/collection': () =>
       Response.json({ entry: { ...savedCeleste, id: 'entry-2', status: 'backlog', rating: null } }, { status: 201 }),
     'GET /api/games/search': () => Response.json({ games: [celeste] }),
@@ -118,6 +119,29 @@ describe('a logged-in collection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('removes a game after asking, and tells the server', async () => {
+    fakeServer()
+    const user = renderAt()
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Celeste' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, remove' }))
+
+    expect(screen.queryByRole('heading', { name: 'Celeste' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Your collection is empty/)).toBeInTheDocument()
+    expect(sent('DELETE', '/api/collection/entry-1')).toHaveLength(1)
+  })
+
+  it('brings a game back if removing it fails', async () => {
+    fakeServer({ 'DELETE /api/collection/entry-1': () => Response.json({ error: 'Server trouble' }, { status: 500 }) })
+    const user = renderAt()
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Celeste' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, remove' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Server trouble')
+    expect(await screen.findByRole('heading', { name: 'Celeste' })).toBeInTheDocument()
   })
 
   it('offers to try again when the collection fails to load', async () => {

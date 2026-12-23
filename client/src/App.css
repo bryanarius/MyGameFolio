@@ -371,6 +371,54 @@
   border-radius: 8px;
 }
 
+/* Remove, and its "are you sure?" step, under the rating and status. */
+.card-remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.card-remove span {
+  margin-right: auto;
+  color: var(--text-strong);
+}
+
+.card-remove button {
+  padding: 5px 10px;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.card-remove button:hover {
+  color: var(--text-strong);
+  border-color: var(--surface-border);
+}
+
+/* The button that actually deletes is the only red one. */
+.card-remove .remove-confirm {
+  color: var(--bg);
+  background: var(--action);
+  font-weight: 700;
+}
+
+.card-remove .remove-confirm:hover {
+  color: var(--bg);
+  background: var(--action-light);
+  border-color: var(--action-light);
+}
+
 /* ---------- Empty state and note ---------- */
 .empty-state {
   display: flex;

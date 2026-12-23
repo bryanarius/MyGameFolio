@@ -42,3 +42,9 @@ export function addGame(
   if (entries.some((entry) => entry.game.igdbId === game.igdbId)) return entries
   return [...entries, { id, game, status: 'backlog', rating: null, notes: null, addedAt }]
 }
+
+// Leaves out the entry with this id. Like the others, it returns a new array
+// and never changes the one passed in.
+export function removeEntry(entries: CollectionEntry[], id: string): CollectionEntry[] {
+  return entries.filter((entry) => entry.id !== id)
+}

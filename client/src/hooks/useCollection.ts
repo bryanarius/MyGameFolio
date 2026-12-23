@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { addToCollection, fetchCollection, updateEntry } from '../api/collection'
+import { addToCollection, fetchCollection, removeFromCollection, updateEntry } from '../api/collection'
 import { useAuth } from '../auth/AuthContext'
 import { sampleCollection } from '../data/sampleCollection'
-import { addGame as addLocally, updateRating, updateStatus } from '../lib/updateCollection'
+import { addGame as addLocally, removeEntry, updateRating, updateStatus } from '../lib/updateCollection'
 import type { CollectionEntry, Game, PlayStatus } from '../types/collection'
 
 // What came back from the server, and for whom. Keeping the user's id means a
@@ -77,6 +77,17 @@ export function useCollection() {
     updateEntry(id, { status }).catch(handleSaveError)
   }
 
+  // Optimistic too: the card disappears at once. If the server fails, the
+  // reload in handleSaveError brings it back.
+  function removeGame(id: string) {
+    if (!userId) {
+      setSample((prev) => removeEntry(prev, id))
+      return
+    }
+    changeSaved((entries) => removeEntry(entries, id))
+    removeFromCollection(id).catch(handleSaveError)
+  }
+
   // Adding waits for the server instead: the new entry's id comes from the database.
   async function addGame(game: Game): Promise<void> {
     if (!userId) {
@@ -107,6 +118,7 @@ export function useCollection() {
     dismissSaveError: () => setSaveError(null),
     changeRating,
     changeStatus,
+    removeGame,
     addGame,
   }
 }
