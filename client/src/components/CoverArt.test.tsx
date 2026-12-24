@@ -22,6 +22,22 @@ describe('CoverArt', () => {
     )
   })
 
+  it('offers the double-size IGDB cover for high-density screens', () => {
+    const url = 'https://images.igdb.com/igdb/image/upload/t_cover_big/abc123.jpg'
+    render(<CoverArt game={{ ...game, coverUrl: url }} />)
+
+    expect(screen.getByRole('img')).toHaveAttribute(
+      'srcset',
+      `${url} 1x, https://images.igdb.com/igdb/image/upload/t_cover_big_2x/abc123.jpg 2x`,
+    )
+  })
+
+  it('has no srcset for a cover that is not from IGDB', () => {
+    render(<CoverArt game={{ ...game, coverUrl: 'https://example.com/cover.jpg' }} />)
+
+    expect(screen.getByRole('img')).not.toHaveAttribute('srcset')
+  })
+
   it('shows a placeholder instead of an image when there is no URL', () => {
     render(<CoverArt game={game} />)
 

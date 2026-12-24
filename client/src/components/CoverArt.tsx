@@ -1,3 +1,4 @@
+import { coverUrl2x } from '../lib/coverUrl'
 import type { Game } from '../types/collection'
 import './CoverArt.css'
 
@@ -24,7 +25,19 @@ interface CoverArtProps {
 
 export function CoverArt({ game }: CoverArtProps) {
   if (game.coverUrl) {
-    return <img className="cover" src={game.coverUrl} alt={`${game.title} cover art`} />
+    // srcSet offers both sizes, and the browser downloads only the one that suits
+    // the screen: "1x" for ordinary screens, "2x" for high-density ones. src
+    // stays as the fallback. Saved games keep their stored URL; the larger size
+    // is worked out here, so no database change is needed.
+    const url2x = coverUrl2x(game.coverUrl)
+    return (
+      <img
+        className="cover"
+        src={game.coverUrl}
+        srcSet={url2x ? `${game.coverUrl} 1x, ${url2x} 2x` : undefined}
+        alt={`${game.title} cover art`}
+      />
+    )
   }
 
   const hue = hueFromTitle(game.title)
