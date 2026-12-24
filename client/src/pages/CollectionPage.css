@@ -38,3 +38,25 @@
 .results-count {
   font-size: 14px;
 }
+
+/* On phones the filters fill the width: Genre and Platform side by side, and
+   Sort under Genre. Each .filters group becomes a two-column grid, so the
+   columns of both groups line up. */
+@media (max-width: 480px) {
+  .toolbar-controls {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .filters select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+  }
+}

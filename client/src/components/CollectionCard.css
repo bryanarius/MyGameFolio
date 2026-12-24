@@ -128,3 +128,41 @@
   background: var(--action-light);
   border-color: var(--action-light);
 }
+
+/* Phone cards are about half the screen wide: smaller text, and rating above
+   status, since two selects side by side would be too narrow to read. */
+@media (max-width: 480px) {
+  .card-body h3 {
+    font-size: 15px;
+  }
+
+  .card-meta,
+  .card-platforms {
+    font-size: 12px;
+  }
+
+  .card-controls {
+    grid-template-columns: 1fr;
+  }
+
+  /* While confirming, the question and its two answers each take a full line:
+     side by side, "Yes, remove" doesn't fit in half a phone screen. (span ~ button
+     only matches while confirming: the lone Remove button has no span before it,
+     so it stays small and on the right.) */
+  .card-remove span,
+  .card-remove span ~ button {
+    flex-basis: 100%;
+  }
+
+  .card-remove span ~ button {
+    padding: 8px;
+    border-color: var(--surface-border);
+  }
+
+  .status-badge {
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+}

@@ -7,3 +7,14 @@
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 32px;
 }
+
+/* One 250px column would fill a whole phone screen per game, so below 600px
+   (where the second column stops fitting) there are always two, as in the
+   phone mockup. minmax(0, 1fr) lets a column shrink below its content's width,
+   so a long title wraps instead of stretching its column. */
+@media (max-width: 600px) {
+  .collection-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+}
