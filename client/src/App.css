@@ -1160,9 +1160,231 @@ a:focus-visible {
   .button-secondary:hover {
     transform: none;
   }
+
+  .featured-dot::before,
+  .featured-cover {
+    transition: none;
+  }
+
+  .featured-caption-text {
+    animation: none;
+  }
 }
 
 /* ---------- Landing page ---------- */
+/* Text on the left, featured games on the right; one column on narrow screens. */
+.landing-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 48px;
+  padding: 40px 0 56px;
+}
+
+.landing-hero h1 {
+  font-size: 64px;
+}
+
+.landing-hero .page-description {
+  max-width: 460px;
+  margin-top: 24px;
+  font-size: 18px;
+}
+
+@media (max-width: 900px) {
+  .landing-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-hero h1 {
+    font-size: 44px;
+  }
+}
+
+/* The featured games. Every cover sits in the middle of the stage, and its
+   slot moves it: the main cover in front, the ones before and after it smaller,
+   lower and to the side, the rest hidden. Changing a slot changes the transform,
+   and the transition animates it, so the covers slide. */
+.featured {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.featured-covers {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  height: 380px;
+}
+
+.featured-cover {
+  --x: 0px;
+  --y: 0px;
+  --scale: 1;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260px;
+  border-radius: 12px;
+  transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(var(--scale));
+  transition:
+    transform 450ms ease,
+    opacity 450ms ease,
+    filter 150ms ease;
+}
+
+.featured-cover[data-slot='main'] {
+  z-index: 2;
+  box-shadow: 0 24px 48px rgb(0 0 0 / 0.45);
+}
+
+.featured-cover[data-slot='before'],
+.featured-cover[data-slot='after'] {
+  --y: 24px;
+  --scale: 0.74;
+  z-index: 1;
+  opacity: 0.85;
+}
+
+.featured-cover[data-slot='before'] {
+  --x: -190px;
+}
+
+/* Side covers can be clicked to feature them: on hover they brighten and rise
+   a little (--y is part of the transform, so the rise animates too). */
+.featured-cover[data-slot='before'],
+.featured-cover[data-slot='after'] {
+  cursor: pointer;
+}
+
+.featured-cover[data-slot='before']:hover,
+.featured-cover[data-slot='after']:hover {
+  --y: 14px;
+  opacity: 1;
+  filter: brightness(1.08);
+}
+
+.featured-cover[data-slot='after'] {
+  --x: 190px;
+}
+
+/* The cover arriving on the far side may have come all the way across, so it
+   passes behind the others instead of over them. */
+.featured-covers[data-direction='next'] .featured-cover[data-slot='after'],
+.featured-covers[data-direction='previous'] .featured-cover[data-slot='before'] {
+  z-index: 0;
+}
+
+.featured-cover[data-slot='hidden'] {
+  --scale: 0.6;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .featured-covers {
+    height: 300px;
+  }
+
+  .featured-cover {
+    width: 200px;
+  }
+
+  .featured-cover[data-slot='before'] {
+    --x: -110px;
+  }
+
+  .featured-cover[data-slot='after'] {
+    --x: 110px;
+  }
+}
+
+/* The caption fades in again for each game (its key changes). */
+.featured-caption-text {
+  animation: featured-fade 300ms ease;
+}
+
+@keyframes featured-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.featured-caption {
+  text-align: center;
+}
+
+.featured-caption h2 {
+  margin-top: 6px;
+  font-size: 22px;
+}
+
+.featured-caption p:last-child {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.featured-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.featured-controls > button {
+  width: 40px;
+  height: 32px;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.featured-controls > .featured-play {
+  font-size: 12px;
+}
+
+.featured-controls > button:hover {
+  border-color: var(--accent);
+}
+
+.featured-dots {
+  display: flex;
+  gap: 6px;
+}
+
+/* A dot is small to look at, but the button around it is big enough to tap. */
+.featured-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.featured-dot::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 4px;
+  margin: auto;
+  border-radius: 2px;
+  background: var(--surface-border);
+  transition: width 150ms ease;
+}
+
+.featured-dot[aria-pressed='true']::before {
+  width: 20px;
+  background: var(--accent);
+}
+
 .landing-actions {
   display: flex;
   flex-wrap: wrap;
