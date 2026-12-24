@@ -1,5 +1,5 @@
 import { AppError } from '../errors.ts'
-import type { FindGame, Game, GameDetails, SearchGames } from '../games/types.ts'
+import type { FindGame, Game, GameDetails, SearchGames, TrendingGames } from '../games/types.ts'
 
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
 const GAMES_URL = 'https://api.igdb.com/v4/games'
@@ -9,6 +9,13 @@ const TIMEOUT_MS = 8000
 // Super Mario Bros. So we ask for every match up to SEARCH_POOL and re-rank
 // them all (rankResults below). The games router then splits them into pages.
 const SEARCH_POOL = 200
+// "Trending" here means the most-rated games released in the past year: recent
+// enough to feel current, and popular enough that most visitors know them.
+const TRENDING_COUNT = 8
+const TRENDING_WINDOW_DAYS = 365
+// Every landing-page visit asks for this list, but it barely changes, so we keep
+// it for an hour instead of asking IGDB each time (IGDB allows 4 requests a second).
+const TRENDING_CACHE_MS = 60 * 60 * 1000
 // Get a new token a minute early, so one never expires in the middle of a request.
 const EXPIRY_MARGIN_MS = 60_000
 
@@ -125,6 +132,22 @@ export function rankResults(games: IgdbGame[], query: string): IgdbGame[] {
   })
 }
 
+// Both times come from our own clock, not from a visitor, so they're safe to put
+// in the query text.
+function trendingQuery(nowMs: number): string {
+  const nowSeconds = Math.floor(nowMs / 1000)
+  const since = nowSeconds - TRENDING_WINDOW_DAYS * 24 * 60 * 60
+  return [
+    'fields name, first_release_date, cover.image_id, genres.name, platforms.name, platforms.abbreviation;',
+    `where first_release_date >= ${since} & first_release_date <= ${nowSeconds}`,
+    // Only games with a cover and some ratings, since the landing page shows covers
+    // and sorts by ratings. Main games only, as in search.
+    '& cover != null & total_rating_count != null & version_parent = null & game_type = (0,4,8,9,10,11);',
+    'sort total_rating_count desc;',
+    `limit ${TRENDING_COUNT};`,
+  ].join(' ')
+}
+
 // The id is checked to be a whole number before it goes into the query text,
 // so it can't change the query the way unescaped search text could.
 function lookupQuery(igdbId: number): string {
@@ -138,6 +161,7 @@ function lookupQuery(igdbId: number): string {
 export interface IgdbClient {
   searchGames: SearchGames
   findGame: FindGame
+  trendingGames: TrendingGames
 }
 
 export function createIgdbClient({
@@ -149,6 +173,9 @@ export function createIgdbClient({
   // Kept in memory between requests, because the server is one long-running process.
   // It stores the promise, so searches that arrive together share one token request.
   let token: Promise<{ value: string; expiresAt: number }> | null = null
+  // The last trending list and when it goes stale. A failed request isn't kept,
+  // so the next visit tries again.
+  let trending: { games: Game[]; expiresAt: number } | null = null
 
   async function send(url: string, init: RequestInit): Promise<Response> {
     try {
@@ -237,6 +264,13 @@ export function createIgdbClient({
       if (!Number.isSafeInteger(igdbId) || igdbId < 1) return null
       const [game] = await queryGames(lookupQuery(igdbId))
       return game ? toGameDetails(game) : null
+    },
+
+    async trendingGames() {
+      if (trending && trending.expiresAt > now()) return trending.games
+      const games = (await queryGames(trendingQuery(now()))).map(toGame)
+      trending = { games, expiresAt: now() + TRENDING_CACHE_MS }
+      return games
     },
   }
 }

@@ -28,6 +28,7 @@ function setup(gamesResponses: (() => Response)[] = []) {
   return {
     search: client.searchGames,
     findGame: client.findGame,
+    trending: client.trendingGames,
     fetch,
     gameRequests,
     tokenBodies,
@@ -209,6 +210,47 @@ describe('findGame', () => {
     const { findGame } = setup([status(500)])
 
     await expect(findGame(26226)).rejects.toMatchObject({ name: 'AppError', status: 502 })
+  })
+})
+
+describe('trendingGames', () => {
+  // 15 Jan 2027, in seconds. The query should cover the year before it.
+  const TODAY = 1_799_971_200
+  const YEAR = 365 * 24 * HOUR
+
+  it('asks for the most-rated main games released in the past year', async () => {
+    const { trending, gameRequests, passSeconds } = setup([() => Response.json([{ id: 3, name: 'Pragmata' }])])
+    passSeconds(TODAY)
+
+    expect(await trending()).toEqual([
+      { igdbId: 3, title: 'Pragmata', coverUrl: null, releaseYear: null, genres: [], platforms: [] },
+    ])
+    // The array could be empty as far as TypeScript knows, hence ?.
+    const body = gameRequests[0]?.body
+    expect(body).toContain(`first_release_date >= ${TODAY - YEAR} & first_release_date <= ${TODAY}`)
+    expect(body).toContain('sort total_rating_count desc;')
+    expect(body).toContain('limit 8;')
+  })
+
+  it('keeps the list for an hour instead of asking IGDB on every visit', async () => {
+    const { trending, gameRequests, passSeconds } = setup()
+
+    await trending()
+    passSeconds(HOUR - 1)
+    await trending()
+    expect(gameRequests).toHaveLength(1)
+
+    passSeconds(1)
+    await trending()
+    expect(gameRequests).toHaveLength(2)
+  })
+
+  it('doesn’t keep a failure, so the next visit tries again', async () => {
+    const { trending, gameRequests } = setup([status(500), () => Response.json([{ id: 3, name: 'Pragmata' }])])
+
+    await expect(trending()).rejects.toThrow('The game database is unavailable right now.')
+    expect(await trending()).toHaveLength(1)
+    expect(gameRequests).toHaveLength(2)
   })
 })
 

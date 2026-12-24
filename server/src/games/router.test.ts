@@ -96,3 +96,26 @@ describe('GET /api/games/search', () => {
     })
   })
 })
+
+describe('GET /api/games/trending', () => {
+  it('returns the trending games, and lets browsers reuse them for 10 minutes', async () => {
+    const response = await request(testApp({ trendingGames: async () => [celeste] })).get('/api/games/trending')
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ games: [celeste] })
+    expect(response.headers['cache-control']).toBe('public, max-age=600')
+  })
+
+  it('passes on IGDB errors with their message', async () => {
+    const trendingGames = async () => {
+      throw new AppError(503, 'The game database is busy. Wait a moment and try again.')
+    }
+    const response = await request(testApp({ trendingGames })).get('/api/games/trending')
+
+    expect(response.status).toBe(503)
+    expect(response.body).toEqual({ error: 'The game database is busy. Wait a moment and try again.' })
+    // An error must not be cached, or browsers would keep showing it. The header
+    // is set only after trendingGames() succeeds, so an error has none.
+    expect(response.headers['cache-control']).toBeUndefined()
+  })
+})

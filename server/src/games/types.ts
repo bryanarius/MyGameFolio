@@ -12,6 +12,9 @@ export interface Game {
 // Every match, best first. The router splits them into pages.
 export type SearchGames = (query: string) => Promise<Game[]>
 
+// A short list of popular new games, for the landing page.
+export type TrendingGames = () => Promise<Game[]>
+
 // Everything the database stores about a game when someone adds it. Genres and
 // platforms keep their IGDB ids, because the genres and platforms tables use them.
 export interface GameDetails {

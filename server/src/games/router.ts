@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { AppError } from '../errors.ts'
-import type { SearchGames } from './types.ts'
+import type { SearchGames, TrendingGames } from './types.ts'
 
 const MIN_LENGTH = 2
 const MAX_LENGTH = 100
@@ -25,10 +25,23 @@ function parsePage(value: unknown): number {
   return page
 }
 
-// The router is handed its search function instead of importing IGDB itself,
-// so tests can pass in a fake one.
-export function createGamesRouter(searchGames: SearchGames) {
+interface GamesRouterDependencies {
+  searchGames: SearchGames
+  trendingGames: TrendingGames
+}
+
+// The router is handed its IGDB functions instead of importing IGDB itself,
+// so tests can pass in fake ones.
+export function createGamesRouter({ searchGames, trendingGames }: GamesRouterDependencies) {
   const router = Router()
+
+  router.get('/trending', async (_req, res) => {
+    const games = await trendingGames()
+    // The same for every visitor, so browsers (and any cache in between) may
+    // reuse it for 10 minutes. The server keeps its own copy for an hour.
+    res.set('Cache-Control', 'public, max-age=600')
+    res.json({ games })
+  })
 
   router.get('/search', async (req, res) => {
     const query = parseQuery(req.query.q)

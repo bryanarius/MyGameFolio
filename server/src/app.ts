@@ -6,16 +6,17 @@ import { createCollectionRouter } from './collection/router.ts'
 import type { Database } from './db/types.ts'
 import { errorHandler, notFoundHandler } from './errors.ts'
 import { createGamesRouter } from './games/router.ts'
-import type { FindGame, SearchGames } from './games/types.ts'
+import type { FindGame, SearchGames, TrendingGames } from './games/types.ts'
 
 export interface AppDependencies {
   searchGames: SearchGames
   findGame: FindGame
+  trendingGames: TrendingGames
   db: Database
 }
 
 // Builds the app without starting it, so tests can use it without opening a port.
-export function createApp({ searchGames, findGame, db }: AppDependencies) {
+export function createApp({ searchGames, findGame, trendingGames, db }: AppDependencies) {
   const app = express()
 
   // Don't tell visitors which framework the server runs on.
@@ -36,7 +37,7 @@ export function createApp({ searchGames, findGame, db }: AppDependencies) {
 
   app.use('/api/auth', createAuthRouter(db))
   app.use('/api/collection', createCollectionRouter(db, findGame))
-  app.use('/api/games', createGamesRouter(searchGames))
+  app.use('/api/games', createGamesRouter({ searchGames, trendingGames }))
 
   // Order matters: these come last, so they only run when no route has answered.
   app.use(notFoundHandler)

@@ -11,6 +11,7 @@ export function testApp(dependencies: Partial<AppDependencies> = {}) {
   return createApp({
     searchGames: async () => [],
     findGame: unusedFindGame,
+    trendingGames: async () => [],
     db: unusedDatabase,
     ...dependencies,
   })
