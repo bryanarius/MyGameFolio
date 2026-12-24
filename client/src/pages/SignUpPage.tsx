@@ -18,7 +18,7 @@ export function SignUpPage() {
   )
 
   // Signing up also logs you in, so this sends new accounts to the collection.
-  if (user) return <Navigate to="/" replace />
+  if (user) return <Navigate to="/collection" replace />
 
   return (
     <AuthLayout

@@ -66,7 +66,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function renderAt(path = '/') {
+function renderAt(path = '/collection') {
   render(
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
@@ -86,6 +86,14 @@ describe('a logged-in collection', () => {
     expect(await screen.findByRole('heading', { name: 'Celeste' })).toBeInTheDocument()
     expect(screen.getByText('Showing 1 of 1 games')).toBeInTheDocument()
     expect(screen.queryByText(/sample collection/)).not.toBeInTheDocument()
+  })
+
+  it('skips the landing page and goes to your collection', async () => {
+    fakeServer()
+    renderAt('/')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'My Collection' })).toBeInTheDocument()
+    expect(screen.queryByText('Play more of what you love.')).not.toBeInTheDocument()
   })
 
   it('saves a rating change, showing it straight away', async () => {

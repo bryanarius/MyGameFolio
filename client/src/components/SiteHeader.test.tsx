@@ -25,7 +25,7 @@ describe('SiteHeader', () => {
   })
 
   it.each([
-    ['/', 'My Collection'],
+    ['/collection', 'My Collection'],
     ['/discover', 'Discover'],
     ['/gaming-dna', 'Gaming DNA'],
   ])('marks only the current page on %s', (path, current) => {

@@ -15,7 +15,7 @@ vi.mock('./data/sampleCollection', async () => ({
 type TabLabel = 'All Games' | 'Playing' | 'Completed' | 'Backlog' | 'Dropped'
 
 // MemoryRouter keeps the URL in memory, so each test can start on any page.
-function renderApp(path = '/') {
+function renderApp(path = '/collection') {
   render(
     <MemoryRouter initialEntries={[path]}>
       <App />
@@ -244,7 +244,7 @@ describe('App navigation', () => {
 
     await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
     await user.click(screen.getByRole('link', { name: 'Gaming DNA' }))
-    await user.click(screen.getByRole('link', { name: 'MyGameFolio' }))
+    await user.click(screen.getByRole('link', { name: 'My Collection' }))
 
     expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveValue('10')
   })
@@ -265,6 +265,27 @@ describe('App navigation', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Go to My Collection' }))
     expect(visibleTitles()).toHaveLength(4)
+  })
+})
+
+describe('App landing page', () => {
+  it('greets logged-out visitors at /, with ways in', async () => {
+    const user = userEvent.setup()
+    renderApp('/')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Play more of what you love.' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute('href', '/signup')
+
+    await user.click(screen.getByRole('link', { name: 'Explore Games' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Discover Games' })).toBeInTheDocument()
+  })
+
+  it('takes the logo back to the landing page', async () => {
+    const user = userEvent.setup()
+    renderApp('/gaming-dna')
+
+    await user.click(screen.getByRole('link', { name: 'MyGameFolio' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Play more of what you love.' })).toBeInTheDocument()
   })
 })
 

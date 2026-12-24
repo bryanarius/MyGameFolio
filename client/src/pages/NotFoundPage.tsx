@@ -8,7 +8,7 @@ export function NotFoundPage() {
     <main className="page">
       <h1>Page not found</h1>
       <p className="page-description">
-        That page doesn’t exist. <Link to="/">Go to My Collection</Link>
+        That page doesn’t exist. <Link to="/collection">Go to My Collection</Link>
       </p>
     </main>
   )

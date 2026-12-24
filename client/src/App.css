@@ -1148,12 +1148,66 @@ a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .nav-links a::after,
   .sign-in-link,
-  .sign-up-link {
+  .sign-up-link,
+  .button-primary,
+  .button-secondary {
     transition: none;
   }
 
   .sign-in-link:hover,
-  .sign-up-link:hover {
+  .sign-up-link:hover,
+  .button-primary:hover,
+  .button-secondary:hover {
     transform: none;
   }
+}
+
+/* ---------- Landing page ---------- */
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/* The landing page's big buttons. Coral for the main action, a dark surface for
+   the second one, as in the design; both lift on hover like the header's. */
+.button-primary,
+.button-secondary {
+  display: inline-block;
+  padding: 14px 26px;
+  font-weight: 700;
+  border: 1px solid;
+  border-radius: 10px;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.button-primary:hover,
+.button-secondary:hover {
+  transform: translateY(-2px);
+}
+
+.button-primary {
+  color: var(--bg);
+  background: var(--action);
+  border-color: var(--action);
+}
+
+.button-primary:hover {
+  background: var(--action-light);
+  border-color: var(--action-light);
+}
+
+.button-secondary {
+  color: var(--text-strong);
+  background: var(--surface);
+  border-color: var(--surface-border);
+}
+
+.button-secondary:hover {
+  border-color: var(--accent);
 }

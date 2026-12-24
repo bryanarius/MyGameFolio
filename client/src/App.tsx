@@ -4,6 +4,7 @@ import { useCollection } from './hooks/useCollection'
 import { CollectionPage } from './pages/CollectionPage'
 import { DiscoverPage } from './pages/DiscoverPage'
 import { GamingDnaPage } from './pages/GamingDnaPage'
+import { LandingPage } from './pages/LandingPage'
 import { LogInPage } from './pages/LogInPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SignUpPage } from './pages/SignUpPage'
@@ -19,8 +20,9 @@ function App() {
       {/* A layout route: no path of its own, it wraps the pages inside it.
           Those pages get the site header; the account pages below don't. */}
       <Route element={<MainLayout collection={collection} />}>
+        <Route path="/" element={<LandingPage />} />
         <Route
-          path="/"
+          path="/collection"
           element={
             <CollectionPage
               collection={collection.entries}

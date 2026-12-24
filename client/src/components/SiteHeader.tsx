@@ -9,7 +9,7 @@ import { useAuth } from '../auth/AuthContext'
 // are dimmed, as in the mockups.
 const NAV_ITEMS = [
   { label: 'Discover', to: '/discover', comingIn: null },
-  { label: 'My Collection', to: '/', comingIn: null },
+  { label: 'My Collection', to: '/collection', comingIn: null },
   { label: 'Gaming DNA', to: '/gaming-dna', comingIn: null },
   { label: 'AI Guide (V2)', to: null, comingIn: 'Version 2' },
 ]

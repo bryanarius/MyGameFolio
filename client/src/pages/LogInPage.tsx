@@ -15,7 +15,7 @@ export function LogInPage() {
 
   // Already logged in, or just logged in: go to the collection. replace means
   // the Back button won't return to this form.
-  if (user) return <Navigate to="/" replace />
+  if (user) return <Navigate to="/collection" replace />
 
   return (
     <AuthLayout
