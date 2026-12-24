@@ -245,7 +245,82 @@ The high-fidelity mockups set the visual design for Version 1: a dark theme with
 
 </details>
 
-The full design, including screens explored for later versions (landing page, dashboard, reviews, profile, AI Guide), is in **[Figma](https://www.figma.com/design/AoJqZqCnzEYoyzE4emaHYp/My-GameFolio)**. The [project outline](docs/planning/project-outline.md) defines what Version 1 includes.
+<details>
+<summary><strong>View the 17 screens designed beyond Version 1</strong></summary>
+
+These are designed but not built yet. The [roadmap](docs/planning/roadmap.md) says which ones come next.
+
+### Landing: Hero
+
+![High-Fidelity Landing: Hero](docs/design/high-fi/10-landing-hero.png)
+
+### Landing: Trending Right Now
+
+![High-Fidelity Landing: Trending Right Now](docs/design/high-fi/11-landing-trending.png)
+
+### Landing: Your Games, Your Journey
+
+![High-Fidelity Landing: Your Games, Your Journey](docs/design/high-fi/12-landing-your-journey.png)
+
+### Landing: Gaming DNA
+
+![High-Fidelity Landing: Gaming DNA](docs/design/high-fi/13-landing-gaming-dna.png)
+
+### Landing: Personalized Discovery
+
+![High-Fidelity Landing: Personalized Discovery](docs/design/high-fi/14-landing-discovery.png)
+
+### Landing: Final Call to Action and Footer
+
+![High-Fidelity Landing: Final Call to Action and Footer](docs/design/high-fi/15-landing-footer.png)
+
+### Forgot Password
+
+![High-Fidelity Forgot Password](docs/design/high-fi/16-forgot-password.png)
+
+### Reset Password
+
+![High-Fidelity Reset Password](docs/design/high-fi/17-reset-password.png)
+
+### Reset Email Sent
+
+![High-Fidelity Reset Email Sent](docs/design/high-fi/18-reset-email-sent.png)
+
+### Game Details
+
+![High-Fidelity Game Details](docs/design/high-fi/19-game-details.png)
+
+### My Profile
+
+![High-Fidelity My Profile](docs/design/high-fi/20-my-profile.png)
+
+### Account Settings
+
+![High-Fidelity Account Settings](docs/design/high-fi/21-account-settings.png)
+
+### Gaming Dashboard
+
+![High-Fidelity Gaming Dashboard](docs/design/high-fi/22-gaming-dashboard.png)
+
+### Reviews and Ratings
+
+![High-Fidelity Reviews and Ratings](docs/design/high-fi/23-reviews.png)
+
+### Write a Review
+
+![High-Fidelity Write a Review](docs/design/high-fi/24-write-review.png)
+
+### Edit a Review
+
+![High-Fidelity Edit a Review](docs/design/high-fi/25-edit-review.png)
+
+### Discover on Mobile (390 px)
+
+![High-Fidelity Discover on Mobile (390 px)](docs/design/high-fi/26-discover-mobile.png)
+
+</details>
+
+The editable design is in **[Figma](https://www.figma.com/design/AoJqZqCnzEYoyzE4emaHYp/My-GameFolio)**. The [project outline](docs/planning/project-outline.md) defines what Version 1 includes.
 
 ## Architecture
 

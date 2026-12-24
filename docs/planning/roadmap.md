@@ -82,6 +82,15 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [ ] Deploy Version 1: client, server, and database, with credentials set as environment variables on the host
 - [ ] Add the live link to the README
 
+## Designed Pages
+
+Screens from the Figma high-fidelity designs that aren't built yet, chosen for what they add to the app and to interviews. The images are in `docs/design/high-fi/`.
+
+- [ ] Game details page at `/games/:id`, with a server route that looks the game up on IGDB ([design](../design/high-fi/19-game-details.png))
+- [ ] Edit Game modal for rating, status, and notes, accessible: focus stays inside, and Escape closes it ([design](../design/high-fi/5-edit-game.png))
+- [ ] Landing page for logged-out visitors ([designs 10–15](../design/high-fi/10-landing-hero.png)); first decide where the collection moves, since the landing page takes `/`
+- [ ] Check every page at phone width (390 px) and fix the layout ([design](../design/high-fi/26-discover-mobile.png))
+
 ---
 
 # Version 2: AI Layer
