@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthContext'
 import { FeaturedCarousel } from '../components/FeaturedCarousel'
 import { sampleCollection } from '../data/sampleCollection'
 import { usePageTitle } from '../hooks/usePageTitle'
+import './LandingPage.css'
 
 // The design's featured games, in order: GTA VI first, so Marvel's Wolverine
 // (the last) and Zelda (the next) show on either side of it. They come from the

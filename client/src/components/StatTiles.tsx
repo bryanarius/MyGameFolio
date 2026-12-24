@@ -1,3 +1,5 @@
+import './StatTiles.css'
+
 interface StatTilesProps {
   stats: { label: string; value: string | number }[]
 }

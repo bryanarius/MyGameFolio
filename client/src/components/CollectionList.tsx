@@ -1,5 +1,6 @@
 import type { CollectionEntry, PlayStatus } from '../types/collection'
 import { CollectionCard } from './CollectionCard'
+import './CollectionList.css'
 
 interface CollectionListProps {
   entries: CollectionEntry[]

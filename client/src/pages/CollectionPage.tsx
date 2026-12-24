@@ -17,6 +17,7 @@ import { sortCollection, type SortOption } from '../lib/sortCollection'
 import { countByStatus } from '../lib/collectionStats'
 import { STATUS_LABELS } from '../lib/playStatus'
 import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
+import './CollectionPage.css'
 
 interface CollectionPageProps {
   collection: CollectionEntry[]

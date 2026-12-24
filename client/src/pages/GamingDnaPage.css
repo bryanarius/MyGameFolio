@@ -1,0 +1,80 @@
+/* ---------- Gaming DNA ---------- */
+.dna-empty {
+  margin-top: 48px;
+}
+
+.dna-panels {
+  display: grid;
+  grid-template-columns: 15fr 8fr;
+  gap: 24px;
+  margin: 28px 0 24px;
+}
+
+.panel {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 16px;
+}
+
+.panel h2 {
+  margin-bottom: 4px;
+  font-size: 24px;
+}
+
+.panel > p {
+  font-size: 14px;
+}
+
+.panel > .panel-note {
+  margin-top: 20px;
+  font-size: 12px;
+}
+
+.top-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 20px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-game {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+
+.top-game .cover {
+  flex-shrink: 0;
+  width: 84px;
+  height: 112px;
+}
+
+.top-game .cover-placeholder {
+  font-size: 26px;
+}
+
+.top-game h3 {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.top-game-rating {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.top-game-genres {
+  font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  .dna-panels {
+    grid-template-columns: 1fr;
+  }
+}

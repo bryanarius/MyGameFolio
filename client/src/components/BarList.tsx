@@ -1,4 +1,5 @@
 import type { CountedValue } from '../lib/collectionStats'
+import './BarList.css'
 
 interface BarListProps {
   label: string

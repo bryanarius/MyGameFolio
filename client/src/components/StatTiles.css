@@ -1,0 +1,64 @@
+/* ---------- Stat tiles ---------- */
+.stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: 48px 0 0;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  padding: 0 20px;
+  border-left: 1px solid var(--surface-border);
+}
+
+.stat:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--text-strong);
+  line-height: 1;
+}
+
+.stat dt {
+  font-size: 14px;
+}
+
+@media (max-width: 860px) {
+  .stats {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 24px;
+  }
+
+  .stat:nth-child(4) {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Two stat tiles per row, with a divider only between them. */
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .stat:nth-child(even) {
+    padding-left: 20px;
+    border-left: 1px solid var(--surface-border);
+  }
+}

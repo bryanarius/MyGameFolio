@@ -1,6 +1,7 @@
 import { useEffect, useState, type FocusEvent } from 'react'
 import type { Game } from '../types/collection'
 import { CoverArt } from './CoverArt'
+import './FeaturedCarousel.css'
 
 interface FeaturedCarouselProps {
   /** At least one game. */

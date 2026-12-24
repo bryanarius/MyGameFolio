@@ -1,4 +1,5 @@
 import type { Game } from '../types/collection'
+import './CoverArt.css'
 
 // Until IGDB covers arrive in M3, games without a coverUrl get a colored
 // placeholder. The hue comes from the title, so each game keeps the same color.

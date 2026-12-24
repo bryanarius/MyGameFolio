@@ -3,6 +3,7 @@ import { SearchResult } from '../components/SearchResult'
 import { useGameSearch, type SearchState } from '../hooks/useGameSearch'
 import { usePageTitle } from '../hooks/usePageTitle'
 import type { CollectionEntry, Game } from '../types/collection'
+import './DiscoverPage.css'
 
 // Matches PAGE_SIZE in server/src/games/router.ts.
 const PAGE_SIZE = 20

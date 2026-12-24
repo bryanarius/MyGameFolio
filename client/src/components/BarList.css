@@ -1,0 +1,49 @@
+.bar-list {
+  display: grid;
+  gap: 18px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bar-name {
+  color: var(--text-strong);
+}
+
+.bar-track {
+  flex-basis: 100%;
+  height: 10px;
+  overflow: hidden;
+  background: var(--surface-border);
+  border-radius: 999px;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+/* Cycles through the mockup's colors. */
+.bar-list li:nth-child(5n + 2) .bar-fill {
+  background: var(--action);
+}
+.bar-list li:nth-child(5n + 3) .bar-fill {
+  background: #f2b65a;
+}
+.bar-list li:nth-child(5n + 4) .bar-fill {
+  background: #a99bff;
+}
+.bar-list li:nth-child(5n) .bar-fill {
+  background: #82a4ff;
+}

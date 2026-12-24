@@ -1,0 +1,40 @@
+/* The toolbar above the cards: filters, sort, and the results count. */
+/* ---------- Toolbar ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 24px 0 28px;
+}
+
+.toolbar-controls,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.filters select {
+  min-width: 220px;
+  padding: 14px 16px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+}
+
+.results-count {
+  font-size: 14px;
+}

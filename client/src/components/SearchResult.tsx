@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Game } from '../types/collection'
 import { CoverArt } from './CoverArt'
+import './SearchResult.css'
 
 interface SearchResultProps {
   game: Game

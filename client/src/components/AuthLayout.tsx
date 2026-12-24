@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import logo from '../assets/logo.png'
+import './AuthLayout.css'
 
 interface AuthLayoutProps {
   kicker: string

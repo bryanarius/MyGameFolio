@@ -11,6 +11,7 @@ import {
   topRated,
 } from '../lib/collectionStats'
 import type { CollectionEntry } from '../types/collection'
+import './GamingDnaPage.css'
 
 const formatPercent = (share: number) => `${Math.round(share * 100)}%`
 const formatGames = (count: number) => `${count} ${count === 1 ? 'game' : 'games'}`

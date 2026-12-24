@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router'
 import { logOut } from '../api/auth'
 import logo from '../assets/logo.png'
 import { useAuth } from '../auth/AuthContext'
+import './SiteHeader.css'
 
 // Pages that don't exist yet are shown but not clickable, so the header
 // matches the mockups without linking anywhere broken. Version 2 features

@@ -1,0 +1,181 @@
+/* The sign-in and sign-up pages: the layout around them, and their forms. */
+/* ---------- Sign in and sign up ---------- */
+.auth-layout {
+  display: grid;
+  grid-template-columns: 47fr 53fr;
+  min-height: 100vh;
+}
+
+.auth-welcome {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 40px 56px;
+  background: var(--surface);
+}
+
+.auth-welcome-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.auth-back {
+  font-size: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.auth-kicker {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.auth-headline {
+  margin: 36px 0 40px;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+
+.auth-blurb {
+  max-width: 500px;
+  font-size: 18px;
+}
+
+.auth-tagline {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 120px 48px 32px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 456px;
+}
+
+.auth-card h1 {
+  margin: 20px 0 24px;
+  font-size: 36px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 24px;
+  margin-top: 56px;
+}
+
+.auth-field label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.auth-field input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 15px 16px;
+  font: inherit;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+}
+
+.auth-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+
+.auth-error {
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--text-strong);
+  background: rgb(255 107 122 / 0.15);
+  border: 1px solid var(--action);
+  border-radius: 10px;
+}
+
+.auth-submit {
+  padding: 15px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--action);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.auth-switch {
+  margin-top: 28px;
+  font-size: 15px;
+}
+
+.auth-switch a {
+  margin-left: 8px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.auth-footer {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--surface-border);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* On narrower screens the welcome panel becomes a short band above the form. */
+@media (max-width: 960px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-welcome {
+    padding: 24px;
+    gap: 24px;
+  }
+
+  .auth-welcome-text,
+  .auth-tagline {
+    display: none;
+  }
+
+  .auth-main {
+    padding: 40px 24px 24px;
+  }
+
+  .auth-form {
+    margin-top: 32px;
+  }
+}

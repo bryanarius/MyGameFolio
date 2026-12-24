@@ -1,5 +1,6 @@
 import { PLAY_STATUSES, type PlayStatus } from '../types/collection'
 import { STATUS_LABELS } from '../lib/playStatus'
+import './StatusTabs.css'
 
 interface StatusTabsProps {
   selected: PlayStatus | null

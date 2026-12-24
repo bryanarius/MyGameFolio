@@ -1,0 +1,242 @@
+/* ---------- Site header ---------- */
+.site-header {
+  border-bottom: 1px solid var(--surface-border);
+}
+
+/* The mockup header is wider than the page content: 48px from each edge. */
+.site-header-inner {
+  max-width: 1440px;
+  min-height: 88px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 14px 48px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+
+/* Auto margins on the nav itself center it and push the profile pill right. */
+.site-header nav {
+  margin: 0 auto;
+}
+
+.nav-links {
+  display: flex;
+  gap: 60px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.nav-links a,
+.nav-links span {
+  color: var(--text-strong);
+  text-decoration: none;
+}
+
+/* Hover style from the Brymon header: the link turns teal and an underline
+   grows out from its center. */
+.nav-links a {
+  position: relative;
+  transition: color 150ms ease;
+}
+
+/* The underline is an empty box under the link, squashed to zero width until hover.
+   Animating transform is cheap: the browser doesn't have to redo the layout. */
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 150ms ease;
+}
+
+.nav-links a:hover,
+.nav-links a[aria-current='page'] {
+  color: var(--accent);
+}
+
+.nav-links a:hover::after {
+  transform: scaleX(1);
+}
+
+.nav-links .nav-soon {
+  cursor: default;
+}
+
+.nav-links .nav-later {
+  opacity: 0.55;
+}
+
+.profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 198px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 8px 14px 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.profile-name {
+  flex: 1;
+}
+
+.chevron {
+  color: var(--text);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+/* ---------- Header account area ---------- */
+/* Keeps its width while the server answers, so the nav doesn't jump. */
+.account-area {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  min-width: 198px;
+}
+
+/* Button style from the Brymon header: both lift slightly on hover. */
+.sign-in-link,
+.sign-up-link {
+  padding: 10px 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 2px solid;
+  border-radius: 10px;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.sign-in-link:hover,
+.sign-up-link:hover {
+  transform: translateY(-2px);
+}
+
+/* Signing in is for people who already know the site: a quiet outline at rest,
+   teal only on hover, so it doesn't compete with Sign up. */
+.sign-in-link {
+  color: var(--text-strong);
+  background: transparent;
+  border-color: var(--surface-border);
+}
+
+.sign-in-link:hover {
+  border-color: var(--accent);
+  background: rgb(79 217 199 / 0.08);
+}
+
+/* Signing up is the main thing a new visitor should do: the filled button. */
+.sign-up-link {
+  color: var(--bg);
+  background: var(--action);
+  border-color: var(--action);
+}
+
+.sign-up-link:hover {
+  background: var(--action-light);
+  border-color: var(--action-light);
+}
+
+.log-out-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.log-out-button {
+  padding: 4px 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Below 1220px the full header no longer fits on one row:
+   logo and profile share the first row, and the nav gets its own row below. */
+@media (max-width: 1220px) {
+  .site-header-inner {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 24px;
+  }
+
+
+  .profile-pill,
+  .account-area {
+    min-width: 0;
+  }
+
+  .site-header nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+}
+
+/* On phones, the profile pill shrinks to just the avatar so it fits beside the logo. */
+@media (max-width: 480px) {
+
+  .profile-name {
+    display: none;
+  }
+
+  /* Smaller buttons, so both fit beside the logo. */
+  .account-area {
+    gap: 8px;
+  }
+
+  .sign-in-link,
+  .sign-up-link {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+}
+
+/* Some people turn on "reduce motion" in their system settings, often because
+   movement on screen makes them dizzy. They still get the color changes. */
+@media (prefers-reduced-motion: reduce) {
+  .nav-links a::after,
+  .sign-in-link,
+  .sign-up-link {
+    transition: none;
+  }
+
+  .sign-in-link:hover,
+  .sign-up-link:hover {
+    transform: none;
+  }
+}

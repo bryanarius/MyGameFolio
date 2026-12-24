@@ -3,6 +3,7 @@ import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/c
 import { isPlayStatus, STATUS_LABELS } from '../lib/playStatus'
 import { MAX_RATING, MIN_RATING } from '../lib/updateCollection'
 import { CoverArt } from './CoverArt'
+import './CollectionCard.css'
 
 const RATING_OPTIONS = Array.from({ length: MAX_RATING - MIN_RATING + 1 }, (_, i) => MIN_RATING + i)
 
