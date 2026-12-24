@@ -1,9 +1,10 @@
 import type { Database } from '../db/types.ts'
 import type { Game } from '../games/types.ts'
 
-// Matches the client's types (client/src/types/collection.ts) and the
-// status rule in the collection_entries table.
-export const PLAY_STATUSES = ['playing', 'completed', 'backlog', 'dropped'] as const
+// Matches the client's types (client/src/types/collection.ts) and the CHECK
+// constraint on collection_entries.status (last changed in migration 003).
+// "retired" is for games with no ending that you've stopped playing.
+export const PLAY_STATUSES = ['playing', 'completed', 'backlog', 'dropped', 'retired'] as const
 export type PlayStatus = (typeof PLAY_STATUSES)[number]
 
 export interface CollectionEntry {

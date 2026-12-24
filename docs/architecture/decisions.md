@@ -10,7 +10,7 @@
 | Database | PostgreSQL | M3 |
 | Game data | IGDB, called only through Express with server-side credentials | M3 |
 | Rating scale | 1 to 10, or unrated | M1 |
-| Play status | Playing, Completed, Backlog, Dropped | M1 |
+| Play status | Playing, Completed, Backlog, Dropped, Retired (see [Retired, for games with no ending](#retired-for-games-with-no-ending)) | M1; Retired added 24 Dec 2026 |
 | Analytics | Derived stats, grouping, top-rated games, sorting | M2 |
 | Accounts | Sign up, log in, log out; one collection per user | M3 |
 | Account name | `display_name`, not a unique username; email identifies the account | M3 |
@@ -51,6 +51,18 @@ Decided 20 Dec 2026.
 - One database lookup per request. Small at this scale.
 - CSRF protection, because browsers send cookies automatically: `SameSite=Lax` cookies, plus a check of the browser's `Sec-Fetch-Site` header on POST, PUT, PATCH and DELETE requests (`server/src/auth/middleware.ts`). Anything other than `same-origin` or `none` gets a 403. This replaced the planned `Origin` check: behind Render's rewrite, the server's own address isn't the site's address, so comparing `Origin` would need a list of allowed addresses kept in step with the domain. A request with no `Sec-Fetch-Site` header isn't from a modern browser (curl, a mobile app), so it can't carry a visitor's cookies, and it's let through.
 - Expired rows need cleaning up now and then.
+
+## Retired, for games with no ending
+
+Decided 24 Dec 2026.
+
+**The problem:** the first four statuses assumed every game can be finished. Many can't: multiplayer and live-service games (Minecraft, Roblox, Call of Duty, Fortnite) and mobile games (Clash Royale, Dokkan Battle, Subway Surfers) are played indefinitely. While you play them, Playing fits. Once you stop, Completed isn't true and Dropped sounds like you gave up on the game.
+
+**The decision:** a fifth status, **Retired**: you've stopped playing a game that has no ending. Backloggd and HowLongToBeat use the same name for it.
+
+**The completion rate changes with it.** It was completed games out of all games, which counted endless games against you, along with games still in progress or not started. It's now completed out of completed plus dropped: *of the games you finished with, how many did you see to the end?* Retired, Playing and Backlog games don't count either way.
+
+**How:** migration `003_add_retired_status.sql` replaces the `CHECK` constraint on `collection_entries.status`; the server's `PLAY_STATUSES` list and the client's status list both gain `retired`.
 
 ## Figma vs Version 1 Scope
 

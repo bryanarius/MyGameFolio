@@ -24,7 +24,7 @@ The PostgreSQL schema for Version 1, created by [001_create_users_and_collection
 `id UUID PK`, `user_id UUID FK`, `game_id UUID FK`, `platform_id INTEGER FK NULL`, `status TEXT NOT NULL`, `rating SMALLINT NULL`, `notes TEXT NULL`, `created_at TIMESTAMPTZ`, `updated_at TIMESTAMPTZ`.
 
 - `UNIQUE (user_id, game_id)`: a user can't add the same game twice.
-- `CHECK (status IN ('playing', 'completed', 'backlog', 'dropped'))`, defaulting to `'backlog'`.
+- `CHECK (status IN ('playing', 'completed', 'backlog', 'dropped', 'retired'))`, defaulting to `'backlog'`. `'retired'` is for a game with no ending that you've stopped playing (added in migration 003).
 - `CHECK (rating IS NULL OR rating BETWEEN 1 AND 10)`: unrated is allowed.
 - That unique rule also creates an index starting with `user_id`, so finding one user's entries is fast without a separate index.
 - `platform_id` is the platform the user played on, and can be empty. A foreign key on `(game_id, platform_id)` to `game_platforms` makes sure the game is on that platform.
@@ -49,6 +49,6 @@ The PostgreSQL schema for Version 1, created by [001_create_users_and_collection
 ## Not in Version 1
 
 - Public reviews and review ratings
-- A wishlist (Version 1 has four statuses)
+- A wishlist (Version 1 has five statuses)
 - AI conversation, recommendation, or tool-call tables (Version 2)
 - Stored statistics. Stats are calculated from `collection_entries` so they can't get out of sync.

@@ -47,7 +47,7 @@ Front end only, using built-in sample data.
 - **MVP:** View the collection as a list of games
 - **MVP:** Filter by genre, platform, and play status
 - **MVP:** Rate a game from 1 to 10, or leave it unrated
-- **MVP:** Set a play status for each game: Playing, Completed, Backlog, or Dropped
+- **MVP:** Set a play status for each game: Playing, Completed, Backlog, Dropped, or Retired (for a game with no ending that you've stopped playing)
 - **Stretch:** Remove a game from the collection
 - **Stretch:** Personal notes on a game
 

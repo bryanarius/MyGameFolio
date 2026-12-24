@@ -65,7 +65,7 @@ The project is a portfolio application that shows modern full-stack and AI appli
 - View your game collection, with cover art from IGDB
 - Filter by genre, platform, and play status
 - Rate games from 1 to 10
-- Track play status: Playing, Completed, Backlog, or Dropped
+- Track play status: Playing, Completed, Backlog, Dropped, or Retired (for games with no ending, like Minecraft or Clash Royale)
 
 ## ✅ Preference Analytics (M2)
 

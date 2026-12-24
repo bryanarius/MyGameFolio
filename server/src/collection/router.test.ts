@@ -227,6 +227,15 @@ describe('PATCH /api/collection/:id', () => {
     expect(response.body.entry).toMatchObject({ id: celesteEntry, status: 'completed', rating: 9 })
   })
 
+  // Saving it checks the server's list and the database's CHECK constraint,
+  // since these tests run the real migrations.
+  it('accepts retired, for a game with no ending', async () => {
+    const response = await change(sam.cookie, celesteEntry, { status: 'retired' })
+
+    expect(response.status).toBe(200)
+    expect(response.body.entry).toMatchObject({ status: 'retired' })
+  })
+
   it('changes the rating and keeps the status', async () => {
     const response = await change(sam.cookie, celesteEntry, { rating: 7 })
 
