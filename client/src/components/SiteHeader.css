@@ -240,3 +240,136 @@
     transform: none;
   }
 }
+
+/* ---------- Phone menu ---------- */
+/* On wider screens the menu wrapper takes no space of its own: display: contents
+   lets the nav and account area sit in the header row as if it weren't there. */
+.site-menu {
+  display: contents;
+}
+
+.menu-button {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .menu-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--text-strong);
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  /* Three bars: the span is the middle one, ::before and ::after the others. */
+  .menu-icon,
+  .menu-icon::before,
+  .menu-icon::after {
+    display: block;
+    width: 20px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition:
+      transform 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .menu-icon {
+    position: relative;
+  }
+
+  .menu-icon::before,
+  .menu-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .menu-icon::before {
+    top: -6px;
+  }
+
+  .menu-icon::after {
+    top: 6px;
+  }
+
+  /* Open: the middle bar disappears and the other two cross into an X. */
+  .menu-button[aria-expanded='true'] .menu-icon {
+    background: transparent;
+  }
+
+  .menu-button[aria-expanded='true'] .menu-icon::before {
+    top: 0;
+    transform: rotate(45deg);
+  }
+
+  .menu-button[aria-expanded='true'] .menu-icon::after {
+    top: 0;
+    transform: rotate(-45deg);
+  }
+
+  /* Closed, the menu is display: none, which also hides its links from the
+     keyboard and screen readers. Open, it's a column under the logo. */
+  .site-menu {
+    display: none;
+    order: 2;
+    width: 100%;
+    flex-direction: column;
+    gap: 16px;
+    padding: 4px 0 8px;
+    border-top: 1px solid var(--surface-border);
+  }
+
+  .site-menu[data-open='true'] {
+    display: flex;
+  }
+
+  .site-header nav {
+    order: 0;
+    margin: 0;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    gap: 0;
+    font-size: 18px;
+  }
+
+  /* Each link is a full-width row: an easy target for a thumb. */
+  .nav-links a,
+  .nav-links span {
+    display: block;
+    padding: 12px 4px;
+  }
+
+  /* The growing underline is for a row of links, not a list. */
+  .nav-links a::after {
+    display: none;
+  }
+
+  .account-area {
+    justify-content: stretch;
+  }
+
+  .sign-in-link,
+  .sign-up-link {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-icon,
+  .menu-icon::before,
+  .menu-icon::after {
+    transition: none;
+  }
+}
