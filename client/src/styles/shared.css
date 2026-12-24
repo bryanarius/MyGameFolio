@@ -29,7 +29,8 @@
   font-size: 17px;
 }
 
-.page-description a {
+.page-description a,
+.sample-note a {
   color: var(--accent);
 }
 

@@ -52,12 +52,47 @@
   cursor: default;
 }
 
+/* On phones a full-width Add button under every result doubled the list's
+   height. Instead each result is a small grid: the cover down the left, and
+   beside it the text with a compact button under it. grid-template-areas names
+   the cells, so the layout reads like a picture of itself. The HTML doesn't
+   change, so the reading order (title, details, button) stays the same. */
 @media (max-width: 480px) {
   .search-result {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'cover details'
+      'cover button';
+    align-items: start;
+    column-gap: 14px;
+    row-gap: 10px;
+    padding: 12px;
+  }
+
+  .search-result .cover {
+    grid-area: cover;
+    width: 64px;
+    height: 86px;
+  }
+
+  .search-result-details {
+    grid-area: details;
+  }
+
+  .search-result h2 {
+    font-size: 16px;
+  }
+
+  .search-result p {
+    font-size: 12px;
   }
 
   .add-button {
-    width: 100%;
+    grid-area: button;
+    justify-self: start;
+    min-width: 0;
+    padding: 7px 14px;
+    font-size: 14px;
   }
 }
