@@ -9,10 +9,13 @@
   min-height: 88px;
   box-sizing: border-box;
   margin: 0 auto;
-  padding: 14px 48px;
+  /* clamp(smallest, preferred, largest): the padding and gap shrink with the
+     window (vw is 1% of its width) instead of jumping at a breakpoint. At
+     1440px and wider they're the mockup's 48px and 32px. */
+  padding: 14px clamp(24px, 3.334vw, 48px);
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: clamp(20px, 2.223vw, 32px);
 }
 
 
@@ -23,7 +26,7 @@
 
 .nav-links {
   display: flex;
-  gap: 60px;
+  gap: clamp(24px, 4.167vw, 60px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -180,52 +183,6 @@
   cursor: pointer;
 }
 
-/* Below 1220px the full header no longer fits on one row:
-   logo and profile share the first row, and the nav gets its own row below. */
-@media (max-width: 1220px) {
-  .site-header-inner {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 24px;
-  }
-
-
-  .profile-pill,
-  .account-area {
-    min-width: 0;
-  }
-
-  .site-header nav {
-    order: 1;
-    width: 100%;
-  }
-
-  .nav-links {
-    flex-wrap: wrap;
-    gap: 8px 24px;
-  }
-}
-
-/* On phones, the profile pill shrinks to just the avatar so it fits beside the logo. */
-@media (max-width: 480px) {
-
-  .profile-name {
-    display: none;
-  }
-
-  /* Smaller buttons, so both fit beside the logo. */
-  .account-area {
-    gap: 8px;
-  }
-
-  .sign-in-link,
-  .sign-up-link {
-    padding: 8px 12px;
-    font-size: 14px;
-  }
-}
-
 /* Some people turn on "reduce motion" in their system settings, often because
    movement on screen makes them dizzy. They still get the color changes. */
 @media (prefers-reduced-motion: reduce) {
@@ -252,9 +209,17 @@
   display: none;
 }
 
-@media (max-width: 760px) {
+/* Measured: below about 1080px the logo, links and buttons no longer fit on one
+   row, even with the smaller gaps, so the links fold into the menu there. */
+@media (max-width: 1100px) {
+  /* Lets the open menu drop onto its own row under the logo. */
+  .site-header-inner {
+    flex-wrap: wrap;
+  }
+
   .menu-button {
     display: grid;
+    margin-left: auto;
     place-items: center;
     width: 44px;
     height: 44px;
