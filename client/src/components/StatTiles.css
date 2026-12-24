@@ -46,19 +46,38 @@
   }
 }
 
+/* On phones, back to one row like desktop, but compact: small numbers, labels
+   that may wrap, and a divider between every tile. (With 4 or 5 tiles, rows of
+   2 or 3 left one tile on its own and took a third of the screen.) */
 @media (max-width: 480px) {
-  /* Two stat tiles per row, with a divider only between them. */
   .stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    margin-top: 32px;
+    padding-bottom: 20px;
   }
 
-  .stat:nth-child(odd) {
+  /* In a reversed column, "end" is the top: the numbers line up along the top,
+     even when one label wraps onto two lines. */
+  .stat,
+  .stat:nth-child(4) {
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 0 8px;
+    border-left: 1px solid var(--surface-border);
+  }
+
+  .stat:first-child {
     padding-left: 0;
     border-left: none;
   }
 
-  .stat:nth-child(even) {
-    padding-left: 20px;
-    border-left: 1px solid var(--surface-border);
+  .stat dd {
+    font-size: 26px;
+  }
+
+  .stat dt {
+    font-size: 12px;
+    line-height: 1.3;
   }
 }

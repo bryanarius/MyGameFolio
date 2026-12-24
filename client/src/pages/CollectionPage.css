@@ -39,13 +39,22 @@
   font-size: 14px;
 }
 
-/* On phones the filters fill the width: Genre and Platform side by side, and
-   Sort under Genre. Each .filters group becomes a two-column grid, so the
-   columns of both groups line up. */
+/* On phones the toolbar is a two-column grid: Genre and Platform on the first
+   row, then Sort with the results count beside it. display: contents removes
+   .toolbar-controls' own box, so the groups inside it become grid items of the
+   toolbar, next to the count. (It's a plain div with no role, so taking its box
+   away doesn't change what screen readers hear.) */
 @media (max-width: 480px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 12px;
+    margin: 20px 0 24px;
+  }
+
   .toolbar-controls {
-    flex-direction: column;
-    width: 100%;
+    display: contents;
   }
 
   .filters {
@@ -54,9 +63,30 @@
     gap: 12px;
   }
 
+  .filters[role='group'] {
+    grid-column: 1 / -1;
+  }
+
+  /* The Sort group has one select, so it fills its own column. */
+  .filters:not([role='group']) {
+    grid-template-columns: 1fr;
+  }
+
+  .filters label {
+    gap: 4px;
+    font-size: 12px;
+  }
+
   .filters select {
     width: 100%;
     min-width: 0;
-    padding: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .results-count {
+    padding-bottom: 10px;
+    font-size: 13px;
+    text-align: right;
   }
 }
