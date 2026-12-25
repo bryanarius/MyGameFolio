@@ -4,7 +4,7 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-> 🚧 **Status:** Version 1 in progress at [mygamefolio.com](https://mygamefolio.com). You can search real games through the Express API and IGDB, add them to a sample collection, filter, sort, and rate it, and see what it says about your taste on the Gaming DNA page. The PostgreSQL database is set up; accounts and saved collections are next. See the [roadmap](#roadmap).
+> 🚧 **Status:** Version 1 in progress at [mygamefolio.com](https://mygamefolio.com). Sign up to keep your own collection, saved in PostgreSQL: search real games through the Express API and IGDB, add them, rate them, track their status, and see what your ratings say about your taste on the Gaming DNA page. Visitors who aren't signed in can try everything on a sample collection. Next: a game details page and an Edit Game modal, then the AI layer. See the [roadmap](#roadmap).
 >
 > **Version 1** is the foundation: a game collection, preference analytics, user accounts with PostgreSQL, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
 
@@ -14,7 +14,7 @@ An AI-powered game discovery and portfolio app built with **React**, **TypeScrip
 
 https://mygamefolio.com
 
-The demo starts with a sample collection, and changes reset when you refresh until accounts arrive. The API runs on a free server that sleeps when unused, so the first search after a quiet spell can take up to a minute.
+Without an account, the demo shows a sample collection, and changes reset when you refresh. Sign up to save your own. The API runs on a free server that sleeps when unused, so the first load after a quiet spell can take up to a minute; the page says so while it waits.
 
 ---
 
@@ -72,14 +72,14 @@ The project is a portfolio application that shows modern full-stack and AI appli
 - **Gaming DNA page:** completion rate, average rating, genre and platform breakdowns, and your highest-rated games, all calculated from the collection
 - Sort by date added, rating, title, or release year
 
-## 🚧 Game Search And Accounts (M3)
+## ✅ Game Search And Accounts (M3)
 
 - ✅ **Discover page:** search IGDB through the Express API, with results as you type
 - ✅ Add search results to your collection; games you already have are marked
 - ✅ Loading, empty, error, and slow-server states, with Try again
-- Sign up, log in, and log out
-- Your collection saved in PostgreSQL and available on any device
-- Logged-out visitors browse a sample collection
+- ✅ Sign up, log in, and log out, with sessions stored in PostgreSQL and an HttpOnly cookie
+- ✅ Your collection saved in PostgreSQL and available on any device
+- ✅ Logged-out visitors browse a sample collection, with a banner saying it isn't saved
 
 ## AI Recommendations (M4)
 
@@ -431,15 +431,23 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 - [x] Derived stats, grouping, and sorting
 
-### 🚧 M3: Server, Accounts, And Game Search
+### ✅ M3: Server, Accounts, And Game Search
 
 - [x] Express server, deployed on Render
 - [x] PostgreSQL schema and migrations
-- [ ] Sign up, log in, and log out
-- [ ] Collections saved per user
+- [x] Sign up, log in, and log out
+- [x] Collections saved per user
 - [x] Backend proxy for IGDB
 - [x] Search with loading, error, and cancellation handling
-- [ ] Deploy Version 1 with a live link
+- [x] Deploy Version 1 with a live link
+
+### 🚧 Designed Pages
+
+- [x] Landing page for visitors who aren't signed in
+- [x] Retired status for games with no ending
+- [ ] Game details page
+- [ ] Edit Game modal, with notes
+- [ ] Every page laid out for phones (390 px)
 
 ## Version 2: AI Layer
 

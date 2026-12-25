@@ -78,9 +78,10 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 **Ship it**
 - [ ] Update the architecture diagram to match what was built (`docs/architecture/`)
-- [ ] Add `DATABASE_URL` (the main Neon branch) to the server's environment in Render, then run the migrations against it
-- [ ] Deploy Version 1: client, server, and database, with credentials set as environment variables on the host
-- [ ] Add the live link to the README
+- [x] Add `DATABASE_URL` (the main Neon branch) to the server's environment in Render, then run the migrations against it
+- [x] Deploy Version 1: client, server, and database, with credentials set as environment variables on the host
+- [x] Add the live link to the README
+- [x] Keep a cold start friendly: the landing page doesn't wait for the server, a slow load explains that the server is waking up, and signed-out visitors see a banner saying the sample collection isn't saved
 
 ## Designed Pages
 
@@ -88,9 +89,11 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 
 - [ ] Game details page at `/games/:id`, with a server route that looks the game up on IGDB ([design](../design/high-fi/19-game-details.png))
 - [ ] Edit Game modal for rating, status, and notes, accessible: focus stays inside, and Escape closes it ([design](../design/high-fi/5-edit-game.png))
-- [ ] Landing page for logged-out visitors ([designs 10–15](../design/high-fi/10-landing-hero.png)); first decide where the collection moves, since the landing page takes `/`
+- [x] Landing page hero for logged-out visitors at `/`, with a featured carousel; the collection moved to `/collection` ([design](../design/high-fi/10-landing-hero.png))
+- [ ] The rest of the landing page: Trending, feature sections, and footer ([designs 11–15](../design/high-fi/11-landing-trending.png))
 - [x] Retired status for games with no ending, and a completion rate that leaves them out ([decision](../architecture/decisions.md#retired-for-games-with-no-ending))
-- [ ] Check every page at phone width (390 px) and fix the layout ([design](../design/high-fi/26-discover-mobile.png))
+- [x] Header (folds into a menu), My Collection, and Discover laid out for phones ([design](../design/high-fi/26-discover-mobile.png))
+- [ ] Check the remaining pages at phone width (390 px): Gaming DNA, landing, sign-in and sign-up
 
 ---
 
