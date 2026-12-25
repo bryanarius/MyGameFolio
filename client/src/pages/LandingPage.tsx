@@ -19,11 +19,11 @@ const featuredGames = FEATURED_IDS.flatMap((id) => {
 // for it, so they go straight to their collection.
 export function LandingPage() {
   usePageTitle('Track and discover games')
-  const { user, checking } = useAuth()
+  const { user } = useAuth()
 
-  // Until we know whether someone is signed in, show nothing rather than flash
-  // the landing page at a user who is about to be sent away from it.
-  if (checking) return null
+  // Shown at once, even while the server is still saying who's signed in: a
+  // sleeping server can take up to a minute to answer, and most visitors here
+  // aren't signed in. A signed-in user sees it briefly, then moves on.
   // replace: the redirect takes the place of "/" in the history, so Back
   // doesn't return here and bounce straight back again.
   if (user) return <Navigate to="/collection" replace />

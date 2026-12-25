@@ -96,6 +96,15 @@ describe('a logged-in collection', () => {
     expect(screen.queryByText('Play more of what you love.')).not.toBeInTheDocument()
   })
 
+  it('shows the landing page without waiting for a sleeping server', () => {
+    // A server that never answers, like one still waking up.
+    fakeServer({ 'GET /api/auth/me': () => new Promise<Response>(() => {}) })
+    renderAt('/')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Play more of what you love.' })).toBeInTheDocument()
+    expect(screen.queryByText('Loading your collection…')).not.toBeInTheDocument()
+  })
+
   it('saves a rating change, showing it straight away', async () => {
     fakeServer()
     const user = renderAt()
