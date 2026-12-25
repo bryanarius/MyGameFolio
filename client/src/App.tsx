@@ -1,4 +1,5 @@
 import { Outlet, Route, Routes } from 'react-router'
+import { LoadingMessage } from './components/LoadingMessage'
 import { SiteHeader } from './components/SiteHeader'
 import { useCollection } from './hooks/useCollection'
 import { CollectionPage } from './pages/CollectionPage'
@@ -83,9 +84,7 @@ function CollectionGate({ collection }: CollectionProps) {
   if (collection.loading) {
     return (
       <main className="page">
-        <p className="loading-message" role="status">
-          Loading your collection…
-        </p>
+        <LoadingMessage />
       </main>
     )
   }
