@@ -21,14 +21,12 @@ import './CollectionPage.css'
 
 interface CollectionPageProps {
   collection: CollectionEntry[]
-  /** True when logged out: the sample collection, which isn't saved. */
-  isSample: boolean
   onRatingChange: (id: string, rating: number | null) => void
   onStatusChange: (id: string, status: PlayStatus) => void
   onRemove: (id: string) => void
 }
 
-export function CollectionPage({ collection, isSample, onRatingChange, onStatusChange, onRemove }: CollectionPageProps) {
+export function CollectionPage({ collection, onRatingChange, onStatusChange, onRemove }: CollectionPageProps) {
   usePageTitle('My Collection')
   const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
   const [sort, setSort] = useState<SortOption>('added')
@@ -120,13 +118,6 @@ export function CollectionPage({ collection, isSample, onRatingChange, onStatusC
             </button>
           )}
         </div>
-      )}
-
-      {isSample && (
-        <p className="sample-note">
-          This is a sample collection, and changes last until you refresh. <Link to="/signup">Sign up</Link> to
-          save your own.
-        </p>
       )}
     </main>
   )

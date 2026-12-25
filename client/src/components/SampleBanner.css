@@ -1,0 +1,26 @@
+/* Lines up with the page content below it: .page's content is up to 1230px
+   wide, with 24px of padding on each side on narrower screens. */
+.sample-banner {
+  box-sizing: border-box;
+  width: min(1230px, 100% - 48px);
+  margin: 16px auto 0;
+  padding: 12px 16px;
+  font-size: 14px;
+  background: rgb(79 217 199 / 0.1);
+  border: 1px solid rgb(79 217 199 / 0.4);
+  border-radius: 10px;
+}
+
+.sample-banner p {
+  margin: 0;
+}
+
+.sample-banner strong {
+  color: var(--text-strong);
+}
+
+.sample-banner a {
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}

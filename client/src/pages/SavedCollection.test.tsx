@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
@@ -211,5 +211,40 @@ describe('adding a game while logged in', () => {
 
     expect(await screen.findByText('The game database is unavailable right now.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add Celeste to collection' })).toHaveTextContent('+ Add')
+  })
+})
+
+describe('the sample banner', () => {
+  it('tells a logged-out visitor that changes aren’t saved, on every collection page', async () => {
+    for (const path of ['/collection', '/discover', '/gaming-dna']) {
+      fakeServer({ 'GET /api/auth/me': () => Response.json({ user: null }) })
+      const { unmount } = render(
+        <MemoryRouter initialEntries={[path]}>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </MemoryRouter>,
+      )
+
+      const banner = within(await screen.findByRole('complementary', { name: 'Sample collection' }))
+      expect(banner.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
+      expect(banner.getByRole('link', { name: 'sign up' })).toHaveAttribute('href', '/signup')
+      unmount()
+    }
+  })
+
+  it('isn’t shown on the landing page', () => {
+    fakeServer({ 'GET /api/auth/me': () => Response.json({ user: null }) })
+    renderAt('/')
+
+    expect(screen.queryByRole('complementary', { name: 'Sample collection' })).not.toBeInTheDocument()
+  })
+
+  it('isn’t shown to a logged-in user', async () => {
+    fakeServer()
+    renderAt()
+
+    expect(await screen.findByRole('heading', { name: 'Celeste' })).toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: 'Sample collection' })).not.toBeInTheDocument()
   })
 })

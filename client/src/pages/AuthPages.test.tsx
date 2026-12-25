@@ -157,7 +157,9 @@ describe('the header', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Log out' }))
 
-    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
+    // The sample banner has its own "Sign in" link too, so look only inside the header.
+    const header = within(screen.getByRole('banner'))
+    expect(await header.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
     expect(screen.queryByText('Sam')).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' })
   })

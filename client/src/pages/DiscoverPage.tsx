@@ -28,12 +28,11 @@ function statusText(state: SearchState): string {
 
 interface DiscoverPageProps {
   collection: CollectionEntry[]
-  isSample: boolean
   /** Resolves once the game is added (or adding failed and the app showed why). */
   onAddGame: (game: Game) => Promise<void>
 }
 
-export function DiscoverPage({ collection, isSample, onAddGame }: DiscoverPageProps) {
+export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
   usePageTitle('Discover')
   const [text, setText] = useState('')
   const [page, setPage] = useState(1)
@@ -116,7 +115,6 @@ export function DiscoverPage({ collection, isSample, onAddGame }: DiscoverPagePr
 
       <p className="sample-note">
         Game data from <a href="https://www.igdb.com">IGDB</a>.
-        {isSample && ' Games you add go into the sample collection and last until you refresh. Sign up to save them.'}
       </p>
     </main>
   )

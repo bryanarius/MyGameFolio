@@ -1,5 +1,6 @@
 import { Outlet, Route, Routes } from 'react-router'
 import { LoadingMessage } from './components/LoadingMessage'
+import { SampleBanner } from './components/SampleBanner'
 import { SiteHeader } from './components/SiteHeader'
 import { useCollection } from './hooks/useCollection'
 import { CollectionPage } from './pages/CollectionPage'
@@ -30,7 +31,6 @@ function App() {
             element={
               <CollectionPage
                 collection={collection.entries}
-                isSample={collection.isSample}
                 onRatingChange={collection.changeRating}
                 onStatusChange={collection.changeStatus}
                 onRemove={collection.removeGame}
@@ -39,9 +39,7 @@ function App() {
           />
           <Route
             path="/discover"
-            element={
-              <DiscoverPage collection={collection.entries} isSample={collection.isSample} onAddGame={collection.addGame} />
-            }
+            element={<DiscoverPage collection={collection.entries} onAddGame={collection.addGame} />}
           />
           <Route
             path="/gaming-dna"
@@ -78,7 +76,8 @@ function MainLayout({ collection }: CollectionProps) {
   )
 }
 
-// The page (Outlet), or a loading or error message while the collection isn't
+// The page (Outlet), with the sample banner above it when nobody's signed in,
+// or a loading or error message while the collection isn't
 // ready. Pages never have to handle that themselves.
 function CollectionGate({ collection }: CollectionProps) {
   if (collection.loading) {
@@ -100,7 +99,12 @@ function CollectionGate({ collection }: CollectionProps) {
       </main>
     )
   }
-  return <Outlet />
+  return (
+    <>
+      {collection.isSample && <SampleBanner />}
+      <Outlet />
+    </>
+  )
 }
 
 export default App
