@@ -89,7 +89,7 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 - [ ] Game details page at `/games/:id`, with a server route that looks the game up on IGDB ([design](../design/high-fi/19-game-details.png))
 - [ ] Edit Game modal for rating, status, and notes, accessible: focus stays inside, and Escape closes it ([design](../design/high-fi/5-edit-game.png))
 - [ ] Landing page for logged-out visitors ([designs 10–15](../design/high-fi/10-landing-hero.png)); first decide where the collection moves, since the landing page takes `/`
-- [ ] Retired status for games with no ending, and a completion rate that leaves them out ([decision](../architecture/decisions.md#retired-for-games-with-no-ending))
+- [x] Retired status for games with no ending, and a completion rate that leaves them out ([decision](../architecture/decisions.md#retired-for-games-with-no-ending))
 - [ ] Check every page at phone width (390 px) and fix the layout ([design](../design/high-fi/26-discover-mobile.png))
 
 ---

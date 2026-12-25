@@ -21,10 +21,16 @@ export function averageRating(entries: CollectionEntry[]): number | null {
   return ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
 }
 
-// Share of the collection that's completed, from 0 to 1. Null for an empty collection.
+// Of the games you've finished with, the share you saw to the end: completed
+// out of completed plus dropped, from 0 to 1. Games still being played, not
+// started yet, or retired (no ending to reach) don't count either way, so a
+// collection of endless games isn't marked down. Null until something is
+// completed or dropped.
 export function completionRate(entries: CollectionEntry[]): number | null {
-  if (entries.length === 0) return null
-  return entries.filter((entry) => entry.status === 'completed').length / entries.length
+  const counts = countByStatus(entries)
+  const finishedWith = counts.completed + counts.dropped
+  if (finishedWith === 0) return null
+  return counts.completed / finishedWith
 }
 
 export interface CountedValue {

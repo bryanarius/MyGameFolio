@@ -52,6 +52,22 @@ describe('CollectionList', () => {
     expect(onRatingChange).toHaveBeenCalledWith('entry-1', null)
   })
 
+  it('offers every status, Retired included', async () => {
+    const user = userEvent.setup()
+    const { onStatusChange } = renderList()
+    const select = screen.getByLabelText('Status for Sky Raiders')
+
+    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Playing',
+      'Completed',
+      'Backlog',
+      'Dropped',
+      'Retired',
+    ])
+    await user.selectOptions(select, 'Retired')
+    expect(onStatusChange).toHaveBeenCalledWith('entry-1', 'retired')
+  })
+
   it('shows the status badge, and "TBA" when there is no release year', () => {
     renderList([makeEntry({ status: 'dropped', game: { genres: ['Horror', 'Action'], releaseYear: null } })])
 

@@ -81,3 +81,19 @@
     line-height: 1.3;
   }
 }
+
+/* Six tiles (the collection's) are too many for one phone row: two rows of
+   three instead. :has() matches a .stats that has a sixth tile, so the four on
+   Gaming DNA stay in one row. Each row starts without a divider. */
+@media (max-width: 480px) {
+  .stats:has(> .stat:nth-child(6)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 18px;
+  }
+
+  .stats:has(> .stat:nth-child(6)) > .stat:nth-child(3n + 1) {
+    padding-left: 0;
+    border-left: none;
+  }
+}

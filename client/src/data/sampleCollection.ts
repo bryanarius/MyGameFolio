@@ -1,7 +1,8 @@
 import type { CollectionEntry } from '../types/collection'
 
 // Sample collection for M1–M2, before the real data comes from the server in M3.
-// It matches the My Collection mockup: two games in each status.
+// It matches the My Collection mockup, with two games in most statuses; Marvel
+// Rivals, a hero shooter with no ending, is the Retired one.
 // The IDs and covers are real ones from IGDB, so Discover can tell which games are
 // already in the collection.
 
@@ -63,7 +64,7 @@ export const sampleCollection: CollectionEntry[] = [
       genres: ['Shooter', 'Action'],
       platforms: ['PS5', 'Xbox Series X|S', 'PC'],
     },
-    status: 'completed',
+    status: 'retired',
     rating: 9,
     notes: null,
     addedAt: '2026-11-21',

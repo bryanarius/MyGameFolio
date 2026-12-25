@@ -25,14 +25,14 @@ const titles = (entries: CollectionEntry[]) => entries.map((e) => e.game.title)
 describe('countByStatus', () => {
   it('counts entries in each status', () => {
     // A different count per status, so mixing two statuses up would fail.
-    const statuses = ['playing', 'playing', 'playing', 'completed', 'dropped', 'dropped'] as const
+    const statuses = ['playing', 'playing', 'playing', 'completed', 'dropped', 'dropped', 'retired', 'retired', 'retired', 'retired'] as const
     const entries = statuses.map((status, i) => makeEntry({ id: `entry-${i}`, status }))
 
-    expect(countByStatus(entries)).toEqual({ playing: 3, completed: 1, backlog: 0, dropped: 2 })
+    expect(countByStatus(entries)).toEqual({ playing: 3, completed: 1, backlog: 0, dropped: 2, retired: 4 })
   })
 
   it('returns zero for every status when the collection is empty', () => {
-    expect(countByStatus([])).toEqual({ playing: 0, completed: 0, backlog: 0, dropped: 0 })
+    expect(countByStatus([])).toEqual({ playing: 0, completed: 0, backlog: 0, dropped: 0, retired: 0 })
   })
 })
 
@@ -49,13 +49,25 @@ describe('averageRating', () => {
 })
 
 describe('completionRate', () => {
-  it('is the share of games that are completed', () => {
-    const entries = [entry({ status: 'completed' }), entry({ status: 'playing' }), entry({ status: 'backlog' }), entry({ status: 'completed' })]
+  it('is completed out of completed plus dropped', () => {
+    const entries = [entry({ status: 'completed' }), entry({ status: 'dropped' }), entry({ status: 'completed' }), entry({ status: 'completed' })]
+    expect(completionRate(entries)).toBe(0.75)
+  })
+
+  it('leaves out games that are playing, in the backlog, or retired', () => {
+    const entries = [
+      entry({ status: 'completed' }),
+      entry({ status: 'dropped' }),
+      entry({ status: 'playing' }),
+      entry({ status: 'backlog' }),
+      entry({ status: 'retired' }),
+    ]
     expect(completionRate(entries)).toBe(0.5)
   })
 
-  it('is null for an empty collection', () => {
+  it('is null until a game is completed or dropped', () => {
     expect(completionRate([])).toBeNull()
+    expect(completionRate([entry({ status: 'playing' }), entry({ status: 'retired' })])).toBeNull()
   })
 })
 

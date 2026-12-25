@@ -16,7 +16,9 @@ describe('GamingDnaPage', () => {
     expect(summary).toEqual([
       ['Games tracked', '4'],
       ['Completed', '1'],
-      ['Completion rate', '25%'],
+      // 1 completed out of 2 finished with (1 completed, 1 dropped). Playing and
+      // backlog games don't count.
+      ['Completion rate', '50%'],
       // (8 + 10 + 4) / 3 rated games = 7.33…, shown to one decimal place
       ['Average rating', '7.3'],
     ])
@@ -56,7 +58,8 @@ describe('GamingDnaPage', () => {
   })
 
   it('handles a collection with no ratings', () => {
-    render(<GamingDnaPage collection={[makeEntry({ rating: null })]} isSample />)
+    // Completed, so the completion rate has a value and the only "—" is the rating.
+    render(<GamingDnaPage collection={[makeEntry({ rating: null, status: 'completed' })]} isSample />)
 
     expect(screen.getByText('—')).toBeInTheDocument()
     expect(screen.getByText('Rate a few games to see your favorites here.')).toBeInTheDocument()

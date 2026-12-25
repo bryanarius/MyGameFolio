@@ -3,7 +3,11 @@
 // a Game is shared data from IGDB, and a CollectionEntry is one player's
 // relationship with that game (status, rating, notes).
 
-export const PLAY_STATUSES = ['playing', 'completed', 'backlog', 'dropped'] as const
+// Must match the server's list (server/src/collection/entries.ts) and the
+// database's CHECK constraint. "retired" is for a game with no ending (Minecraft,
+// Clash Royale) that you've stopped playing: "completed" isn't true of it, and
+// "dropped" sounds like you gave up.
+export const PLAY_STATUSES = ['playing', 'completed', 'backlog', 'dropped', 'retired'] as const
 
 export type PlayStatus = (typeof PLAY_STATUSES)[number]
 

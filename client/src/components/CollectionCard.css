@@ -32,6 +32,9 @@
 .status-dropped {
   color: var(--action);
 }
+.status-retired {
+  color: #82a4ff;
+}
 
 .card-body {
   display: flex;

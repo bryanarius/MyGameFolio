@@ -5,6 +5,7 @@ export const STATUS_LABELS: Record<PlayStatus, string> = {
   completed: 'Completed',
   backlog: 'Backlog',
   dropped: 'Dropped',
+  retired: 'Retired',
 }
 
 // Type guard: narrows a plain string (like a <select> value) to PlayStatus
