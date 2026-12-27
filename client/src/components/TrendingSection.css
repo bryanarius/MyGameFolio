@@ -1,0 +1,123 @@
+.trending {
+  padding: 56px 0 24px;
+}
+
+/* Title and description on the left, "View all games" on the right. */
+.trending-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.trending-header h2 {
+  font-size: 40px;
+  line-height: 1.15;
+}
+
+.trending-header .page-description {
+  margin-top: 12px;
+}
+
+.trending-all {
+  flex-shrink: 0;
+  margin-top: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.trending-all:hover {
+  text-decoration: underline;
+}
+
+.trending-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 48px 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trending-grid h3 {
+  margin-top: 16px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.trending-meta {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Loading placeholders ---------- */
+/* The same sizes as a real card, with a gentle pulse. */
+.trending-placeholder-cover {
+  aspect-ratio: 3 / 4;
+  background: var(--surface);
+  border-radius: 12px;
+}
+
+.trending-placeholder-line {
+  height: 14px;
+  margin-top: 16px;
+  background: var(--surface);
+  border-radius: 7px;
+}
+
+.trending-placeholder-line-short {
+  width: 60%;
+  margin-top: 10px;
+}
+
+.trending-placeholder > * {
+  animation: trending-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes trending-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trending-placeholder > * {
+    animation: none;
+  }
+}
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 900px) {
+  .trending-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .trending {
+    padding-top: 32px;
+  }
+
+  .trending-header {
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .trending-header h2 {
+    font-size: 30px;
+  }
+
+  .trending-all {
+    margin-top: 0;
+  }
+
+  .trending-grid h3 {
+    margin-top: 12px;
+    font-size: 15px;
+  }
+}

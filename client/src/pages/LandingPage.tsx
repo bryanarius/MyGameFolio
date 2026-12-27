@@ -1,6 +1,7 @@
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { FeaturedCarousel } from '../components/FeaturedCarousel'
+import { TrendingSection } from '../components/TrendingSection'
 import { sampleCollection } from '../data/sampleCollection'
 import { usePageTitle } from '../hooks/usePageTitle'
 import './LandingPage.css'
@@ -48,6 +49,7 @@ export function LandingPage() {
         </div>
         {featuredGames.length > 0 && <FeaturedCarousel games={featuredGames} />}
       </section>
+      <TrendingSection />
     </main>
   )
 }
