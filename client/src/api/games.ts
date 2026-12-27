@@ -1,6 +1,7 @@
 import type { Game } from '../types/collection'
 
 const UNREACHABLE = 'Couldn’t reach game search. Check your connection and try again.'
+const TRENDING_UNREACHABLE = 'Couldn’t load trending games. Try again in a moment.'
 
 // One page of search results, best matches first.
 export interface SearchPage {
@@ -30,4 +31,19 @@ export async function searchGames(query: string, page: number, signal: AbortSign
     totalPages: body.totalPages ?? 1,
     totalResults: body.totalResults ?? body.games.length,
   }
+}
+
+// The most-rated games released in the last year, for the landing page. The
+// server picks them and caches them, so every visitor gets the same list.
+export async function fetchTrending(signal?: AbortSignal): Promise<Game[]> {
+  let response: Response
+  let body: { games?: Game[]; error?: string }
+  try {
+    response = await fetch('/api/games/trending', { signal })
+    body = await response.json()
+  } catch (cause) {
+    throw new Error(TRENDING_UNREACHABLE, { cause })
+  }
+  if (!response.ok || !body.games) throw new Error(body.error ?? TRENDING_UNREACHABLE)
+  return body.games
 }
