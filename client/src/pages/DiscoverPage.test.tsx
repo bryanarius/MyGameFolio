@@ -143,7 +143,8 @@ describe('DiscoverPage', () => {
     expect(button).toHaveFocus()
     await user.click(button)
 
-    await user.click(screen.getByRole('link', { name: 'My Collection' }))
+    // The footer has a My Collection link too, so use the header's.
+    await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'My Collection' }))
     // Logged out, the app shows the sample collection, plus the game just added.
     const total = sampleCollection.length + 1
     expect(screen.getByRole('status')).toHaveTextContent(`Showing ${total} of ${total} games`)

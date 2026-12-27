@@ -36,6 +36,11 @@ function filter(name: 'Genre' | 'Platform') {
   return within(screen.getByRole('group', { name: 'Filter collection' })).getByLabelText(name)
 }
 
+// The footer repeats the header's links, so navigate with the header's.
+function header() {
+  return within(screen.getByRole('banner'))
+}
+
 function statusTabs() {
   return within(screen.getByRole('group', { name: 'Filter by status' }))
 }
@@ -231,7 +236,7 @@ describe('App navigation', () => {
 
     await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
     await user.selectOptions(screen.getByLabelText('Status for Cozy Farm'), 'completed')
-    await user.click(screen.getByRole('link', { name: 'Gaming DNA' }))
+    await user.click(header().getByRole('link', { name: 'Gaming DNA' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Your Gaming DNA' })).toBeInTheDocument()
     expect(statValue('Completed')).toBe('2')
@@ -243,8 +248,8 @@ describe('App navigation', () => {
     renderApp()
 
     await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
-    await user.click(screen.getByRole('link', { name: 'Gaming DNA' }))
-    await user.click(screen.getByRole('link', { name: 'My Collection' }))
+    await user.click(header().getByRole('link', { name: 'Gaming DNA' }))
+    await user.click(header().getByRole('link', { name: 'My Collection' }))
 
     expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveValue('10')
   })
@@ -254,7 +259,7 @@ describe('App navigation', () => {
     renderApp()
     expect(document.title).toBe('My Collection | MyGameFolio')
 
-    await user.click(screen.getByRole('link', { name: 'Gaming DNA' }))
+    await user.click(header().getByRole('link', { name: 'Gaming DNA' }))
     expect(document.title).toBe('Gaming DNA | MyGameFolio')
   })
 
@@ -284,7 +289,7 @@ describe('App landing page', () => {
     const user = userEvent.setup()
     renderApp('/gaming-dna')
 
-    await user.click(screen.getByRole('link', { name: 'MyGameFolio' }))
+    await user.click(header().getByRole('link', { name: 'MyGameFolio' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Play more of what you love.' })).toBeInTheDocument()
   })
 })

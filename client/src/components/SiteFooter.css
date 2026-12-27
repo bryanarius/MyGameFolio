@@ -1,0 +1,92 @@
+.site-footer {
+  margin-top: 80px;
+}
+
+/* The same width as the page content. The line on top spans only that width, as
+   in the design, so it sits on the inner box, not the footer itself.
+   Brand on the left; links, then the credit, on the right. */
+.site-footer-inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'brand links'
+    'brand credit';
+  gap: 24px;
+  box-sizing: border-box;
+  width: min(1230px, 100% - 48px);
+  margin: 0 auto;
+  padding: 40px 0 48px;
+  border-top: 1px solid var(--surface-border);
+}
+
+.footer-brand {
+  grid-area: brand;
+}
+
+.footer-logo {
+  display: inline-block;
+}
+
+.footer-logo img {
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+.footer-brand p {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.footer-links {
+  grid-area: links;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 56px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-links a {
+  color: var(--text-strong);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+}
+
+.footer-credit {
+  grid-area: credit;
+  align-self: end;
+  justify-self: end;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* One column on phones: brand, links, credit, all on the left. */
+@media (max-width: 760px) {
+  .site-footer {
+    margin-top: 56px;
+  }
+
+  .site-footer-inner {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'brand'
+      'links'
+      'credit';
+    gap: 28px;
+    padding: 32px 0 40px;
+  }
+
+  .footer-links {
+    gap: 14px 32px;
+  }
+
+  .footer-credit {
+    justify-self: start;
+  }
+}

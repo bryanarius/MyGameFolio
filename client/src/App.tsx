@@ -1,6 +1,7 @@
 import { Outlet, Route, Routes } from 'react-router'
 import { LoadingMessage } from './components/LoadingMessage'
 import { SampleBanner } from './components/SampleBanner'
+import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { useCollection } from './hooks/useCollection'
 import { CollectionPage } from './pages/CollectionPage'
@@ -58,7 +59,7 @@ interface CollectionProps {
   collection: ReturnType<typeof useCollection>
 }
 
-// The header, any save error, then the page (Outlet).
+// The header, any save error, the page (Outlet), then the footer.
 function MainLayout({ collection }: CollectionProps) {
   return (
     <>
@@ -72,6 +73,7 @@ function MainLayout({ collection }: CollectionProps) {
         </div>
       )}
       <Outlet />
+      <SiteFooter />
     </>
   )
 }
