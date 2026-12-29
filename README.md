@@ -80,6 +80,7 @@ The project is a portfolio application that shows modern full-stack and AI appli
 - ✅ Sign up, log in, and log out, with sessions stored in PostgreSQL and an HttpOnly cookie
 - ✅ Your collection saved in PostgreSQL and available on any device
 - ✅ Logged-out visitors browse a sample collection, with a banner saying it isn't saved
+- ✅ A landing page for new visitors, with trending games from IGDB
 
 ## AI Recommendations (M4)
 
@@ -102,12 +103,14 @@ The project is a portfolio application that shows modern full-stack and AI appli
 - The browser talks only to the site, which passes `/api` requests to the Express server. It never contacts IGDB directly
 - Search input is validated on the server and escaped before it's sent to IGDB
 - Unexpected errors are logged on the server, and visitors only see a general message
-- The database enforces the rules too: 1–10 ratings, four statuses, one entry per game, and unique emails
+- The database enforces the rules too: 1–10 ratings, five statuses, one entry per game, and unique emails
+- Passwords are hashed with scrypt, never stored as plain text
+- Sessions are stored in PostgreSQL. The browser holds a random token in an HttpOnly cookie that JavaScript can't read, and the database keeps only its SHA-256 hash, so a leaked database can't be used to log in
+- Collection routes only read and change the logged-in user's own games, so one account can't reach another's entries by changing an id in the URL
+- Requests that change data must come from the site itself (a `Sec-Fetch-Site` check), which blocks cross-site request forgery
 
-**Coming with accounts:**
+**Coming with Version 2:**
 
-- Passwords hashed, never stored as plain text
-- Collection routes that only read and change the logged-in user's own games
 - The LLM API key kept on the server, like the IGDB credentials
 
 ---
@@ -246,9 +249,9 @@ The high-fidelity mockups set the visual design for Version 1: a dark theme with
 </details>
 
 <details>
-<summary><strong>View the 17 screens designed beyond Version 1</strong></summary>
+<summary><strong>View the 17 screens designed beyond the first plan</strong></summary>
 
-These are designed but not built yet. The [roadmap](docs/planning/roadmap.md) says which ones come next.
+These were designed after the first plan. The landing page's hero, Trending Right Now, closing call to action, and footer are built; the rest aren't yet. The [roadmap](docs/planning/roadmap.md) says which ones come next.
 
 ### Landing: Hero
 
@@ -324,14 +327,14 @@ The editable design is in **[Figma](https://www.figma.com/design/AoJqZqCnzEYoyzE
 
 ## Architecture
 
-The browser only talks to the site, which passes `/api` requests to the Express server. The server is the only part that talks to IGDB, keeping the Twitch credentials out of the browser, and it will run SQL against PostgreSQL for accounts and saved collections. The client, server, and IGDB search are live; the database is set up and accounts come next.
+The browser only talks to the site, which passes `/api` requests to the Express server. The server is the only part that talks to IGDB, keeping the Twitch credentials out of the browser, and it runs SQL against PostgreSQL for accounts, sessions, and saved collections. All of it is live.
 
 ![MyGameFolio System Architecture](docs/architecture/mygamefolio-system.svg)
 
 <details>
 <summary><strong>View the database design (ERD)</strong></summary>
 
-The PostgreSQL schema is normalized for the Version 1 features: one shared `games` table cached from IGDB, genres and platforms in their own tables, and one collection entry per user and game, with checks for the four play statuses and 1–10 ratings.
+The PostgreSQL schema is normalized for the Version 1 features: one shared `games` table cached from IGDB, genres and platforms in their own tables, and one collection entry per user and game, with checks for the five play statuses and 1–10 ratings.
 
 ![MyGameFolio ERD](docs/architecture/mygamefolio-erd.svg)
 
@@ -383,22 +386,26 @@ MyGameFolio/
 ├── client/               # React + TypeScript app (Vite)
 │   └── src/
 │       ├── api/          # Calls to the Express API
-│       ├── components/   # Reusable UI pieces
+│       ├── auth/         # Who's logged in, shared through React context
+│       ├── components/   # Reusable UI pieces, each with its own CSS file
 │       ├── data/         # The sample collection
-│       ├── hooks/        # Custom hooks, such as debounced game search
+│       ├── hooks/        # Custom hooks: the collection, game search, trending
 │       ├── lib/          # Pure functions: filtering, sorting, stats, updates
-│       ├── pages/        # My Collection, Discover, Gaming DNA, 404
+│       ├── pages/        # Landing, My Collection, Discover, Gaming DNA, sign-in, sign-up, 404
+│       ├── styles/       # Styles shared across pages
 │       └── types/        # Shared TypeScript types
 ├── server/               # Express + TypeScript API
 │   ├── migrations/       # Numbered SQL files that build the database
 │   └── src/
+│       ├── auth/         # Sign-up, log-in, log-out, sessions, requireUser
+│       ├── collection/   # Collection routes, limited to the logged-in user
 │       ├── db/           # Migration runner
-│       ├── games/        # Game search route
+│       ├── games/        # Game search and trending routes
 │       └── igdb/         # IGDB client: tokens, queries, errors
 ├── render.yaml           # Render Blueprint for the site and API
 └── docs/
     ├── planning/    # Project outline and roadmap
-    ├── design/      # User flow and wireframes
+    ├── design/      # User flow, wireframes, and mockups
     └── architecture/
 ```
 
