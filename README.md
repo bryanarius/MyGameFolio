@@ -4,7 +4,7 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-> 🚧 **Status:** Version 1 in progress at [mygamefolio.com](https://mygamefolio.com). Sign up to keep your own collection, saved in PostgreSQL: search real games through the Express API and IGDB, add them, rate them, track their status, and see what your ratings say about your taste on the Gaming DNA page. Visitors who aren't signed in can try everything on a sample collection. Next: a game details page and an Edit Game modal, then the AI layer. See the [roadmap](#roadmap).
+> 🚧 **Status:** Version 1 in progress at [mygamefolio.com](https://mygamefolio.com). Sign up to keep your own collection, saved in PostgreSQL: search real games through the Express API and IGDB, add them, rate them, track their status, and see what your ratings say about your taste on the Gaming DNA page. Visitors who aren't signed in can try everything on a sample collection. Every game has its own details page. Next: an Edit Game modal with notes, then the AI layer. See the [roadmap](#roadmap).
 >
 > **Version 1** is the foundation: a game collection, preference analytics, user accounts with PostgreSQL, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
 
@@ -85,6 +85,7 @@ The project is a portfolio application that shows modern full-stack and AI appli
 - ✅ Your collection saved in PostgreSQL and available on any device
 - ✅ Logged-out visitors browse a sample collection, with a banner saying it isn't saved
 - ✅ A landing page for new visitors, with trending games from IGDB
+- ✅ A details page for every game, where you can add it, set its status, and rate it
 
 ## AI Recommendations (M4)
 
@@ -456,7 +457,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 
 - [x] Landing page for visitors who aren't signed in
 - [x] Retired status for games with no ending
-- [ ] Game details page
+- [x] Game details page, linked from every game card
 - [ ] Edit Game modal, with notes
 - [ ] Every page laid out for phones (390 px)
 
