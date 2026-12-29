@@ -28,5 +28,12 @@ export interface GameDetails {
   platforms: { id: number; name: string; slug: string }[]
 }
 
+// What the game details page gets: a Game, plus the fields only that page shows.
+export interface GameInfo extends Game {
+  /** YYYY-MM-DD, or null if IGDB doesn't know. */
+  releaseDate: string | null
+  summary: string | null
+}
+
 // Looks up one game by its IGDB id; null if IGDB has no such game.
 export type FindGame = (igdbId: number) => Promise<GameDetails | null>

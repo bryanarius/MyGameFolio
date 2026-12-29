@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest'
 import request from 'supertest'
 import { AppError } from '../errors.ts'
 import { testApp } from '../test/testApp.ts'
-import type { Game, SearchGames } from './types.ts'
+import type { Game, GameDetails, SearchGames } from './types.ts'
 
 const celeste: Game = {
   igdbId: 26226,
@@ -117,5 +117,81 @@ describe('GET /api/games/trending', () => {
     // An error must not be cached, or browsers would keep showing it. The header
     // is set only after trendingGames() succeeds, so an error has none.
     expect(response.headers['cache-control']).toBeUndefined()
+  })
+})
+
+describe('GET /api/games/:igdbId', () => {
+  const celesteDetails: GameDetails = {
+    igdbId: 26226,
+    title: 'Celeste',
+    coverUrl: null,
+    releaseDate: '2018-01-25',
+    summary: 'Help Madeline survive her inner demons on her journey to the top of Celeste Mountain.',
+    genres: [{ id: 8, name: 'Platform' }],
+    platforms: [{ id: 130, name: 'Switch', slug: 'switch' }],
+  }
+
+  it('returns the game’s details, with names only, and lets browsers reuse them for an hour', async () => {
+    const findGame = vi.fn(async () => celesteDetails)
+
+    const response = await request(testApp({ findGame })).get('/api/games/26226')
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({
+      game: {
+        ...celeste,
+        releaseDate: '2018-01-25',
+        summary: 'Help Madeline survive her inner demons on her journey to the top of Celeste Mountain.',
+      },
+    })
+    expect(findGame).toHaveBeenCalledWith(26226)
+    expect(response.headers['cache-control']).toBe('public, max-age=3600')
+  })
+
+  it('gives a release year of null when IGDB has no release date', async () => {
+    const response = await request(testApp({ findGame: async () => ({ ...celesteDetails, releaseDate: null }) })).get(
+      '/api/games/26226',
+    )
+
+    expect(response.body.game).toMatchObject({ releaseYear: null, releaseDate: null })
+  })
+
+  it('answers 404 when IGDB has no such game', async () => {
+    const response = await request(testApp({ findGame: async () => null })).get('/api/games/999999999')
+
+    expect(response.status).toBe(404)
+    expect(response.body).toEqual({ error: 'Couldn’t find that game' })
+    expect(response.headers['cache-control']).toBeUndefined()
+  })
+
+  it.each(['abc', '0', '-5', '12abc', '1e3', '99999999999999999999'])(
+    'rejects %s without asking IGDB',
+    async (id) => {
+      const findGame = vi.fn(async () => celesteDetails)
+
+      const response = await request(testApp({ findGame })).get(`/api/games/${id}`)
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({ error: 'Game ids are whole numbers from 1 up' })
+      expect(findGame).not.toHaveBeenCalled()
+    },
+  )
+
+  it('still treats /search and /trending as their own routes', async () => {
+    const findGame = vi.fn(async () => celesteDetails)
+    const app = testApp({ findGame, trendingGames: async () => [celeste] })
+
+    expect((await request(app).get('/api/games/trending')).body).toEqual({ games: [celeste] })
+    expect(findGame).not.toHaveBeenCalled()
+  })
+
+  it('passes on IGDB errors with their message', async () => {
+    const findGame = async () => {
+      throw new AppError(503, 'The game database is busy. Wait a moment and try again.')
+    }
+    const response = await request(testApp({ findGame })).get('/api/games/26226')
+
+    expect(response.status).toBe(503)
+    expect(response.body).toEqual({ error: 'The game database is busy. Wait a moment and try again.' })
   })
 })

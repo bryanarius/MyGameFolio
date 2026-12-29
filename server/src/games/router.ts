@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { AppError } from '../errors.ts'
-import type { SearchGames, TrendingGames } from './types.ts'
+import type { FindGame, GameDetails, GameInfo, SearchGames, TrendingGames } from './types.ts'
 
 const MIN_LENGTH = 2
 const MAX_LENGTH = 100
@@ -25,14 +25,39 @@ function parsePage(value: unknown): number {
   return page
 }
 
+// The id is part of the URL, so it arrives as text. Only plain digits count:
+// "12abc", "-5", and "1e3" are all rejected, not quietly turned into numbers.
+function parseIgdbId(value: string): number {
+  const igdbId = /^\d+$/.test(value) ? Number(value) : 0
+  if (!Number.isSafeInteger(igdbId) || igdbId < 1) throw new AppError(400, 'Game ids are whole numbers from 1 up')
+  return igdbId
+}
+
+// findGame returns what the database needs (genre and platform ids, slugs). The
+// page only needs names, so send the same shape as everywhere else, plus the
+// summary and full release date.
+function toGameInfo(details: GameDetails): GameInfo {
+  return {
+    igdbId: details.igdbId,
+    title: details.title,
+    coverUrl: details.coverUrl,
+    releaseYear: details.releaseDate ? Number(details.releaseDate.slice(0, 4)) : null,
+    releaseDate: details.releaseDate,
+    summary: details.summary,
+    genres: details.genres.map(({ name }) => name),
+    platforms: details.platforms.map(({ name }) => name),
+  }
+}
+
 interface GamesRouterDependencies {
   searchGames: SearchGames
+  findGame: FindGame
   trendingGames: TrendingGames
 }
 
 // The router is handed its IGDB functions instead of importing IGDB itself,
 // so tests can pass in fake ones.
-export function createGamesRouter({ searchGames, trendingGames }: GamesRouterDependencies) {
+export function createGamesRouter({ searchGames, findGame, trendingGames }: GamesRouterDependencies) {
   const router = Router()
 
   router.get('/trending', async (_req, res) => {
@@ -58,6 +83,15 @@ export function createGamesRouter({ searchGames, trendingGames }: GamesRouterDep
       totalPages: Math.max(1, Math.ceil(results.length / PAGE_SIZE)),
       totalResults: results.length,
     })
+  })
+
+  // Last, so "/search" and "/trending" above are matched as themselves, not as ids.
+  router.get('/:igdbId', async (req, res) => {
+    const details = await findGame(parseIgdbId(req.params.igdbId))
+    if (!details) throw new AppError(404, 'Couldn’t find that game')
+    // A game's details rarely change, so browsers may reuse them for an hour.
+    res.set('Cache-Control', 'public, max-age=3600')
+    res.json({ game: toGameInfo(details) })
   })
 
   return router

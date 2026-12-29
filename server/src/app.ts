@@ -37,7 +37,7 @@ export function createApp({ searchGames, findGame, trendingGames, db }: AppDepen
 
   app.use('/api/auth', createAuthRouter(db))
   app.use('/api/collection', createCollectionRouter(db, findGame))
-  app.use('/api/games', createGamesRouter({ searchGames, trendingGames }))
+  app.use('/api/games', createGamesRouter({ searchGames, findGame, trendingGames }))
 
   // Order matters: these come last, so they only run when no route has answered.
   app.use(notFoundHandler)
