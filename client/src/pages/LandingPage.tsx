@@ -1,20 +1,28 @@
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
+import { ClosingCallToAction } from '../components/ClosingCallToAction'
 import { FeaturedCarousel } from '../components/FeaturedCarousel'
 import { TrendingSection } from '../components/TrendingSection'
 import { sampleCollection } from '../data/sampleCollection'
 import { usePageTitle } from '../hooks/usePageTitle'
+import type { Game } from '../types/collection'
 import './LandingPage.css'
 
+// The landing page's pictures come from the sample collection, which already
+// has their covers. A game missing from the sample is skipped instead of
+// breaking the page.
+function sampleGames(ids: number[]): Game[] {
+  return ids.flatMap((id) => {
+    const entry = sampleCollection.find(({ game }) => game.igdbId === id)
+    return entry ? [entry.game] : []
+  })
+}
+
 // The design's featured games, in order: GTA VI first, so Marvel's Wolverine
-// (the last) and Zelda (the next) show on either side of it. They come from the
-// sample collection, which already has their covers. A game missing from the
-// sample is skipped instead of breaking the page.
-const FEATURED_IDS = [52189, 1029, 168667]
-const featuredGames = FEATURED_IDS.flatMap((id) => {
-  const entry = sampleCollection.find(({ game }) => game.igdbId === id)
-  return entry ? [entry.game] : []
-})
+// (the last) and Zelda (the next) show on either side of it.
+const featuredGames = sampleGames([52189, 1029, 168667])
+// The closing panel's fanned covers, left to right: Zelda, Resident Evil Requiem, GTA VI.
+const closingGames = sampleGames([1029, 347668, 52189])
 
 // The home page for visitors who aren't signed in. Signed-in users have no use
 // for it, so they go straight to their collection.
@@ -50,6 +58,7 @@ export function LandingPage() {
         {featuredGames.length > 0 && <FeaturedCarousel games={featuredGames} />}
       </section>
       <TrendingSection />
+      <ClosingCallToAction games={closingGames} />
     </main>
   )
 }

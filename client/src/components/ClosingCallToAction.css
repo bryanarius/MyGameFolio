@@ -1,0 +1,158 @@
+/* Text on the left, fanned covers on the right; stacked on narrower screens. */
+.closing-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 40px;
+  margin-top: 80px;
+  padding: 48px 56px 48px 72px;
+  background: linear-gradient(120deg, #24274a, #1c1f3a 60%, #2a2d52);
+  border: 1px solid var(--surface-border);
+  border-radius: 24px;
+  /* The covers lean out a little; keep them inside the rounded panel. */
+  overflow: hidden;
+}
+
+.closing-cta-eyebrow {
+  display: inline-block;
+  padding: 8px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgb(255 255 255 / 0.06);
+  border-radius: 999px;
+}
+
+.closing-cta h2 {
+  max-width: 520px;
+  margin-top: 28px;
+  font-size: 44px;
+  line-height: 1.15;
+}
+
+.closing-cta .page-description {
+  margin-top: 16px;
+}
+
+/* The usual secondary button is the page's surface colour, darker than this
+   panel; a light tint keeps it looking raised here, as in the design. */
+.closing-cta .button-secondary {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.12);
+}
+
+/* The rule above has the same specificity as the shared hover rule and comes
+   later, so it would hide the shared teal hover border: repeat it here. */
+.closing-cta .button-secondary:hover {
+  background: rgb(255 255 255 / 0.14);
+  border-color: var(--accent);
+}
+
+.closing-cta-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Fanned covers ---------- */
+/* --cover sets every size in the fan, so phones shrink it with one change. */
+.closing-cta-art {
+  --cover: 150px;
+  position: relative;
+  width: calc(var(--cover) * 2.9);
+  height: calc(var(--cover) * 2);
+}
+
+/* The faint ring behind the covers. */
+.closing-cta-art::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--cover) * 2);
+  aspect-ratio: 1;
+  border: 1px solid rgb(79 217 199 / 0.15);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(79 217 199 / 0.08), transparent 70%);
+  transform: translate(-50%, -50%);
+}
+
+/* Each cover starts centred, then moves out and tilts. */
+.closing-cta-cover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--cover);
+  filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.45));
+}
+
+.closing-cta-cover:nth-child(1) {
+  transform: translate(-145%, -44%) rotate(-10deg);
+}
+
+/* The middle cover is a little bigger and sits on top. */
+.closing-cta-cover:nth-child(2) {
+  z-index: 1;
+  width: calc(var(--cover) * 1.1);
+  transform: translate(-50%, -56%);
+}
+
+.closing-cta-cover:nth-child(3) {
+  transform: translate(45%, -44%) rotate(10deg);
+}
+
+.closing-cta-chip {
+  position: absolute;
+  z-index: 2;
+  bottom: 4%;
+  left: 50%;
+  padding: 8px 16px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--text-strong);
+  background: rgb(16 18 37 / 0.92);
+  border: 1px solid rgb(79 217 199 / 0.3);
+  border-radius: 999px;
+  transform: translateX(-35%);
+}
+
+.closing-cta-chip span {
+  margin-right: 4px;
+  color: var(--accent);
+}
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 1000px) {
+  .closing-cta {
+    grid-template-columns: 1fr;
+    padding: 48px;
+  }
+
+  .closing-cta-art {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .closing-cta {
+    margin-top: 56px;
+    padding: 32px 24px;
+    gap: 24px;
+  }
+
+  .closing-cta h2 {
+    margin-top: 20px;
+    font-size: 30px;
+  }
+
+  .closing-cta-art {
+    --cover: 96px;
+  }
+
+  .closing-cta-chip {
+    font-size: 12px;
+    transform: translateX(-50%);
+  }
+}
