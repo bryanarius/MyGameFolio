@@ -39,12 +39,16 @@ The project is a portfolio application that shows modern full-stack and AI appli
 
 # Screenshots
 
+## Landing Page
+
+![MyGameFolio Landing Page](docs/screenshots/landing.png)
+
+<details>
+<summary><strong>View My Collection, Discover, and Gaming DNA</strong></summary>
+
 ## My Collection
 
 ![MyGameFolio My Collection](docs/screenshots/collection.png)
-
-<details>
-<summary><strong>View Discover and Gaming DNA</strong></summary>
 
 ## Discover
 
