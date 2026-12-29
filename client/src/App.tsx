@@ -47,9 +47,18 @@ function App() {
             path="/gaming-dna"
             element={<GamingDnaPage collection={collection.entries} isSample={collection.isSample} />}
           />
+          <Route
+            path="/games/:igdbId"
+            element={
+              <GameDetailsPage
+                collection={collection.entries}
+                onAddGame={collection.addGame}
+                onStatusChange={collection.changeStatus}
+                onRatingChange={collection.changeRating}
+              />
+            }
+          />
         </Route>
-        {/* Not behind the collection gate yet: the page doesn't use the collection. */}
-        <Route path="/games/:igdbId" element={<GameDetailsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/login" element={<LogInPage />} />

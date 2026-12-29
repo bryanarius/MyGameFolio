@@ -102,4 +102,57 @@ describe('GameDetailsPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Celeste' })).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
+
+  describe('the Your game panel', () => {
+    // Zelda is in the sample collection: Completed, rated 10.
+    const zelda: GameInfo = {
+      igdbId: 1029,
+      title: 'The Legend of Zelda: Ocarina of Time',
+      coverUrl: null,
+      releaseYear: 1998,
+      releaseDate: '1998-11-21',
+      summary: null,
+      genres: ['Adventure', 'RPG'],
+      platforms: ['Switch'],
+    }
+
+    function panel() {
+      return within(screen.getByRole('region', { name: 'Your game' }))
+    }
+
+    it('adds a game that isn’t in the collection, then shows its status as Backlog', async () => {
+      fetchMock.mockResolvedValue(Response.json({ game: celeste }))
+      const user = renderAt('/games/26226')
+
+      await user.click(await screen.findByRole('button', { name: '+ Add to Collection' }))
+
+      expect(panel().getByRole('radio', { name: 'Backlog' })).toBeChecked()
+      expect(panel().getByRole('combobox', { name: 'Your rating' })).toHaveValue('')
+    })
+
+    it('shows the status and rating of a game already in the collection', async () => {
+      fetchMock.mockResolvedValue(Response.json({ game: zelda }))
+      renderAt('/games/1029')
+
+      expect(await screen.findByRole('radio', { name: 'Completed' })).toBeChecked()
+      expect(panel().getAllByRole('radio')).toHaveLength(5)
+      expect(panel().getByRole('combobox', { name: 'Your rating' })).toHaveValue('10')
+      expect(panel().queryByRole('button', { name: '+ Add to Collection' })).not.toBeInTheDocument()
+    })
+
+    it('changes the status and rating, and the collection page agrees', async () => {
+      fetchMock.mockResolvedValue(Response.json({ game: zelda }))
+      const user = renderAt('/games/1029')
+
+      await user.click(await screen.findByRole('radio', { name: 'Retired' }))
+      await user.selectOptions(panel().getByRole('combobox', { name: 'Your rating' }), '7')
+      expect(panel().getByRole('radio', { name: 'Retired' })).toBeChecked()
+
+      await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'My Collection' }))
+      expect(screen.getByRole('combobox', { name: 'Status for The Legend of Zelda: Ocarina of Time' })).toHaveValue(
+        'retired',
+      )
+      expect(screen.getByRole('combobox', { name: 'Rating for The Legend of Zelda: Ocarina of Time' })).toHaveValue('7')
+    })
+  })
 })

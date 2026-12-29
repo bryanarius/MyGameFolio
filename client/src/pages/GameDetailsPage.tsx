@@ -1,9 +1,10 @@
 import { Link, useParams } from 'react-router'
 import { CoverArt } from '../components/CoverArt'
+import { GameStatusPanel } from '../components/GameStatusPanel'
 import { LoadingMessage } from '../components/LoadingMessage'
 import { useGameInfo } from '../hooks/useGameInfo'
 import { usePageTitle } from '../hooks/usePageTitle'
-import type { GameInfo } from '../types/collection'
+import type { CollectionEntry, Game, GameInfo, PlayStatus } from '../types/collection'
 import './GameDetailsPage.css'
 
 // The id comes from the URL, so anyone can type anything there. Only plain
@@ -23,16 +24,24 @@ function formatDate(releaseDate: string | null): string {
   return releaseDate ? dateFormat.format(new Date(releaseDate)) : 'Unknown'
 }
 
+// What the page needs from the collection, passed down from App like the other pages.
+interface CollectionProps {
+  collection: CollectionEntry[]
+  onAddGame: (game: Game) => Promise<void>
+  onStatusChange: (id: string, status: PlayStatus) => void
+  onRatingChange: (id: string, rating: number | null) => void
+}
+
 // /games/:igdbId. Split in two so the hooks below only run for a real id: hooks
 // can't be called conditionally, but a component can be rendered conditionally.
-export function GameDetailsPage() {
+export function GameDetailsPage(props: CollectionProps) {
   const igdbId = parseIgdbId(useParams().igdbId)
   if (igdbId === null) return <GameNotFound />
   // key: a new id starts a fresh page, with no state left over from the last game.
-  return <GameDetails key={igdbId} igdbId={igdbId} />
+  return <GameDetails key={igdbId} igdbId={igdbId} {...props} />
 }
 
-function GameDetails({ igdbId }: { igdbId: number }) {
+function GameDetails({ igdbId, ...collectionProps }: CollectionProps & { igdbId: number }) {
   const { state, retry } = useGameInfo(igdbId)
   usePageTitle(state.status === 'success' ? state.game.title : 'Game details')
 
@@ -56,10 +65,20 @@ function GameDetails({ igdbId }: { igdbId: number }) {
       </main>
     )
   }
-  return <GameView game={state.game} />
+  return <GameView game={state.game} {...collectionProps} />
 }
 
-function GameView({ game }: { game: GameInfo }) {
+function GameView({
+  game,
+  collection,
+  onAddGame,
+  onStatusChange,
+  onRatingChange,
+}: CollectionProps & { game: GameInfo }) {
+  // Found on every render instead of stored, so a change made here (or on the
+  // collection page) shows straight away.
+  const entry = collection.find((candidate) => candidate.game.igdbId === game.igdbId)
+
   return (
     <main className="page game-page">
       <nav className="game-trail" aria-label="Breadcrumb">
@@ -86,29 +105,45 @@ function GameView({ game }: { game: GameInfo }) {
         </div>
       </section>
 
-      <section className="game-section" aria-labelledby="about-title">
-        <h2 id="about-title">About this game</h2>
-        <p className="game-summary">{game.summary ?? 'IGDB has no description for this game yet.'}</p>
-      </section>
+      {/* The panel comes first in the page, so on phones it sits right under the
+          title; on wide screens the grid moves it into the right-hand column. */}
+      <div className="game-body">
+        <div className="game-body-panel">
+          <GameStatusPanel
+            game={game}
+            entry={entry}
+            onAdd={onAddGame}
+            onStatusChange={onStatusChange}
+            onRatingChange={onRatingChange}
+          />
+        </div>
 
-      <section className="game-section" aria-labelledby="facts-title">
-        <h2 id="facts-title">Game information</h2>
-        {/* A description list: each fact is a term (dt) and its value (dd). */}
-        <dl className="game-facts">
-          <div>
-            <dt>Release date</dt>
-            <dd>{formatDate(game.releaseDate)}</dd>
-          </div>
-          <div>
-            <dt>Genres</dt>
-            <dd>{game.genres.join(', ') || 'Unknown'}</dd>
-          </div>
-          <div>
-            <dt>Platforms</dt>
-            <dd>{game.platforms.join(', ') || 'Unknown'}</dd>
-          </div>
-        </dl>
-      </section>
+        <div className="game-body-main">
+          <section className="game-section" aria-labelledby="about-title">
+            <h2 id="about-title">About this game</h2>
+            <p className="game-summary">{game.summary ?? 'IGDB has no description for this game yet.'}</p>
+          </section>
+
+          <section className="game-section" aria-labelledby="facts-title">
+            <h2 id="facts-title">Game information</h2>
+            {/* A description list: each fact is a term (dt) and its value (dd). */}
+            <dl className="game-facts">
+              <div>
+                <dt>Release date</dt>
+                <dd>{formatDate(game.releaseDate)}</dd>
+              </div>
+              <div>
+                <dt>Genres</dt>
+                <dd>{game.genres.join(', ') || 'Unknown'}</dd>
+              </div>
+              <div>
+                <dt>Platforms</dt>
+                <dd>{game.platforms.join(', ') || 'Unknown'}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </div>
     </main>
   )
 }

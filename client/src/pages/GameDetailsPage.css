@@ -62,8 +62,26 @@
   border-radius: 8px;
 }
 
-.game-section {
-  max-width: 820px;
+/* Details on the left, the "Your game" panel on the right. The panel comes first
+   in the HTML (so phones show it first); grid areas place it on the right. */
+.game-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-areas: 'main panel';
+  align-items: start;
+  gap: 40px;
+  margin-top: 48px;
+}
+
+.game-body-main {
+  grid-area: main;
+}
+
+.game-body-panel {
+  grid-area: panel;
+}
+
+.game-section + .game-section {
   margin-top: 48px;
 }
 
@@ -121,6 +139,15 @@
 
   .game-hero h1 {
     font-size: 38px;
+  }
+
+  .game-body {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'panel'
+      'main';
+    gap: 40px;
+    margin-top: 28px;
   }
 }
 
