@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, it, expect } from
 import { migrate } from '../db/migrate.ts'
 import type { FindGame, GameDetails } from '../games/types.ts'
 import { testApp } from '../test/testApp.ts'
+import { MAX_NOTES_LENGTH } from './router.ts'
 
 let db: PGlite
 
@@ -19,6 +20,8 @@ const stardew: GameDetails = {
     { id: 12, name: 'RPG' },
   ],
   platforms: [{ id: 6, name: 'PC', slug: 'win' }],
+  screenshots: [],
+  videos: [],
 }
 let lookups: number[]
 const findGame: FindGame = async (igdbId) => {
@@ -248,7 +251,44 @@ describe('PATCH /api/collection/:id', () => {
     expect(response.body.entry.rating).toBeNull()
   })
 
+  it('saves notes, trimmed, and keeps the status and rating', async () => {
+    const response = await change(sam.cookie, celesteEntry, { notes: '  The summit is brutal.  ' })
+
+    expect(response.status).toBe(200)
+    expect(response.body.entry).toMatchObject({ status: 'backlog', rating: 9, notes: 'The summit is brutal.' })
+  })
+
+  it('clears the notes with null, or with only spaces', async () => {
+    await change(sam.cookie, celesteEntry, { notes: 'Something' })
+    expect((await change(sam.cookie, celesteEntry, { notes: null })).body.entry.notes).toBeNull()
+
+    await change(sam.cookie, celesteEntry, { notes: 'Something' })
+    expect((await change(sam.cookie, celesteEntry, { notes: '   ' })).body.entry.notes).toBeNull()
+  })
+
+  it('keeps the notes when only the status changes', async () => {
+    await change(sam.cookie, celesteEntry, { notes: 'Keep me' })
+
+    const response = await change(sam.cookie, celesteEntry, { status: 'playing' })
+    expect(response.body.entry.notes).toBe('Keep me')
+  })
+
+  it('saves notes that look like SQL as plain text', async () => {
+    const notes = "'); DROP TABLE collection_entries; --"
+
+    const response = await change(sam.cookie, celesteEntry, { notes })
+    expect(response.body.entry.notes).toBe(notes)
+  })
+
+  it(`accepts notes of exactly ${MAX_NOTES_LENGTH} characters`, async () => {
+    const response = await change(sam.cookie, celesteEntry, { notes: 'a'.repeat(MAX_NOTES_LENGTH) })
+
+    expect(response.status).toBe(200)
+  })
+
   it.each([
+    ['notes that are too long', { notes: 'a'.repeat(MAX_NOTES_LENGTH + 1) }],
+    ['notes that are not text', { notes: 42 }],
     ['an unknown status', { status: 'wishlist' }],
     ['a rating of 0', { rating: 0 }],
     ['a rating of 11', { rating: 11 }],

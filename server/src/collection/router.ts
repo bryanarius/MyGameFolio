@@ -23,10 +23,15 @@ function entryId(req: Request): string {
 // requireUser runs first for every route here, so req.user is always set.
 const userId = (req: Request) => req.user!.id
 
+// Long enough for a real note, short enough that nobody can store a novel.
+export const MAX_NOTES_LENGTH = 2000
+
 interface Changes {
   status?: PlayStatus
   // undefined means "leave it"; null means "clear the rating".
   rating?: number | null
+  // The same: undefined leaves the notes, null clears them.
+  notes?: string | null
 }
 
 function parseChanges(body: unknown): Changes {
@@ -46,8 +51,18 @@ function parseChanges(body: unknown): Changes {
     }
     changes.rating = rating as number | null
   }
-  if (changes.status === undefined && !('rating' in changes)) {
-    throw new AppError(400, 'Send a status or a rating to change')
+  if ('notes' in fields) {
+    const { notes } = fields
+    if (notes !== null && typeof notes !== 'string') throw new AppError(400, 'Notes must be text, or null')
+    // Spaces at either end are dropped, and a note that's only spaces counts as no note.
+    const trimmed = notes?.trim() ?? ''
+    if (trimmed.length > MAX_NOTES_LENGTH) {
+      throw new AppError(400, `Notes can be up to ${MAX_NOTES_LENGTH} characters`)
+    }
+    changes.notes = trimmed === '' ? null : trimmed
+  }
+  if (changes.status === undefined && !('rating' in changes) && !('notes' in changes)) {
+    throw new AppError(400, 'Send a status, rating, or notes to change')
   }
   return changes
 }
@@ -102,19 +117,22 @@ export function createCollectionRouter(db: Database, findGame: FindGame) {
 
   router.patch('/:id', async (req, res) => {
     const id = entryId(req)
-    const { status, rating } = parseChanges(req.body)
+    const { status, rating, notes } = parseChanges(req.body)
 
-    // COALESCE keeps the current status when none was sent. The rating needs a
-    // separate yes/no ($4), because null is a real value for it (unrated).
+    // COALESCE keeps the current status when none was sent. The rating and notes
+    // each need a separate yes/no ($4, $6), because null is a real value for them
+    // (unrated, no notes). The text is a query parameter, never part of the SQL,
+    // so a note can't change the query.
     // "AND user_id" is the important part: it only matches the user's own entry.
     const { rows } = await db.query(
       `UPDATE collection_entries
        SET status = COALESCE($3, status),
            rating = CASE WHEN $4::boolean THEN $5::smallint ELSE rating END,
+           notes = CASE WHEN $6::boolean THEN $7::text ELSE notes END,
            updated_at = now()
        WHERE id = $1 AND user_id = $2
        RETURNING id`,
-      [id, userId(req), status ?? null, rating !== undefined, rating ?? null],
+      [id, userId(req), status ?? null, rating !== undefined, rating ?? null, notes !== undefined, notes ?? null],
     )
     if (rows.length === 0) throw notFound()
 
