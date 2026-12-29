@@ -6,6 +6,7 @@ import { SiteHeader } from './components/SiteHeader'
 import { useCollection } from './hooks/useCollection'
 import { CollectionPage } from './pages/CollectionPage'
 import { DiscoverPage } from './pages/DiscoverPage'
+import { GameDetailsPage } from './pages/GameDetailsPage'
 import { GamingDnaPage } from './pages/GamingDnaPage'
 import { LandingPage } from './pages/LandingPage'
 import { LogInPage } from './pages/LogInPage'
@@ -47,6 +48,8 @@ function App() {
             element={<GamingDnaPage collection={collection.entries} isSample={collection.isSample} />}
           />
         </Route>
+        {/* Not behind the collection gate yet: the page doesn't use the collection. */}
+        <Route path="/games/:igdbId" element={<GameDetailsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/login" element={<LogInPage />} />

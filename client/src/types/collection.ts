@@ -20,6 +20,14 @@ export interface Game {
   platforms: string[]
 }
 
+// What the game details page gets: a Game, plus the fields only that page shows.
+// Matches the server's GameInfo (server/src/games/types.ts).
+export interface GameInfo extends Game {
+  /** YYYY-MM-DD, or null if IGDB doesn't know. */
+  releaseDate: string | null
+  summary: string | null
+}
+
 export interface CollectionEntry {
   id: string
   game: Game

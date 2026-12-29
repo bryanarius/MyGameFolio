@@ -1,0 +1,135 @@
+/* ---------- Game details ---------- */
+.game-trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.game-trail a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.game-trail a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.game-trail [aria-current='page'] {
+  color: var(--text-strong);
+}
+
+/* Text on the left, cover on the right, in one rounded panel. */
+.game-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 48px;
+  margin-top: 24px;
+  padding: 48px 32px 48px 52px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 20px;
+}
+
+.game-hero h1 {
+  margin-top: 16px;
+  font-size: 56px;
+  line-height: 1.1;
+}
+
+.game-genres {
+  margin-top: 20px;
+  font-size: 17px;
+}
+
+.game-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-platforms li {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+  background: rgb(255 255 255 / 0.07);
+  border-radius: 8px;
+}
+
+.game-section {
+  max-width: 820px;
+  margin-top: 48px;
+}
+
+.game-section h2 {
+  padding-bottom: 14px;
+  font-size: 28px;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.game-summary {
+  margin-top: 20px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.game-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 20px 0 0;
+}
+
+.game-facts > div {
+  padding: 12px 16px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.game-facts dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.game-facts dd {
+  margin: 4px 0 0;
+  color: var(--text-strong);
+}
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 860px) {
+  /* Cover first on phones, as most store pages do, then the text. */
+  .game-hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 28px;
+  }
+
+  .game-hero-cover {
+    order: -1;
+    width: min(240px, 70%);
+  }
+
+  .game-hero h1 {
+    font-size: 38px;
+  }
+}
+
+@media (max-width: 600px) {
+  .game-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .game-section h2 {
+    font-size: 24px;
+  }
+}

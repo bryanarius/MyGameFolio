@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import type { Game } from '../types/collection'
-import { fetchTrending } from './games'
+import { fetchGame, fetchTrending } from './games'
 
 const celeste: Game = {
   igdbId: 26226,
@@ -46,5 +46,33 @@ describe('fetchTrending', () => {
     fetchMock.mockResolvedValue(new Response('<html>Bad gateway</html>', { status: 502 }))
 
     await expect(fetchTrending()).rejects.toThrow('Couldn’t load trending games. Try again in a moment.')
+  })
+})
+
+describe('fetchGame', () => {
+  it('returns the game the server sends', async () => {
+    const game = { ...celeste, releaseDate: '2018-01-25', summary: 'A climb.' }
+    fetchMock.mockResolvedValue(Response.json({ game }))
+
+    await expect(fetchGame(26226)).resolves.toEqual(game)
+    expect(fetchMock).toHaveBeenCalledWith('/api/games/26226', { signal: undefined })
+  })
+
+  it('returns null when there’s no such game', async () => {
+    fetchMock.mockResolvedValue(Response.json({ error: 'Couldn’t find that game' }, { status: 404 }))
+
+    await expect(fetchGame(999999999)).resolves.toBeNull()
+  })
+
+  it('passes on the server’s error message for other failures', async () => {
+    fetchMock.mockResolvedValue(Response.json({ error: 'The game database is unavailable right now.' }, { status: 502 }))
+
+    await expect(fetchGame(26226)).rejects.toThrow('The game database is unavailable right now.')
+  })
+
+  it('explains a server that can’t be reached', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await expect(fetchGame(26226)).rejects.toThrow('Couldn’t load this game. Check your connection and try again.')
   })
 })

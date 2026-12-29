@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react'
 // the free server waking up after sitting idle.
 export const SLOW_AFTER_MS = 4000
 
-// "Loading your collection…", then, if that takes a while, an explanation, so a
-// visitor knows the wait is normal and how long it may last.
-export function LoadingMessage() {
+// "Loading your collection…" (or whatever label it's given), then, if that takes
+// a while, an explanation, so a visitor knows the wait is normal and how long it
+// may last.
+export function LoadingMessage({ label = 'Loading your collection…' }: { label?: string }) {
   const [slow, setSlow] = useState(false)
 
   useEffect(() => {
@@ -21,7 +22,7 @@ export function LoadingMessage() {
     <p className="loading-message" role="status">
       {slow
         ? 'Waking up the server. This can take up to a minute after it’s been idle.'
-        : 'Loading your collection…'}
+        : label}
     </p>
   )
 }
