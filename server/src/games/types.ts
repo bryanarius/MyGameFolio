@@ -15,8 +15,16 @@ export type SearchGames = (query: string) => Promise<Game[]>
 // A short list of popular new games, for the landing page.
 export type TrendingGames = () => Promise<Game[]>
 
-// Everything the database stores about a game when someone adds it. Genres and
-// platforms keep their IGDB ids, because the genres and platforms tables use them.
+// A trailer or gameplay video. IGDB's videos are all on YouTube.
+export interface GameVideo {
+  title: string
+  /** The 11-character id in a YouTube link: youtube.com/watch?v=<youtubeId>. */
+  youtubeId: string
+}
+
+// Everything IGDB tells us about one game: what the database stores when someone
+// adds it, plus the media only the details page shows. Genres and platforms keep
+// their IGDB ids, because the genres and platforms tables use them.
 export interface GameDetails {
   igdbId: number
   title: string
@@ -26,6 +34,9 @@ export interface GameDetails {
   summary: string | null
   genres: { id: number; name: string }[]
   platforms: { id: number; name: string; slug: string }[]
+  /** Screenshot URLs (889×500), at most a handful. */
+  screenshots: string[]
+  videos: GameVideo[]
 }
 
 // What the game details page gets: a Game, plus the fields only that page shows.
@@ -33,6 +44,8 @@ export interface GameInfo extends Game {
   /** YYYY-MM-DD, or null if IGDB doesn't know. */
   releaseDate: string | null
   summary: string | null
+  screenshots: string[]
+  videos: GameVideo[]
 }
 
 // Looks up one game by its IGDB id; null if IGDB has no such game.

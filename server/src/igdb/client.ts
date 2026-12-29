@@ -16,6 +16,10 @@ const TRENDING_WINDOW_DAYS = 365
 // Every landing-page visit asks for this list, but it barely changes, so we keep
 // it for an hour instead of asking IGDB each time (IGDB allows 4 requests a second).
 const TRENDING_CACHE_MS = 60 * 60 * 1000
+// The details page shows this many at most: enough to get a feel for the game,
+// without sending dozens of images and videos for every page.
+const MAX_SCREENSHOTS = 8
+const MAX_VIDEOS = 4
 // Get a new token a minute early, so one never expires in the middle of a request.
 const EXPIRY_MARGIN_MS = 60_000
 
@@ -39,6 +43,8 @@ export interface IgdbGame {
   total_rating_count?: number
   genres?: { id: number; name: string }[]
   platforms?: { id: number; name: string; abbreviation?: string; slug?: string }[]
+  screenshots?: { image_id: string }[]
+  videos?: { name?: string; video_id: string }[]
 }
 
 // IGDB's names for a few common genres and platforms are long or cryptic.
@@ -80,6 +86,20 @@ function toGame(game: IgdbGame): Game {
   }
 }
 
+const screenshotUrl = (imageId: string) =>
+  `https://images.igdb.com/igdb/image/upload/t_screenshot_big/${imageId}.jpg`
+
+// A video id ends up inside a URL on the page, so only ids shaped like YouTube's
+// (11 letters, digits, "-" or "_") get through. Anything else is dropped.
+const YOUTUBE_ID = /^[\w-]{11}$/
+
+function toVideos(game: IgdbGame) {
+  return (game.videos ?? [])
+    .filter(({ video_id }) => YOUTUBE_ID.test(video_id))
+    .slice(0, MAX_VIDEOS)
+    .map(({ name, video_id }) => ({ title: name ?? 'Video', youtubeId: video_id }))
+}
+
 // For saving a game someone adds: the same names, plus the ids and extra fields
 // the database keeps.
 function toGameDetails(game: IgdbGame): GameDetails {
@@ -97,6 +117,8 @@ function toGameDetails(game: IgdbGame): GameDetails {
       // Every IGDB platform has a slug; the id is a stand-in just in case.
       slug: platform.slug ?? String(platform.id),
     })),
+    screenshots: (game.screenshots ?? []).slice(0, MAX_SCREENSHOTS).map(({ image_id }) => screenshotUrl(image_id)),
+    videos: toVideos(game),
   }
 }
 
@@ -153,7 +175,7 @@ function trendingQuery(nowMs: number): string {
 function lookupQuery(igdbId: number): string {
   return [
     'fields name, first_release_date, cover.image_id, summary, genres.name,',
-    'platforms.name, platforms.abbreviation, platforms.slug;',
+    'platforms.name, platforms.abbreviation, platforms.slug, screenshots.image_id, videos.name, videos.video_id;',
     `where id = ${igdbId};`,
   ].join(' ')
 }

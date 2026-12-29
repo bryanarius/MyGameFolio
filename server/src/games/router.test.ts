@@ -129,6 +129,8 @@ describe('GET /api/games/:igdbId', () => {
     summary: 'Help Madeline survive her inner demons on her journey to the top of Celeste Mountain.',
     genres: [{ id: 8, name: 'Platform' }],
     platforms: [{ id: 130, name: 'Switch', slug: 'switch' }],
+    screenshots: ['https://images.igdb.com/igdb/image/upload/t_screenshot_big/sc1.jpg'],
+    videos: [{ title: 'Launch Trailer', youtubeId: 'FqBj2IGg6Uw' }],
   }
 
   it('returns the game’s details, with names only, and lets browsers reuse them for an hour', async () => {
@@ -142,6 +144,8 @@ describe('GET /api/games/:igdbId', () => {
         ...celeste,
         releaseDate: '2018-01-25',
         summary: 'Help Madeline survive her inner demons on her journey to the top of Celeste Mountain.',
+        screenshots: ['https://images.igdb.com/igdb/image/upload/t_screenshot_big/sc1.jpg'],
+        videos: [{ title: 'Launch Trailer', youtubeId: 'FqBj2IGg6Uw' }],
       },
     })
     expect(findGame).toHaveBeenCalledWith(26226)

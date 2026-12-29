@@ -175,8 +175,11 @@ describe('findGame', () => {
       summary: 'Help Madeline survive her inner demons.',
       genres: [{ id: 12, name: 'RPG' }],
       platforms: [{ id: 49, name: 'Xbox One', slug: 'xboxone' }],
+      screenshots: [],
+      videos: [],
     })
     expect(gameRequests[0]?.body).toContain('where id = 26226;')
+    expect(gameRequests[0]?.body).toContain('screenshots.image_id, videos.name, videos.video_id')
   })
 
   it('handles a game with missing details', async () => {
@@ -190,7 +193,42 @@ describe('findGame', () => {
       summary: null,
       genres: [],
       platforms: [],
+      screenshots: [],
+      videos: [],
     })
+  })
+
+  it('returns up to 8 screenshots and 4 videos, skipping video ids that aren’t YouTube ids', async () => {
+    const { findGame } = setup([
+      () =>
+        Response.json([
+          {
+            id: 26226,
+            name: 'Celeste',
+            screenshots: Array.from({ length: 10 }, (_, i) => ({ image_id: `sc${i}` })),
+            videos: [
+              { name: 'Trailer', video_id: 'I2sxnLe_yTk' },
+              { name: 'Broken', video_id: '"><script>' },
+              { video_id: '7XKSMt7NW6Q' },
+              { name: 'Launch Trailer', video_id: 'FqBj2IGg6Uw' },
+              { name: 'Too short', video_id: 'abc' },
+              { name: 'Gameplay', video_id: '37njFGz8efs' },
+              { name: 'One too many', video_id: 'GlePlUL9npA' },
+            ],
+          },
+        ]),
+    ])
+
+    const game = await findGame(26226)
+
+    expect(game?.screenshots).toHaveLength(8)
+    expect(game?.screenshots[0]).toBe('https://images.igdb.com/igdb/image/upload/t_screenshot_big/sc0.jpg')
+    expect(game?.videos).toEqual([
+      { title: 'Trailer', youtubeId: 'I2sxnLe_yTk' },
+      { title: 'Video', youtubeId: '7XKSMt7NW6Q' },
+      { title: 'Launch Trailer', youtubeId: 'FqBj2IGg6Uw' },
+      { title: 'Gameplay', youtubeId: '37njFGz8efs' },
+    ])
   })
 
   it('returns null when IGDB has no game with that id', async () => {

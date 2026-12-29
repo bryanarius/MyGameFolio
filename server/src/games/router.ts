@@ -46,6 +46,8 @@ function toGameInfo(details: GameDetails): GameInfo {
     summary: details.summary,
     genres: details.genres.map(({ name }) => name),
     platforms: details.platforms.map(({ name }) => name),
+    screenshots: details.screenshots,
+    videos: details.videos,
   }
 }
 
