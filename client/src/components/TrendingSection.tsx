@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useTrending } from '../hooks/useTrending'
 import type { Game } from '../types/collection'
-import { CoverArt } from './CoverArt'
+import { CoverLink, TitleLink } from './GameLinks'
 import './TrendingSection.css'
 
 // As many placeholders as the server sends games, so the page doesn't jump
@@ -61,9 +61,11 @@ export function TrendingSection() {
         (state.games.length > 0 ? (
           <ul className="trending-grid">
             {state.games.map((game) => (
-              <li key={game.igdbId}>
-                <CoverArt game={game} />
-                <h3>{game.title}</h3>
+              <li key={game.igdbId} className="game-card">
+                <CoverLink game={game} />
+                <h3>
+                  <TitleLink game={game} />
+                </h3>
                 <p className="trending-meta">{describe(game)}</p>
               </li>
             ))}

@@ -70,8 +70,11 @@
     padding: 12px;
   }
 
-  .search-result .cover {
+  .search-result .cover-link {
     grid-area: cover;
+  }
+
+  .search-result .cover {
     width: 64px;
     height: 86px;
   }

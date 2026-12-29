@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { CollectionList } from './CollectionList'
 import { makeEntry, testCollection } from '../test/fixtures'
 
@@ -15,6 +16,8 @@ function renderList(entries = testCollection) {
       onStatusChange={onStatusChange}
       onRemove={onRemove}
     />,
+    // The cards link to each game's page, and links need a router.
+    { wrapper: MemoryRouter },
   )
   return { onRatingChange, onStatusChange, onRemove }
 }
@@ -24,6 +27,12 @@ describe('CollectionList', () => {
     renderList()
     const list = screen.getByRole('list', { name: 'Your collection' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(testCollection.length)
+  })
+
+  it('links each title to the game’s page', () => {
+    renderList()
+    const [first] = testCollection
+    expect(screen.getByRole('link', { name: first.game.title })).toHaveAttribute('href', `/games/${first.game.igdbId}`)
   })
 
   it('shows every game title as a heading', () => {

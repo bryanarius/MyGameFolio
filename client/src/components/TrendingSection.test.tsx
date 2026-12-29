@@ -65,6 +65,13 @@ describe('TrendingSection', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it('links each game to its page', async () => {
+    fetchMock.mockResolvedValue(Response.json({ games: [celeste] }))
+    renderSection()
+
+    expect(await screen.findByRole('link', { name: 'Celeste' })).toHaveAttribute('href', '/games/26226')
+  })
+
   it('links to Discover for more games', () => {
     fetchMock.mockReturnValue(new Promise<Response>(() => {}))
     renderSection()

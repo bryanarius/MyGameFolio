@@ -1,5 +1,5 @@
 import { BarList } from '../components/BarList'
-import { CoverArt } from '../components/CoverArt'
+import { CoverLink, TitleLink } from '../components/GameLinks'
 import { StatTiles } from '../components/StatTiles'
 import { usePageTitle } from '../hooks/usePageTitle'
 import {
@@ -84,10 +84,12 @@ export function GamingDnaPage({ collection, isSample }: GamingDnaPageProps) {
             {favorites.length > 0 ? (
               <ol className="top-games" aria-label="Top-rated games">
                 {favorites.map(({ id, game, rating }) => (
-                  <li key={id} className="top-game">
-                    <CoverArt game={game} />
+                  <li key={id} className="top-game game-card">
+                    <CoverLink game={game} />
                     <div>
-                      <h3>{game.title}</h3>
+                      <h3>
+                        <TitleLink game={game} />
+                      </h3>
                       <p className="top-game-rating">{rating}/10</p>
                       <p className="top-game-genres">{game.genres.join(', ')}</p>
                     </div>

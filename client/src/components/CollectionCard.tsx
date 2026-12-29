@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
 import { isPlayStatus, STATUS_LABELS } from '../lib/playStatus'
 import { MAX_RATING, MIN_RATING } from '../lib/updateCollection'
-import { CoverArt } from './CoverArt'
+import { CoverLink, TitleLink } from './GameLinks'
 import './CollectionCard.css'
 
 const RATING_OPTIONS = Array.from({ length: MAX_RATING - MIN_RATING + 1 }, (_, i) => MIN_RATING + i)
@@ -33,14 +33,15 @@ export function CollectionCard({ entry, onRatingChange, onStatusChange, onRemove
   const meta = [game.genres.join(', '), game.releaseYear ?? 'TBA'].filter(Boolean).join(' · ')
 
   return (
-    <article className="collection-card">
-      <div className="cover-wrap">
-        <CoverArt game={game} />
+    <article className="collection-card game-card">
+      <CoverLink game={game}>
         <span className={`status-badge status-${status}`}>{STATUS_LABELS[status]}</span>
-      </div>
+      </CoverLink>
 
       <div className="card-body">
-        <h3>{game.title}</h3>
+        <h3>
+          <TitleLink game={game} />
+        </h3>
         <p className="card-meta">{meta}</p>
         {game.platforms.length > 0 && <p className="card-platforms">{game.platforms.join(' · ')}</p>}
 

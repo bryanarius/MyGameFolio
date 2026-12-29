@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Game } from '../types/collection'
-import { CoverArt } from './CoverArt'
+import { CoverLink, TitleLink } from './GameLinks'
 import './SearchResult.css'
 
 interface SearchResultProps {
@@ -27,10 +27,12 @@ export function SearchResult({ game, inCollection, onAdd }: SearchResultProps) {
   }
 
   return (
-    <li className="search-result">
-      <CoverArt game={game} />
+    <li className="search-result game-card">
+      <CoverLink game={game} />
       <div className="search-result-details">
-        <h2>{game.title}</h2>
+        <h2>
+          <TitleLink game={game} />
+        </h2>
         <p>{details}</p>
         {game.genres.length > 0 && <p>{game.genres.join(', ')}</p>}
       </div>
