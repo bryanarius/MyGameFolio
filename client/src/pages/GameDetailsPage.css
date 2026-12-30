@@ -91,6 +91,10 @@
   border-bottom: 1px solid var(--surface-border);
 }
 
+.game-section .video-player {
+  margin-top: 20px;
+}
+
 .game-summary {
   margin-top: 20px;
   font-size: 16px;

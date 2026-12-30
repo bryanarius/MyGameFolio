@@ -20,12 +20,22 @@ export interface Game {
   platforms: string[]
 }
 
+// A trailer or gameplay video. IGDB's videos are all on YouTube.
+export interface GameVideo {
+  title: string
+  /** The 11-character id in a YouTube link: youtube.com/watch?v=<youtubeId>. */
+  youtubeId: string
+}
+
 // What the game details page gets: a Game, plus the fields only that page shows.
 // Matches the server's GameInfo (server/src/games/types.ts).
 export interface GameInfo extends Game {
   /** YYYY-MM-DD, or null if IGDB doesn't know. */
   releaseDate: string | null
   summary: string | null
+  /** Screenshot URLs (889×500). */
+  screenshots: string[]
+  videos: GameVideo[]
 }
 
 export interface CollectionEntry {
