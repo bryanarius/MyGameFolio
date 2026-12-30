@@ -90,6 +90,7 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 - [x] Game details page at `/games/:id`, with a server route that looks the game up on IGDB, a "Your game" panel to add it or set its status and rating, and every game card linking to it ([design](../design/high-fi/19-game-details.png))
 - [x] Game details: screenshots in a grid with a full-size viewer (arrow keys, Escape), and videos that load YouTube's player only when you press play
 - [ ] Game details: developer and publisher (IGDB's `involved_companies`)
+- [ ] Game details: time to beat (main story, completionist) from IGDB's `game_time_to_beats` endpoint, shown only when there's data. HowLongToBeat has no official API, and scraping it breaks often and goes against its terms
 - [x] Edit Game modal for status, rating, and personal notes, saved in one request; a real `<dialog>`, so focus stays inside, Escape closes it, and focus returns to the Edit button ([design](../design/high-fi/5-edit-game.png))
 - [x] Landing page hero for logged-out visitors at `/`, with a featured carousel; the collection moved to `/collection` ([design](../design/high-fi/10-landing-hero.png))
 - [x] Landing page: Trending Right Now from IGDB, a closing call to action, and a footer on every page ([designs 11 and 15](../design/high-fi/11-landing-trending.png))
