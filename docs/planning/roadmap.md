@@ -99,6 +99,24 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 - [x] Header (folds into a menu), My Collection, and Discover laid out for phones ([design](../design/high-fi/26-discover-mobile.png))
 - [ ] Check the remaining pages at phone width (390 px): Gaming DNA and sign-in and sign-up (the landing and game details pages were checked as they were built)
 
+## Verify Emails (after the items above, before Version 2)
+The sign-up form already checks an email's format. Verifying proves the address is real and belongs to the person signing up.
+- [ ] An email service with a free tier (Resend or Postmark), sending from the mygamefolio.com domain: SPF and DKIM records added in Porkbun's DNS, so messages don't land in spam. The API key goes in Render, never in git
+- [ ] Migration: `users.email_verified_at` (null until verified), and an `email_verifications` table holding a SHA-256 hash of each token (like sessions), its user, and an expiry of about 24 hours
+- [ ] Sign-up sends a link to `/verify-email?token=…`; the server checks the hash and expiry, sets `email_verified_at`, and deletes the token so it works once
+- [ ] Decide what an unverified account can do (suggested: everything, with a banner and a "Resend email" button, limited to a few a hour; blocking the app until they click would make the free server's cold start even more painful)
+- [ ] Tests with the email service faked
+
+## Sign In With Google (after the items above, before Version 2)
+Google only confirms who the person is; the app then creates its own session, the same as a password sign-in. No Passport or Auth0.
+- [ ] Google Cloud project: consent screen and a web client ID, with redirect URIs for localhost and mygamefolio.com (`/api/auth/google/callback`, through the `/api` rewrite). `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` go in `server/.env` and Render, never in git
+- [ ] Migration 004: `password_hash` becomes nullable, and users get a unique `google_sub`. Password sign-in refuses accounts with no password
+- [ ] `GET /api/auth/google`: redirect to Google with `state` and a PKCE challenge, kept in a short-lived HttpOnly `SameSite=Lax` cookie (not `Strict`, or it isn't sent when Google redirects back)
+- [ ] `GET /api/auth/google/callback`: check `state`, swap the code for tokens on the server, verify the ID token with a library (signature, `aud`, issuer, expiry), find or create the user by `sub` (not email, which can change), start a session, and redirect to `/collection`
+- [ ] An existing password account with the same email isn't linked automatically: the sign-in is refused with "Sign in with your password", so nobody can take over an account with a Google account using someone else's address. Once emails are verified, linking becomes safe when both sides are verified (Google's `email_verified` and the account's `email_verified_at`). A Google sign-up counts as verified already
+- [ ] "Continue with Google" on the sign-in and sign-up pages, with tests for the routes (Google's token endpoint faked)
+- [ ] Publish the consent screen before linking it from the live site (in Testing mode, only listed test users can sign in)
+
 ---
 
 # Version 2: AI Layer
