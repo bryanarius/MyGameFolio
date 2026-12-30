@@ -28,7 +28,7 @@ The PostgreSQL schema for Version 1, created by [001_create_users_and_collection
 - `CHECK (rating IS NULL OR rating BETWEEN 1 AND 10)`: unrated is allowed.
 - That unique rule also creates an index starting with `user_id`, so finding one user's entries is fast without a separate index.
 - `platform_id` is the platform the user played on, and can be empty. A foreign key on `(game_id, platform_id)` to `game_platforms` makes sure the game is on that platform.
-- `notes` supports the personal-notes stretch goal.
+- `notes` holds the user's personal notes, edited in the Edit Game modal. The API trims them, stores an empty note as `NULL`, and allows up to 2,000 characters (checked in the route, not the database).
 
 ### genres / game_genres
 
