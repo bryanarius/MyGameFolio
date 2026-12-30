@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { addGame, removeEntry, updateRating, updateStatus, isValidRating } from './updateCollection'
+import {
+  addGame,
+  editEntry,
+  isValidRating,
+  normalizeNotes,
+  removeEntry,
+  updateRating,
+  updateStatus,
+} from './updateCollection'
 import { makeGame, testCollection } from '../test/fixtures'
 
 const find = (entries: typeof testCollection, id: string) => entries.find((entry) => entry.id === id)
@@ -50,6 +58,41 @@ describe('updateStatus', () => {
   it('returns the entries unchanged in content when the id does not exist', () => {
     const result = updateStatus(testCollection, 'missing', 'dropped')
     expect(result).toEqual(testCollection)
+  })
+})
+
+describe('normalizeNotes', () => {
+  it('trims spaces from both ends', () => {
+    expect(normalizeNotes('  Great story.  ')).toBe('Great story.')
+  })
+
+  it('turns empty or space-only notes into null', () => {
+    expect(normalizeNotes('')).toBeNull()
+    expect(normalizeNotes('   \n  ')).toBeNull()
+    expect(normalizeNotes(null)).toBeNull()
+  })
+})
+
+describe('editEntry', () => {
+  it('changes status, rating, and notes of the matching entry only, with the notes trimmed', () => {
+    const [first, second] = testCollection
+    const result = editEntry(testCollection, first.id, { status: 'retired', rating: 6, notes: '  Still fun.  ' })
+
+    expect(result[0]).toMatchObject({ id: first.id, status: 'retired', rating: 6, notes: 'Still fun.' })
+    expect(result[1]).toBe(second)
+  })
+
+  it('does not modify the original array or entry', () => {
+    const before = structuredClone(testCollection)
+    editEntry(testCollection, testCollection[0].id, { status: 'dropped', rating: null, notes: null })
+
+    expect(testCollection).toEqual(before)
+  })
+
+  it('rejects ratings outside 1 to 10', () => {
+    expect(() => editEntry(testCollection, testCollection[0].id, { status: 'playing', rating: 11, notes: null })).toThrow(
+      RangeError,
+    )
   })
 })
 

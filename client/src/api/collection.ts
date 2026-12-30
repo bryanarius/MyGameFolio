@@ -38,7 +38,7 @@ export async function addToCollection(igdbId: number): Promise<CollectionEntry> 
 
 export async function updateEntry(
   id: string,
-  changes: { status?: PlayStatus; rating?: number | null },
+  changes: { status?: PlayStatus; rating?: number | null; notes?: string | null },
 ): Promise<CollectionEntry> {
   return (await send<{ entry: CollectionEntry }>(`/api/collection/${id}`, jsonRequest('PATCH', changes))).entry
 }

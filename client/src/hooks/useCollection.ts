@@ -2,7 +2,15 @@ import { useEffect, useState } from 'react'
 import { addToCollection, fetchCollection, removeFromCollection, updateEntry } from '../api/collection'
 import { useAuth } from '../auth/AuthContext'
 import { sampleCollection } from '../data/sampleCollection'
-import { addGame as addLocally, removeEntry, updateRating, updateStatus } from '../lib/updateCollection'
+import {
+  addGame as addLocally,
+  editEntry as editLocally,
+  normalizeNotes,
+  removeEntry,
+  updateRating,
+  updateStatus,
+  type EntryEdits,
+} from '../lib/updateCollection'
 import type { CollectionEntry, Game, PlayStatus } from '../types/collection'
 
 // What came back from the server, and for whom. Keeping the user's id means a
@@ -77,6 +85,17 @@ export function useCollection() {
     updateEntry(id, { status }).catch(handleSaveError)
   }
 
+  // The Edit Game modal saves status, rating, and notes together: one request,
+  // and optimistic like the others.
+  function editEntry(id: string, edits: EntryEdits) {
+    if (!userId) {
+      setSample((prev) => editLocally(prev, id, edits))
+      return
+    }
+    changeSaved((entries) => editLocally(entries, id, edits))
+    updateEntry(id, { ...edits, notes: normalizeNotes(edits.notes) }).catch(handleSaveError)
+  }
+
   // Optimistic too: the card disappears at once. If the server fails, the
   // reload in handleSaveError brings it back.
   function removeGame(id: string) {
@@ -118,6 +137,7 @@ export function useCollection() {
     dismissSaveError: () => setSaveError(null),
     changeRating,
     changeStatus,
+    editEntry,
     removeGame,
     addGame,
   }

@@ -2,6 +2,8 @@ import type { CollectionEntry, Game, PlayStatus } from '../types/collection'
 
 export const MIN_RATING = 1
 export const MAX_RATING = 10
+// Must match the server's limit (server/src/collection/router.ts).
+export const MAX_NOTES_LENGTH = 2000
 
 export function isValidRating(rating: number | null): boolean {
   return rating === null || (Number.isInteger(rating) && rating >= MIN_RATING && rating <= MAX_RATING)
@@ -29,6 +31,29 @@ export function updateStatus(
   status: PlayStatus,
 ): CollectionEntry[] {
   return entries.map((entry) => (entry.id === id ? { ...entry, status } : entry))
+}
+
+// Spaces at either end don't count, and a note that's only spaces is no note:
+// the same rule as the server, so the screen shows what will be saved.
+export function normalizeNotes(notes: string | null): string | null {
+  const trimmed = notes?.trim() ?? ''
+  return trimmed === '' ? null : trimmed
+}
+
+// Everything the Edit Game modal saves at once.
+export interface EntryEdits {
+  status: PlayStatus
+  rating: number | null
+  notes: string | null
+}
+
+// Changes all three at once, as one save from the Edit Game modal.
+export function editEntry(entries: CollectionEntry[], id: string, edits: EntryEdits): CollectionEntry[] {
+  if (!isValidRating(edits.rating)) {
+    throw new RangeError(`Rating must be a whole number from ${MIN_RATING} to ${MAX_RATING}, or null`)
+  }
+  const notes = normalizeNotes(edits.notes)
+  return entries.map((entry) => (entry.id === id ? { ...entry, ...edits, notes } : entry))
 }
 
 // Adds a game as Backlog and unrated. A game can only be in a collection once, so
