@@ -8,18 +8,20 @@ import { makeEntry, testCollection } from '../test/fixtures'
 function renderList(entries = testCollection) {
   const onRatingChange = vi.fn()
   const onStatusChange = vi.fn()
+  const onEdit = vi.fn()
   const onRemove = vi.fn()
   render(
     <CollectionList
       entries={entries}
       onRatingChange={onRatingChange}
       onStatusChange={onStatusChange}
+      onEdit={onEdit}
       onRemove={onRemove}
     />,
     // The cards link to each game's page, and links need a router.
     { wrapper: MemoryRouter },
   )
-  return { onRatingChange, onStatusChange, onRemove }
+  return { onRatingChange, onStatusChange, onEdit, onRemove }
 }
 
 describe('CollectionList', () => {

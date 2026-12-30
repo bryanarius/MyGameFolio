@@ -35,6 +35,7 @@ function App() {
                 collection={collection.entries}
                 onRatingChange={collection.changeRating}
                 onStatusChange={collection.changeStatus}
+                onEdit={collection.editEntry}
                 onRemove={collection.removeGame}
               />
             }

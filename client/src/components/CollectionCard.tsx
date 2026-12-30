@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
 import { isPlayStatus, STATUS_LABELS } from '../lib/playStatus'
-import { MAX_RATING, MIN_RATING } from '../lib/updateCollection'
+import { MAX_RATING, MIN_RATING, type EntryEdits } from '../lib/updateCollection'
+import { EditGameModal } from './EditGameModal'
 import { CoverLink, TitleLink } from './GameLinks'
 import './CollectionCard.css'
 
@@ -11,11 +12,14 @@ interface CollectionCardProps {
   entry: CollectionEntry
   onRatingChange: (id: string, rating: number | null) => void
   onStatusChange: (id: string, status: PlayStatus) => void
+  onEdit: (id: string, edits: EntryEdits) => void
   onRemove: (id: string) => void
 }
 
-export function CollectionCard({ entry, onRatingChange, onStatusChange, onRemove }: CollectionCardProps) {
-  const { id, game, status, rating } = entry
+export function CollectionCard({ entry, onRatingChange, onStatusChange, onEdit, onRemove }: CollectionCardProps) {
+  const { id, game, status, rating, notes } = entry
+  // The modal is only on the page while it's open (see EditGameModal).
+  const [editing, setEditing] = useState(false)
   // Removing takes two clicks, because it also deletes the rating and status
   // and there's no undo.
   const [confirming, setConfirming] = useState(false)
@@ -44,6 +48,7 @@ export function CollectionCard({ entry, onRatingChange, onStatusChange, onRemove
         </h3>
         <p className="card-meta">{meta}</p>
         {game.platforms.length > 0 && <p className="card-platforms">{game.platforms.join(' · ')}</p>}
+        {notes && <p className="card-notes">{notes}</p>}
 
         <div className="card-controls">
           <label>
@@ -97,17 +102,29 @@ export function CollectionCard({ entry, onRatingChange, onStatusChange, onRemove
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              ref={removeButtonRef}
-              onClick={() => setConfirming(true)}
-              aria-label={`Remove ${game.title}`}
-            >
-              Remove
-            </button>
+            <>
+              <button
+                type="button"
+                className="card-edit"
+                onClick={() => setEditing(true)}
+                aria-label={`Edit ${game.title}`}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                ref={removeButtonRef}
+                onClick={() => setConfirming(true)}
+                aria-label={`Remove ${game.title}`}
+              >
+                Remove
+              </button>
+            </>
           )}
         </div>
       </div>
+
+      {editing && <EditGameModal entry={entry} onSave={onEdit} onClose={() => setEditing(false)} />}
     </article>
   )
 }

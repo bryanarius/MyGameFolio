@@ -16,6 +16,7 @@ import {
 import { sortCollection, type SortOption } from '../lib/sortCollection'
 import { countByStatus } from '../lib/collectionStats'
 import { STATUS_LABELS } from '../lib/playStatus'
+import type { EntryEdits } from '../lib/updateCollection'
 import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
 import './CollectionPage.css'
 
@@ -23,10 +24,11 @@ interface CollectionPageProps {
   collection: CollectionEntry[]
   onRatingChange: (id: string, rating: number | null) => void
   onStatusChange: (id: string, status: PlayStatus) => void
+  onEdit: (id: string, edits: EntryEdits) => void
   onRemove: (id: string) => void
 }
 
-export function CollectionPage({ collection, onRatingChange, onStatusChange, onRemove }: CollectionPageProps) {
+export function CollectionPage({ collection, onRatingChange, onStatusChange, onEdit, onRemove }: CollectionPageProps) {
   usePageTitle('My Collection')
   const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
   const [sort, setSort] = useState<SortOption>('added')
@@ -47,6 +49,13 @@ export function CollectionPage({ collection, onRatingChange, onStatusChange, onR
   function handleStatusChange(id: string, status: PlayStatus) {
     onStatusChange(id, status)
     const leavesCurrentView = filters.status !== null && filters.status !== status
+    if (leavesCurrentView) focusResultsCount()
+  }
+
+  // Same idea for an edit whose new status moves the card out of the current tab.
+  function handleEdit(id: string, edits: EntryEdits) {
+    onEdit(id, edits)
+    const leavesCurrentView = filters.status !== null && filters.status !== edits.status
     if (leavesCurrentView) focusResultsCount()
   }
 
@@ -107,6 +116,7 @@ export function CollectionPage({ collection, onRatingChange, onStatusChange, onR
           entries={visibleEntries}
           onRatingChange={onRatingChange}
           onStatusChange={handleStatusChange}
+          onEdit={handleEdit}
           onRemove={handleRemove}
         />
       ) : (

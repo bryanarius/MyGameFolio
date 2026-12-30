@@ -97,6 +97,23 @@
   color: var(--text-strong);
 }
 
+.card-notes {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 13px;
+  font-style: italic;
+  /* Two lines at most on the card; the whole note is in the Edit modal. */
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Edit sits on the left, Remove on the right. */
+.card-remove .card-edit {
+  margin-right: auto;
+  border-color: var(--surface-border);
+}
+
 .card-remove button {
   padding: 5px 10px;
   font: inherit;

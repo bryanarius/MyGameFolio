@@ -115,6 +115,24 @@ describe('a logged-in collection', () => {
     expect(sent('PATCH', '/api/collection/entry-1')).toEqual([{ rating: 10 }])
   })
 
+  it('saves status, rating, and notes from the Edit modal in one request', async () => {
+    fakeServer()
+    const user = renderAt()
+
+    await user.click(await screen.findByRole('button', { name: 'Edit Celeste' }))
+    const dialog = screen.getByRole('dialog', { name: 'Edit Game' })
+    await user.click(within(dialog).getByRole('radio', { name: 'Completed' }))
+    await user.click(within(dialog).getByRole('radio', { name: '10' }))
+    await user.type(within(dialog).getByLabelText(/Personal notes/), '  Beat the summit.  ')
+    await user.click(within(dialog).getByRole('button', { name: 'Save Changes' }))
+
+    expect(sent('PATCH', '/api/collection/entry-1')).toEqual([
+      { status: 'completed', rating: 10, notes: 'Beat the summit.' },
+    ])
+    expect(screen.getByText('Beat the summit.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Rating for Celeste')).toHaveValue('10')
+  })
+
   it('saves a status change', async () => {
     fakeServer()
     const user = renderAt()
