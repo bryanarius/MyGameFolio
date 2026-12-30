@@ -1,0 +1,123 @@
+/* ---------- Grid ---------- */
+.screenshot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screenshot-grid button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  cursor: zoom-in;
+  transition: border-color 150ms ease;
+}
+
+.screenshot-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform 200ms ease;
+}
+
+.screenshot-grid button:hover {
+  border-color: var(--accent);
+}
+
+.screenshot-grid button:hover img {
+  transform: scale(1.04);
+}
+
+/* ---------- Full-size viewer ---------- */
+/* The dialog fills the screen; the picture sits in the middle of it. */
+.screenshot-viewer {
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  color: var(--text-strong);
+  background: transparent;
+  border: 0;
+}
+
+/* The dimmed page behind an open modal dialog. */
+.screenshot-viewer::backdrop {
+  background: rgb(8 9 20 / 0.92);
+}
+
+.screenshot-viewer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+}
+
+.screenshot-viewer-inner img {
+  display: block;
+  max-width: min(1280px, 100%);
+  max-height: calc(100% - 72px);
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.screenshot-viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.screenshot-viewer-bar p {
+  min-width: 64px;
+  text-align: center;
+}
+
+.screenshot-viewer-bar button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 22px;
+  color: var(--text-strong);
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.screenshot-viewer-bar button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.screenshot-viewer-bar button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.screenshot-viewer-bar .screenshot-viewer-close {
+  margin-left: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screenshot-grid img {
+    transition: none;
+  }
+
+  .screenshot-grid button:hover img {
+    transform: none;
+  }
+}

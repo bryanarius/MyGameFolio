@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
@@ -14,6 +14,8 @@ const celeste: GameInfo = {
   summary: 'Help Madeline survive her inner demons on her journey to the top of Celeste Mountain.',
   genres: ['Platform', 'Indie'],
   platforms: ['Switch', 'PC'],
+  screenshots: [],
+  videos: [],
 }
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -55,7 +57,9 @@ describe('GameDetailsPage', () => {
     expect(screen.getByText(/Help Madeline survive/)).toBeInTheDocument()
     // The date has no time, so it must not slip to the day before in any time zone.
     expect(screen.getByText('January 25, 2018')).toBeInTheDocument()
-    expect(document.title).toBe('Celeste | MyGameFolio')
+    // The title is set in an effect, which runs after the page updates: wait for
+    // it, or a busy test run can check a moment too early.
+    await waitFor(() => expect(document.title).toBe('Celeste | MyGameFolio'))
   })
 
   it('says so when IGDB knows little about the game', async () => {
@@ -65,6 +69,24 @@ describe('GameDetailsPage', () => {
 
     expect(await screen.findByText('IGDB has no description for this game yet.')).toBeInTheDocument()
     expect(screen.getAllByText('Unknown')).toHaveLength(3)
+  })
+
+  it('shows a Videos section only when the game has videos', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ game: { ...celeste, videos: [{ title: 'Launch Trailer', youtubeId: 'FqBj2IGg6Uw' }] } }),
+    )
+    renderAt('/games/26226')
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Videos' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Play Launch Trailer' })).toBeInTheDocument()
+  })
+
+  it('leaves out the Videos section when there are none', async () => {
+    fetchMock.mockResolvedValue(Response.json({ game: celeste }))
+    renderAt('/games/26226')
+
+    await screen.findByRole('heading', { level: 1, name: 'Celeste' })
+    expect(screen.queryByRole('heading', { name: 'Videos' })).not.toBeInTheDocument()
   })
 
   it('links back to Discover from the breadcrumb', async () => {
@@ -114,6 +136,8 @@ describe('GameDetailsPage', () => {
       summary: null,
       genres: ['Adventure', 'RPG'],
       platforms: ['Switch'],
+      screenshots: [],
+      videos: [],
     }
 
     function panel() {

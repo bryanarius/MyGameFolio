@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router'
 import { CoverArt } from '../components/CoverArt'
 import { GameStatusPanel } from '../components/GameStatusPanel'
+import { ScreenshotGallery } from '../components/ScreenshotGallery'
+import { VideoPlayer } from '../components/VideoPlayer'
 import { LoadingMessage } from '../components/LoadingMessage'
 import { useGameInfo } from '../hooks/useGameInfo'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -123,6 +125,20 @@ function GameView({
             <h2 id="about-title">About this game</h2>
             <p className="game-summary">{game.summary ?? 'IGDB has no description for this game yet.'}</p>
           </section>
+
+          {game.videos.length > 0 && (
+            <section className="game-section" aria-labelledby="videos-title">
+              <h2 id="videos-title">Videos</h2>
+              <VideoPlayer videos={game.videos} />
+            </section>
+          )}
+
+          {game.screenshots.length > 0 && (
+            <section className="game-section" aria-labelledby="screenshots-title">
+              <h2 id="screenshots-title">Screenshots</h2>
+              <ScreenshotGallery screenshots={game.screenshots} title={game.title} />
+            </section>
+          )}
 
           <section className="game-section" aria-labelledby="facts-title">
             <h2 id="facts-title">Game information</h2>
