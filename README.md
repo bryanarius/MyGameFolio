@@ -79,6 +79,7 @@ The project is a portfolio application that shows modern full-stack and AI appli
 ## ✅ Game Search And Accounts (M3)
 
 - ✅ **Discover page:** search IGDB through the Express API, with results as you type
+- ✅ Browse trending, popular, newest, or highest-rated games, filtered by genre and platform, through every game IGDB has
 - ✅ Add search results to your collection; games you already have are marked
 - ✅ Loading, empty, error, and slow-server states, with Try again
 - ✅ Sign up, log in, and log out, with sessions stored in PostgreSQL and an HttpOnly cookie
@@ -461,6 +462,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Retired status for games with no ending
 - [x] Game details page, linked from every game card
 - [x] Game screenshots and videos
+- [x] Discover with filters, sort, and a cover grid
 - [x] Edit Game modal, with notes
 - [x] Every page laid out for phones (390 px)
 
