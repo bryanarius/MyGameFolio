@@ -56,6 +56,11 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
   const [text, setText] = useState('')
   const [page, setPage] = useState(1)
   const [choices, setChoices] = useState<FilterChoices>(NO_CHOICES)
+  // Phones only: whether the Filters panel is shown. On wider screens the panel
+  // is always there and the button is hidden (DiscoverPage.css).
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  // Shown on the button, so a closed panel still says filters are on.
+  const choiceCount = (choices.genre ? 1 : 0) + choices.platforms.length
   // null until the visitor picks a sort: then it follows the text (see sortFor).
   const [chosenSort, setChosenSort] = useState<Sort | null>(null)
   const hasText = text.trim().length >= MIN_LENGTH
@@ -114,6 +119,18 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
           </span>
         </label>
 
+        {/* aria-expanded tells screen readers whether the panel it controls
+            (aria-controls) is open. */}
+        <button
+          type="button"
+          className="filters-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="discover-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          Filters{choiceCount > 0 && ` (${choiceCount})`}
+        </button>
+
         <label className="sort-field">
           Sort by
           <select
@@ -138,7 +155,7 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
       </p>
 
       <div className="discover-layout">
-        <DiscoverFiltersPanel filters={choices} onChange={handleChoicesChange} />
+        <DiscoverFiltersPanel filters={choices} onChange={handleChoicesChange} open={filtersOpen} />
 
         <div className="discover-results">
           {state.status === 'error' && (

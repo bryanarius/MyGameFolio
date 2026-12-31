@@ -175,6 +175,23 @@ describe('DiscoverPage', () => {
     )
   })
 
+  it('has a Filters button for phones that opens the panel and counts the choices', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user } = setup()
+    const toggle = screen.getByRole('button', { name: 'Filters' })
+    const panel = screen.getByRole('complementary', { name: 'Filters' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute('aria-controls', panel.id)
+
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(panel).toHaveClass('is-open')
+
+    await user.click(within(panel).getByRole('radio', { name: 'RPG' }))
+    await user.click(within(panel).getByRole('checkbox', { name: 'PC' }))
+    expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeInTheDocument()
+  })
+
   it('offers to try again when the first games fail to load', async () => {
     browseMock.mockResolvedValueOnce(Response.json({ error: 'IGDB is down' }, { status: 502 }))
     const { user } = setup()

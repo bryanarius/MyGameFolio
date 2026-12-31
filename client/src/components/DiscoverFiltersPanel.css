@@ -80,6 +80,23 @@
   background: rgb(79 217 199 / 0.12);
 }
 
+/* Phones: folded away until the Filters button opens it. display: none also
+   hides it from screen readers and the keyboard, as a closed panel should be. */
+@media (max-width: 860px) {
+  .discover-filters:not(.is-open) {
+    display: none;
+  }
+
+  /* Genres in two columns, so the open panel doesn't push the games far down. */
+  .discover-filters fieldset {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .discover-filters legend {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Native radios and checkboxes, coloured to match: they keep working with the
    keyboard and screen readers without any extra code. */
 .discover-filters input {

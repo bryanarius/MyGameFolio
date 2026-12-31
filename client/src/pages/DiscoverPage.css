@@ -3,8 +3,22 @@
 .discover-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-areas: 'search sort';
   gap: 16px;
   margin-top: 40px;
+}
+
+.search-field {
+  grid-area: search;
+}
+
+.sort-field {
+  grid-area: sort;
+}
+
+/* Only on phones; wider screens show the panel itself. */
+.filters-toggle {
+  display: none;
 }
 
 .search-field,
@@ -40,19 +54,43 @@
   align-items: start;
 }
 
+/* Phones: search on its own row, then Filters and Sort side by side, as in the
+   mobile design. The panel opens above the games. */
 @media (max-width: 860px) {
   .discover-controls {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'search search'
+      'toggle sort';
+    align-items: end;
+    gap: 12px;
+  }
+
+  .filters-toggle {
+    display: block;
+    grid-area: toggle;
+    height: 52px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-strong);
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .filters-toggle[aria-expanded='true'] {
+    border-color: var(--accent);
   }
 
   .sort-field select {
     height: 52px;
   }
 
-  /* For now the filters sit above the games on narrow screens; the phone
-     layout with a Filters button comes next. */
   .discover-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 }
 

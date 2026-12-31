@@ -4,12 +4,14 @@ import './DiscoverFiltersPanel.css'
 interface DiscoverFiltersPanelProps {
   filters: FilterChoices
   onChange: (filters: FilterChoices) => void
+  /** Phones only: shown or folded away. Wider screens always show it (see the CSS). */
+  open: boolean
 }
 
 // The Filters sidebar: one genre (radio buttons) and any number of platforms
 // (checkboxes). It holds no state of its own: the page owns the filters, since
 // the search needs them too. This component only shows them and reports changes.
-export function DiscoverFiltersPanel({ filters, onChange }: DiscoverFiltersPanelProps) {
+export function DiscoverFiltersPanel({ filters, onChange, open }: DiscoverFiltersPanelProps) {
   const { genre, platforms } = filters
   const hasChoices = genre !== null || platforms.length > 0
 
@@ -22,7 +24,11 @@ export function DiscoverFiltersPanel({ filters, onChange }: DiscoverFiltersPanel
   }
 
   return (
-    <aside className="discover-filters" aria-labelledby="filters-title">
+    <aside
+      id="discover-filters"
+      className={open ? 'discover-filters is-open' : 'discover-filters'}
+      aria-labelledby="filters-title"
+    >
       <div className="discover-filters-header">
         <h2 id="filters-title">Filters</h2>
         {/* Only there when there's something to reset. The sort is left alone:
