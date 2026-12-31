@@ -26,7 +26,9 @@ export const PLATFORM_FILTERS = {
   pc: { label: 'PC', id: 6 },
 } as const
 
-export const SORTS = ['relevance', 'popular', 'newest', 'rated'] as const
+// trending: the most-rated games out in the past year (the landing page's list,
+// but paged). relevance: the best match for the search text.
+export const SORTS = ['relevance', 'trending', 'popular', 'newest', 'rated'] as const
 
 // keyof typeof turns the objects' keys into types: GenreFilter is
 // 'action' | 'adventure' | ..., so a typo is a compile error.

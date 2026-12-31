@@ -47,10 +47,10 @@ function parsePlatforms(value: unknown): PlatformFilter[] {
   return [...new Set(names)] // ps5,ps5 is just ps5
 }
 
-// ?sort=newest. Relevance means "best match for the search text", so without
-// text it falls back to popular.
+// ?sort=newest. The default is the best match for the search text, or trending
+// when browsing; relevance without text means the same as no sort.
 function parseSort(value: unknown, query: string): SearchOptions['sort'] {
-  const fallback = query ? 'relevance' : 'popular'
+  const fallback = query ? 'relevance' : 'trending'
   if (value === undefined) return fallback
   if (typeof value !== 'string' || !isSortOption(value)) {
     throw new AppError(400, `Sort must be one of: ${SORTS.join(', ')}`)

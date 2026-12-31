@@ -152,7 +152,8 @@ function filterConditions({ genre, platforms }: SearchOptions): string[] {
 }
 
 const BROWSE_SORT: Record<SortOption, string> = {
-  relevance: 'total_rating_count desc', // Nothing to be relevant to without search text.
+  relevance: 'total_rating_count desc', // The router never browses by relevance; this is a safe fallback.
+  trending: 'total_rating_count desc', // Most rated, among games out this past year (see searchQuery).
   popular: 'total_rating_count desc',
   newest: 'first_release_date desc',
   rated: 'total_rating desc',
@@ -176,8 +177,12 @@ function searchQuery(options: SearchOptions, nowMs: number): string {
   }
 
   where.push('cover != null', 'total_rating_count != null')
-  // Newest means out already: no games with only a planned date.
-  if (options.sort === 'newest') where.push(`first_release_date <= ${Math.floor(nowMs / 1000)}`)
+  const nowSeconds = Math.floor(nowMs / 1000)
+  // Newest and trending mean out already: no games with only a planned date.
+  if (options.sort === 'newest') where.push(`first_release_date <= ${nowSeconds}`)
+  if (options.sort === 'trending') {
+    where.push(`first_release_date >= ${trendingSince(nowMs)}`, `first_release_date <= ${nowSeconds}`)
+  }
   if (options.sort === 'rated') where.push(`total_rating_count >= ${MIN_RATINGS_FOR_RATED}`)
   return [LIST_FIELDS, `where ${where.join(' & ')};`, `sort ${BROWSE_SORT[options.sort]};`, `limit ${SEARCH_POOL};`].join(
     ' ',
@@ -191,10 +196,24 @@ function byDescending(value: (game: IgdbGame) => number | undefined) {
     [...games].sort((a, b) => (value(b) ?? -Infinity) - (value(a) ?? -Infinity))
 }
 
-export function sortResults(games: IgdbGame[], { query, sort }: SearchOptions): IgdbGame[] {
+// The start of the trending window, in IGDB's Unix seconds. Our own clock, so
+// safe to put in the query text.
+const trendingSince = (nowMs: number) => Math.floor(nowMs / 1000) - TRENDING_WINDOW_DAYS * 24 * 60 * 60
+
+export function sortResults(games: IgdbGame[], { query, sort }: SearchOptions, nowMs: number): IgdbGame[] {
   switch (sort) {
     case 'relevance':
       return query ? rankResults(games, query) : games
+    case 'trending': {
+      // Search results can be from any year: this past year's games come first,
+      // most rated first, then the rest, most rated first.
+      const since = trendingSince(nowMs)
+      const nowSeconds = Math.floor(nowMs / 1000)
+      const isRecent = (game: IgdbGame) =>
+        game.first_release_date !== undefined && game.first_release_date >= since && game.first_release_date <= nowSeconds
+      const byCount = byDescending((game) => game.total_rating_count)
+      return [...byCount(games.filter(isRecent)), ...byCount(games.filter((game) => !isRecent(game)))]
+    }
     case 'popular':
       return byDescending((game) => game.total_rating_count)(games)
     case 'newest':
@@ -229,7 +248,7 @@ export function rankResults(games: IgdbGame[], query: string): IgdbGame[] {
 // in the query text.
 function trendingQuery(nowMs: number): string {
   const nowSeconds = Math.floor(nowMs / 1000)
-  const since = nowSeconds - TRENDING_WINDOW_DAYS * 24 * 60 * 60
+  const since = trendingSince(nowMs)
   return [
     'fields name, first_release_date, cover.image_id, genres.name, platforms.name, platforms.abbreviation;',
     `where first_release_date >= ${since} & first_release_date <= ${nowSeconds}`,
@@ -350,7 +369,7 @@ export function createIgdbClient({
   return {
     async searchGames(options) {
       const games = await queryGames(searchQuery(options, now()))
-      return sortResults(games, options).map(toGame)
+      return sortResults(games, options, now()).map(toGame)
     },
 
     async findGame(igdbId) {

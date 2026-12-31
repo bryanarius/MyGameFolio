@@ -44,7 +44,7 @@ describe('GET /api/games/search', () => {
     expect(searchGames).toHaveBeenCalledWith({ query: 'dead', genre: 'horror', platforms: ['ps5', 'pc'], sort: 'newest' })
   })
 
-  it('browses without search text, most popular first unless another sort is asked for', async () => {
+  it('browses without search text, trending first unless another sort is asked for', async () => {
     const { app, searchGames } = setup()
 
     await request(app).get('/api/games/search?genre=rpg')
@@ -52,8 +52,8 @@ describe('GET /api/games/search', () => {
     await request(app).get('/api/games/search?sort=rated')
 
     expect(searchGames.mock.calls.map(([options]) => options)).toEqual([
-      { query: '', genre: 'rpg', platforms: [], sort: 'popular' },
-      { query: '', genre: null, platforms: [], sort: 'popular' },
+      { query: '', genre: 'rpg', platforms: [], sort: 'trending' },
+      { query: '', genre: null, platforms: [], sort: 'trending' },
       { query: '', genre: null, platforms: [], sort: 'rated' },
     ])
   })
@@ -63,7 +63,7 @@ describe('GET /api/games/search', () => {
     ['two genres', '?genre=rpg&genre=horror', 'Genre must be one of: action, adventure, rpg, shooter, horror, strategy, platform, indie'],
     ['an unknown platform', '?platform=ps5,dreamcast', 'Platforms must be from: ps5, xbox, switch-2, switch, pc'],
     ['an empty platform', '?platform=', 'Platforms must be from: ps5, xbox, switch-2, switch, pc'],
-    ['an unknown sort', '?sort=random', 'Sort must be one of: relevance, popular, newest, rated'],
+    ['an unknown sort', '?sort=random', 'Sort must be one of: relevance, trending, popular, newest, rated'],
   ])('rejects %s, without calling IGDB', async (_case, queryString, error) => {
     const { app, searchGames } = setup()
 

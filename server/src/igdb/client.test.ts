@@ -110,6 +110,16 @@ describe('searchGames', () => {
     expect(body).toContain('sort total_rating_count desc;')
   })
 
+  it('browses trending games: released this past year and already out, most rated first', async () => {
+    const { search, gameRequests } = setup()
+
+    await search('', { sort: 'trending' })
+
+    expect(gameRequests[0]?.body).toMatch(
+      /first_release_date >= -?\d+ & first_release_date <= \d+; sort total_rating_count desc;/,
+    )
+  })
+
   it('browses the newest games that are already out, and the best rated with enough ratings', async () => {
     const { search, gameRequests } = setup()
 
@@ -358,8 +368,10 @@ describe('sortResults', () => {
     { id: 3, name: 'Hidden gem', first_release_date: 200, total_rating: 95, total_rating_count: 5 },
     { id: 4, name: 'Unknown' },
   ]
+  // "Now" is a year after 250 (in IGDB's seconds), so only games from 250 on are this past year's.
+  const now = (250 + 365 * 24 * 60 * 60) * 1000
   const order = (sort: SearchOptions['sort'], query = 'x') =>
-    sortResults(games, { query, genre: null, platforms: [], sort }).map((game) => game.id)
+    sortResults(games, { query, genre: null, platforms: [], sort }, now).map((game) => game.id)
 
   it('sorts by ratings count or release date, with missing values last', () => {
     expect(order('popular')).toEqual([1, 2, 3, 4])
@@ -369,6 +381,11 @@ describe('sortResults', () => {
   it('sorts by rating, putting games with too few ratings to trust after the rest', () => {
     // Only the old favourite has 100+ ratings; the others follow, best rated first.
     expect(order('rated')).toEqual([1, 3, 2, 4])
+  })
+
+  it('puts this past year’s games first for trending, most rated first, then the rest', () => {
+    // Only the new release (300) is within the year; the others follow by ratings count.
+    expect(order('trending')).toEqual([2, 1, 3, 4])
   })
 
   it('keeps IGDB’s order for relevance when browsing, since there’s no text to match', () => {
