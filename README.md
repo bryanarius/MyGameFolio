@@ -333,6 +333,41 @@ These were designed after the first plan. The landing page's hero, Trending Righ
 
 The editable design is in **[Figma](https://www.figma.com/design/AoJqZqCnzEYoyzE4emaHYp/My-GameFolio)**. The [project outline](docs/planning/project-outline.md) defines what Version 1 includes.
 
+## Version 2 Design: Backlit
+
+After Version 1 shipped, every main page was redesigned so the game art leads: big covers and screenshots on graphite, Archivo for type, and colour kept for the five play statuses. It's designed for desktop and phones but not built yet. The [design notes](docs/design/v2/README.md) explain what changed and why, and list all 18 screens.
+
+![Backlit Landing Page](docs/design/v2/landing-desktop.jpg)
+
+<details>
+<summary><strong>View more Version 2 screens</strong></summary>
+
+### My Collection
+
+![Backlit My Collection](docs/design/v2/collection-desktop.jpg)
+
+### Game Details
+
+![Backlit Game Details](docs/design/v2/game-details-desktop.jpg)
+
+### Discover
+
+![Backlit Discover](docs/design/v2/discover-desktop.jpg)
+
+### Gaming DNA
+
+![Backlit Gaming DNA](docs/design/v2/gaming-dna-desktop.jpg)
+
+### Phone (390 px)
+
+<p>
+  <img src="docs/design/v2/landing-phone.jpg" alt="Backlit landing page on a phone" width="240">
+  <img src="docs/design/v2/collection-phone.jpg" alt="Backlit collection on a phone" width="240">
+  <img src="docs/design/v2/discover-phone-filters.jpg" alt="Backlit Discover filters on a phone" width="240">
+</p>
+
+</details>
+
 ## Architecture
 
 The browser only talks to the site, which passes `/api` requests to the Express server. The server is the only part that talks to IGDB, keeping the Twitch credentials out of the browser, and it runs SQL against PostgreSQL for accounts, sessions, and saved collections. All of it is live.
