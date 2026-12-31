@@ -1,16 +1,29 @@
-/* Design tokens from the high-fidelity mockups (docs/design/high-fi/). */
+/* Design tokens: the Backlit palette (docs/design/v2/README.md). The names
+   are kept from Version 1, so every page moves to the new colours at once. */
 :root {
-  --bg: #101225;
-  --surface: #1c1f36;
-  --surface-border: #2c3050;
-  --text: #a9b0c9;
-  --text-strong: #f6f1ea;
-  --accent: #4fd9c7;
-  --action: #ff6b7a;
-  --action-light: #ff8f9a;
-  --muted: #8d94b3;
+  --bg: #1c1f26;
+  --surface: #272b34;
+  --surface-border: #353a46;
+  --text: #9097a6;
+  --text-strong: #e8ebf0;
+  --muted: #9097a6;
+  --action: #ff5e7a;
+  --action-light: #ff8599;
+  /* Backlit has no teal: coral is the only accent besides the status colours.
+     --accent stays as an alias until each page is rebuilt, then it goes. */
+  --accent: var(--action);
+
+  /* One colour per play status, so a green strip always means Playing. */
+  --status-playing: #4cc38a;
+  --status-backlog: #e9a23b;
+  --status-completed: #6e9bff;
+  --status-dropped: #ef6461;
+  --status-retired: #b49bfa;
 
   --sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Backlit headings: Archivo has a width axis, so one font gives both the
+     wide display style (font-stretch: 125%) and normal-width text. */
+  --display: Archivo, var(--sans);
 
   font: 16px/1.5 var(--sans);
   color-scheme: dark;

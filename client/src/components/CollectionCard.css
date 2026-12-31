@@ -13,23 +13,23 @@
   font-weight: 700;
   border: 1px solid currentColor;
   border-radius: 8px;
-  background: rgb(15 17 34 / 0.85);
+  background: rgb(28 31 38 / 0.85);
 }
 
 .status-playing {
-  color: var(--accent);
+  color: var(--status-playing);
 }
 .status-completed {
-  color: #a99bff;
+  color: var(--status-completed);
 }
 .status-backlog {
-  color: #f2b65a;
+  color: var(--status-backlog);
 }
 .status-dropped {
-  color: var(--action);
+  color: var(--status-dropped);
 }
 .status-retired {
-  color: #82a4ff;
+  color: var(--status-retired);
 }
 
 .card-body {
