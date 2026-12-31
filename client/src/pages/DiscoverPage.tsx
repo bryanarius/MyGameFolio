@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
+import { LoadingMessage } from '../components/LoadingMessage'
 import { SearchResult } from '../components/SearchResult'
 import { useGameSearch, type SearchState } from '../hooks/useGameSearch'
+import { useTrending } from '../hooks/useTrending'
 import { usePageTitle } from '../hooks/usePageTitle'
 import type { CollectionEntry, Game } from '../types/collection'
 import './DiscoverPage.css'
@@ -37,6 +39,9 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
   const [text, setText] = useState('')
   const [page, setPage] = useState(1)
   const { state, retry } = useGameSearch(text, page)
+  // Asked for once, when the page opens, rather than each time the search box
+  // is emptied: clearing a search shows them again straight away.
+  const trending = useTrending()
   const statusRef = useRef<HTMLParagraphElement>(null)
 
   // New text is a new search, so it starts again on page 1. Done here, in the
@@ -68,7 +73,7 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
             type="search"
             value={text}
             onChange={(event) => handleTextChange(event.target.value)}
-            placeholder="Search games, e.g. Hollow Knight"
+            placeholder="Search games…"
             maxLength={100}
             autoComplete="off"
           />
@@ -78,6 +83,41 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
       <p className="search-status" role="status" tabIndex={-1} ref={statusRef}>
         {statusText(state)}
       </p>
+
+      {/* Before a search (or after clearing one), popular games, so the page
+          has something to explore from the start. */}
+      {state.status === 'idle' && (
+        <section className="discover-popular" aria-labelledby="popular-title">
+          <div className="discover-popular-header">
+            <h2 id="popular-title">Popular right now</h2>
+            <p>Trending on IGDB this past year. Search to find any game.</p>
+          </div>
+
+          {trending.state.status === 'loading' && <LoadingMessage label="Loading popular games…" />}
+
+          {trending.state.status === 'error' && (
+            <div className="empty-state" role="alert">
+              <p>{trending.state.message}</p>
+              <button type="button" onClick={trending.retry}>
+                Try again
+              </button>
+            </div>
+          )}
+
+          {trending.state.status === 'success' && (
+            <ul className="search-results" aria-label="Popular games">
+              {trending.state.games.map((game) => (
+                <SearchResult
+                  key={game.igdbId}
+                  game={game}
+                  inCollection={savedIds.has(game.igdbId)}
+                  onAdd={onAddGame}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {state.status === 'error' && (
         <div className="empty-state" role="alert">

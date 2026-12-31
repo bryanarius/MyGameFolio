@@ -15,12 +15,27 @@ const celeste: Game = {
   platforms: ['Switch'],
 }
 
+const hades: Game = {
+  igdbId: 113112,
+  title: 'Hades',
+  coverUrl: null,
+  releaseYear: 2020,
+  genres: ['Roguelike', 'Action'],
+  platforms: ['PC'],
+}
+
+// fetchMock answers the searches, which is what most tests check. The page also
+// asks for popular games when it opens; that request gets its own answer here,
+// so it doesn't use up, or get counted among, a test's search answers.
 const fetchMock = vi.fn<typeof fetch>()
+const trendingMock = vi.fn<typeof fetch>()
 const found = (...games: Game[]) => Response.json({ games })
 
 beforeEach(() => {
   fetchMock.mockReset()
-  vi.stubGlobal('fetch', fetchMock)
+  trendingMock.mockReset().mockImplementation(async () => found(hades))
+  vi.stubGlobal('fetch', ((input, init) =>
+    String(input).startsWith('/api/games/trending') ? trendingMock(input, init) : fetchMock(input, init)) as typeof fetch)
 })
 
 afterEach(() => {
@@ -42,6 +57,34 @@ const resultTitles = async () =>
     .map((heading) => heading.textContent)
 
 describe('DiscoverPage', () => {
+  it('shows popular games before a search, and again once the search is cleared', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user, input } = setup()
+
+    const popular = await screen.findByRole('list', { name: 'Popular games' })
+    expect(within(popular).getByRole('heading', { name: 'Hades' })).toBeInTheDocument()
+
+    await user.type(input, 'celeste')
+    expect(await resultTitles()).toEqual(['Celeste'])
+    expect(screen.queryByRole('list', { name: 'Popular games' })).not.toBeInTheDocument()
+
+    await user.clear(input)
+    expect(screen.getByRole('list', { name: 'Popular games' })).toBeInTheDocument()
+    // Shown again from the first answer, without asking the server a second time.
+    expect(trendingMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers to try again when popular games fail to load', async () => {
+    trendingMock.mockResolvedValueOnce(Response.json({ error: 'IGDB is down' }, { status: 502 }))
+    const { user } = setup()
+
+    const alert = await screen.findByRole('alert')
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('list', { name: 'Popular games' })).toBeInTheDocument()
+    expect(trendingMock).toHaveBeenCalledTimes(2)
+  })
+
   it('searches once after typing stops, then shows the results', async () => {
     fetchMock.mockResolvedValue(found(celeste))
     const { user, input } = setup()
