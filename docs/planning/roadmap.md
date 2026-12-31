@@ -90,7 +90,7 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 - [x] Game details page at `/games/:id`, with a server route that looks the game up on IGDB, a "Your game" panel to add it or set its status and rating, and every game card linking to it ([design](../design/high-fi/19-game-details.png))
 - [x] Game details: screenshots in a grid with a full-size viewer (arrow keys, Escape), and videos that load YouTube's player only when you press play
 - [ ] Game details: developer and publisher (IGDB's `involved_companies`)
-- [ ] Game details: time to beat (main story, completionist) from IGDB's `game_time_to_beats` endpoint, shown only when there's data. HowLongToBeat has no official API, and scraping it breaks often and goes against its terms
+- [ ] Game details: time to beat from IGDB's `game_time_to_beats` endpoint (`where game_id = …`), shown only when there's data. It returns `hastily`, `normally`, and `completely` in seconds plus `count`, the number of players who reported; the Backlit design shows them as Rushed, Normal, and Completionist in whole hours, with "From 19 players on IGDB". HowLongToBeat has no official API, and scraping it breaks often and goes against its terms
 - [x] Discover matches its design ([design 3](../design/high-fi/3-discover.png), [mobile](../design/high-fi/26-discover-mobile.png)): a grid of cover cards; opens on trending games; a Filters sidebar (genre, platforms) and Sort (best match, trending, most popular, newest, highest rated), sent to IGDB by the server so they work across every page; browsing pages through every IGDB game with `offset` and `/games/count` (searches keep a 200-match pool for ranking); on phones the filters fold behind a button
 - [x] Edit Game modal for status, rating, and personal notes, saved in one request; a real `<dialog>`, so focus stays inside, Escape closes it, and focus returns to the Edit button ([design](../design/high-fi/5-edit-game.png))
 - [x] Landing page hero for logged-out visitors at `/`, with a featured carousel; the collection moved to `/collection` ([design](../design/high-fi/10-landing-hero.png))
@@ -99,6 +99,20 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 - [x] Retired status for games with no ending, and a completion rate that leaves them out ([decision](../architecture/decisions.md#retired-for-games-with-no-ending))
 - [x] Header (folds into a menu), My Collection, and Discover laid out for phones ([design](../design/high-fi/26-discover-mobile.png))
 - [x] Check the remaining pages at phone width (390 px): Gaming DNA and sign-in and sign-up (the landing and game details pages were checked as they were built). Form fields are at least 16px on touch screens, so iPhone Safari doesn't zoom in when one is tapped
+
+## Backlit Redesign (next, before the Profile Page)
+
+Build the Version 2 design one page at a time, each a small step with its tests updated. The designs, palette, and reasons are in [docs/design/v2](../design/v2/README.md); the editable source is the V2 · Backlit page in Figma.
+
+- [ ] Groundwork: the Archivo font (started, uncommitted: the Google Fonts link in `client/index.html` and a `--display` token in `client/src/index.css`), the Backlit colour tokens including the five status colours, a small set of corner radii instead of 10, and the restyled header
+- [ ] Game details: full-width blurred screenshot backdrop behind the cover and title, "Not rated" instead of a dash, details stacked as label over value on phones. `GameDetailsPage.test.tsx` expects the old meta text ('Platform · Indie') and must change with it
+- [ ] My collection: the cover wall (status strip on each cover, rating on the art), status chips with counts replacing both the stat tiles and the tabs, and the dropdowns moved off the cards into the Edit modal
+- [ ] Landing: a trending game's screenshot as the hero with an "On screen: …" link to that game, Trending now as cover tiles, a section showing collection cards and genre bars, and one closing call to action. The carousel goes
+- [ ] Discover: an Add / In collection button on every result, and on phones a filters sheet whose button says how many games it will show. Decide whether Platform allows several choices, since the design does and the server may take only one
+- [ ] Gaming DNA: a summary sentence built from the stats ("You mostly play action and adventure games on PS5…") in a small tested function that handles one game, no ratings, and ties; a status bar in the status colours; one-colour genre and platform bars
+- [ ] Sign up and sign in: the cover-wall panel, and a shared text field matching the Figma component
+- [ ] Edit Game modal restyled to match (it has no V2 design; follow the text field and buttons)
+- [ ] Before using game art in marketing for a paid product, check IGDB's terms and publishers' rules
 
 ## Profile Page (after the items above, before Version 2)
 
@@ -157,6 +171,8 @@ Google only confirms who the person is; the app then creates its own session, th
 ---
 
 # Ideas for Later
+
+- **An AI-written Gaming DNA summary,** in M4: the LLM could replace the rule-based summary sentence with a short write-up of the user's taste, grounded in the same stats.
 
 - **Mobile app with React Native,** after Version 2, unless a job application calls for React Native, in which case it comes before. The AI layer matches the target jobs better, so it comes first. The app would share the Express API, the types, and the logic in `client/src/lib/`. Components, styles, and navigation would be rebuilt for mobile.
   - **Estimate:** about 30–50 hours after Version 1: Expo setup and learning, moving shared code into its own folder, accepting the session token in an `Authorization` header (stored with `expo-secure-store`), the four screens with Expo Router, then polish.
