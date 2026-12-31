@@ -1,4 +1,5 @@
 import { AppError } from '../errors.ts'
+import { GENRE_FILTERS, PLATFORM_FILTERS, type SearchOptions, type SortOption } from '../games/filters.ts'
 import type { FindGame, Game, GameDetails, SearchGames, TrendingGames } from '../games/types.ts'
 
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
@@ -9,6 +10,10 @@ const TIMEOUT_MS = 8000
 // Super Mario Bros. So we ask for every match up to SEARCH_POOL and re-rank
 // them all (rankResults below). The games router then splits them into pages.
 const SEARCH_POOL = 200
+// "Highest rated" only trusts a rating that at least this many people gave. At 20,
+// a game 50 people rated 98 beat Elden Ring (2,400 ratings); at 100 the top of
+// the list is the well-known classics you'd expect.
+export const MIN_RATINGS_FOR_RATED = 100
 // "Trending" here means the most-rated games released in the past year: recent
 // enough to feel current, and popular enough that most visitors know them.
 const TRENDING_COUNT = 8
@@ -41,6 +46,8 @@ export interface IgdbGame {
   summary?: string
   /** How many people have rated the game: our measure of how well known it is. */
   total_rating_count?: number
+  /** The average rating, 0–100. */
+  total_rating?: number
   genres?: { id: number; name: string }[]
   platforms?: { id: number; name: string; abbreviation?: string; slug?: string }[]
   screenshots?: { image_id: string }[]
@@ -122,20 +129,84 @@ function toGameDetails(game: IgdbGame): GameDetails {
   }
 }
 
+// Main games only: no special editions, DLC, bundles or mods. These are IGDB's
+// types for main games, standalone expansions, remakes, remasters, expanded
+// games and ports.
+const MAIN_GAMES = 'version_parent = null & game_type = (0,4,8,9,10,11)'
+const LIST_FIELDS =
+  'fields name, first_release_date, cover.image_id, total_rating, total_rating_count, genres.name, platforms.name, platforms.abbreviation;'
+
+// The ids come from GENRE_FILTERS and PLATFORM_FILTERS, never from the request,
+// so they're safe to put in the query text. "platforms = (167,6)" means on any
+// of those platforms; IGDB writes "on all of them" with square brackets.
+function filterConditions({ genre, platforms }: SearchOptions): string[] {
+  const conditions: string[] = []
+  if (genre) {
+    const { field, id } = GENRE_FILTERS[genre]
+    conditions.push(`${field} = (${id})`)
+  }
+  if (platforms.length > 0) {
+    conditions.push(`platforms = (${platforms.map((platform) => PLATFORM_FILTERS[platform].id).join(',')})`)
+  }
+  return conditions
+}
+
+const BROWSE_SORT: Record<SortOption, string> = {
+  relevance: 'total_rating_count desc', // Nothing to be relevant to without search text.
+  popular: 'total_rating_count desc',
+  newest: 'first_release_date desc',
+  rated: 'total_rating desc',
+}
+
+// Two kinds of query:
+// - With search text, IGDB finds the matches and we sort them (sortResults).
+// - Without it, we're browsing: IGDB sorts, and only games with a cover and some
+//   ratings count, so the list is games people know rather than thousands of
+//   unknowns.
+//
 // IGDB queries are text, with the search inside quotes. Without escaping, a quote
 // in someone's search could end the string early and change the query, the same
 // problem as SQL injection.
-function searchQuery(text: string): string {
-  const escaped = text.replace(/[\\"]/g, '\\$&').replace(/\s+/g, ' ')
-  return [
-    `search "${escaped}";`,
-    'fields name, first_release_date, cover.image_id, total_rating_count, genres.name, platforms.name,',
-    'platforms.abbreviation;',
-    // Leaves out special editions, DLC, bundles and mods. These are IGDB's types for main games,
-    // standalone expansions, remakes, remasters, expanded games and ports.
-    'where version_parent = null & game_type = (0,4,8,9,10,11);',
-    `limit ${SEARCH_POOL};`,
-  ].join(' ')
+function searchQuery(options: SearchOptions, nowMs: number): string {
+  const where = [MAIN_GAMES, ...filterConditions(options)]
+
+  if (options.query) {
+    const escaped = options.query.replace(/[\\"]/g, '\\$&').replace(/\s+/g, ' ')
+    return [`search "${escaped}";`, LIST_FIELDS, `where ${where.join(' & ')};`, `limit ${SEARCH_POOL};`].join(' ')
+  }
+
+  where.push('cover != null', 'total_rating_count != null')
+  // Newest means out already: no games with only a planned date.
+  if (options.sort === 'newest') where.push(`first_release_date <= ${Math.floor(nowMs / 1000)}`)
+  if (options.sort === 'rated') where.push(`total_rating_count >= ${MIN_RATINGS_FOR_RATED}`)
+  return [LIST_FIELDS, `where ${where.join(' & ')};`, `sort ${BROWSE_SORT[options.sort]};`, `limit ${SEARCH_POOL};`].join(
+    ' ',
+  )
+}
+
+// Biggest first; games with no value go last. sort() keeps the original order
+// for ties, so IGDB's order breaks every tie.
+function byDescending(value: (game: IgdbGame) => number | undefined) {
+  return (games: IgdbGame[]) =>
+    [...games].sort((a, b) => (value(b) ?? -Infinity) - (value(a) ?? -Infinity))
+}
+
+export function sortResults(games: IgdbGame[], { query, sort }: SearchOptions): IgdbGame[] {
+  switch (sort) {
+    case 'relevance':
+      return query ? rankResults(games, query) : games
+    case 'popular':
+      return byDescending((game) => game.total_rating_count)(games)
+    case 'newest':
+      return byDescending((game) => game.first_release_date)(games)
+    case 'rated': {
+      // Search results aren't filtered like browsing is, so games with too few
+      // ratings to trust go after the rest instead of being left out.
+      const trusted = (game: IgdbGame) => (game.total_rating_count ?? 0) >= MIN_RATINGS_FOR_RATED
+      const byRating = byDescending((game) => game.total_rating)
+      return [...byRating(games.filter(trusted)), ...byRating(games.filter((game) => !trusted(game)))]
+    }
+  }
 }
 
 // Puts the game someone most likely means first:
@@ -277,9 +348,9 @@ export function createIgdbClient({
   }
 
   return {
-    async searchGames(query) {
-      const games = await queryGames(searchQuery(query))
-      return rankResults(games, query).map(toGame)
+    async searchGames(options) {
+      const games = await queryGames(searchQuery(options, now()))
+      return sortResults(games, options).map(toGame)
     },
 
     async findGame(igdbId) {

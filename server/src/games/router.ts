@@ -1,19 +1,61 @@
 import { Router } from 'express'
 import { AppError } from '../errors.ts'
+import {
+  GENRE_FILTERS,
+  isGenreFilter,
+  isPlatformFilter,
+  isSortOption,
+  PLATFORM_FILTERS,
+  SORTS,
+  type PlatformFilter,
+  type SearchOptions,
+} from './filters.ts'
 import type { FindGame, GameDetails, GameInfo, SearchGames, TrendingGames } from './types.ts'
 
 const MIN_LENGTH = 2
 const MAX_LENGTH = 100
 export const PAGE_SIZE = 20
 
-// ?q= can be missing, repeated (an array), or nested (an object), so check it
-// before using it.
+// Query string values can be missing, repeated (an array), or nested (an
+// object), so each one is checked before it's used.
+
+// ?q= is optional: without it, the route browses every game that matches the
+// filters.
 function parseQuery(value: unknown): string {
+  if (value === undefined) return ''
   const query = typeof value === 'string' ? value.trim() : ''
   if (query.length < MIN_LENGTH || query.length > MAX_LENGTH) {
     throw new AppError(400, `Search must be ${MIN_LENGTH} to ${MAX_LENGTH} characters`)
   }
   return query
+}
+
+// ?genre=horror: one genre, from GENRE_FILTERS.
+function parseGenre(value: unknown) {
+  if (value === undefined) return null
+  if (typeof value === 'string' && isGenreFilter(value)) return value
+  throw new AppError(400, `Genre must be one of: ${Object.keys(GENRE_FILTERS).join(', ')}`)
+}
+
+// ?platform=ps5,pc: any number of platforms from PLATFORM_FILTERS, comma-separated.
+function parsePlatforms(value: unknown): PlatformFilter[] {
+  if (value === undefined) return []
+  const names = typeof value === 'string' ? value.split(',') : []
+  if (names.length === 0 || !names.every(isPlatformFilter)) {
+    throw new AppError(400, `Platforms must be from: ${Object.keys(PLATFORM_FILTERS).join(', ')}`)
+  }
+  return [...new Set(names)] // ps5,ps5 is just ps5
+}
+
+// ?sort=newest. Relevance means "best match for the search text", so without
+// text it falls back to popular.
+function parseSort(value: unknown, query: string): SearchOptions['sort'] {
+  const fallback = query ? 'relevance' : 'popular'
+  if (value === undefined) return fallback
+  if (typeof value !== 'string' || !isSortOption(value)) {
+    throw new AppError(400, `Sort must be one of: ${SORTS.join(', ')}`)
+  }
+  return value === 'relevance' ? fallback : value
 }
 
 // ?page= is optional and starts at 1. Like ?q=, it arrives as text (or worse),
@@ -72,8 +114,14 @@ export function createGamesRouter({ searchGames, findGame, trendingGames }: Game
 
   router.get('/search', async (req, res) => {
     const query = parseQuery(req.query.q)
+    const options: SearchOptions = {
+      query,
+      genre: parseGenre(req.query.genre),
+      platforms: parsePlatforms(req.query.platform),
+      sort: parseSort(req.query.sort, query),
+    }
     const page = parsePage(req.query.page)
-    const results = await searchGames(query)
+    const results = await searchGames(options)
 
     // Offset pagination: page 1 is results 0–19, page 2 is 20–39, and so on.
     // A page past the end just comes back empty.

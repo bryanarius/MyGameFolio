@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
-import { createIgdbClient, rankResults, type IgdbGame } from './client.ts'
+import { createIgdbClient, rankResults, sortResults, type IgdbGame } from './client.ts'
+import type { SearchOptions } from '../games/filters.ts'
 
 const HOUR = 3600
 
@@ -26,7 +27,9 @@ function setup(gamesResponses: (() => Response)[] = []) {
   const client = createIgdbClient({ clientId: 'id', clientSecret: 'secret', fetch, now: () => time })
 
   return {
-    search: client.searchGames,
+    // A plain search by default; a test can add filters or a sort.
+    search: (query: string, options: Partial<SearchOptions> = {}) =>
+      client.searchGames({ query, genre: null, platforms: [], sort: 'relevance', ...options }),
     findGame: client.findGame,
     trending: client.trendingGames,
     fetch,
@@ -85,6 +88,36 @@ describe('searchGames', () => {
     await search('a"; limit 500; \\')
 
     expect(gameRequests[0]?.body).toMatch(/^search "a\\"; limit 500; \\\\"; fields /)
+  })
+
+  it('adds the genre and platform filters to the search', async () => {
+    const { search, gameRequests } = setup()
+
+    await search('dead', { genre: 'horror', platforms: ['ps5', 'pc'] })
+
+    // Horror is one of IGDB's themes, not a genre; "= (167,6)" means on either platform.
+    expect(gameRequests[0]?.body).toContain('& themes = (19) & platforms = (167,6);')
+  })
+
+  it('browses without search text: IGDB sorts, and only games with a cover and ratings count', async () => {
+    const { search, gameRequests } = setup()
+
+    await search('', { genre: 'rpg', sort: 'popular' })
+
+    const body = gameRequests[0]?.body
+    expect(body).not.toContain('search "')
+    expect(body).toContain('& genres = (12) & cover != null & total_rating_count != null;')
+    expect(body).toContain('sort total_rating_count desc;')
+  })
+
+  it('browses the newest games that are already out, and the best rated with enough ratings', async () => {
+    const { search, gameRequests } = setup()
+
+    await search('', { sort: 'newest' })
+    await search('', { sort: 'rated' })
+
+    expect(gameRequests[0]?.body).toMatch(/first_release_date <= \d+; sort first_release_date desc;/)
+    expect(gameRequests[1]?.body).toMatch(/total_rating_count >= 100; sort total_rating desc;/)
   })
 
   it('reuses its token until shortly before it expires', async () => {
@@ -315,5 +348,30 @@ describe('rankResults', () => {
     const games = [game('B', 1), game('A', 2)]
     rankResults(games, 'x')
     expect(names(games)).toEqual(['B', 'A'])
+  })
+})
+
+describe('sortResults', () => {
+  const games: IgdbGame[] = [
+    { id: 1, name: 'Old favourite', first_release_date: 100, total_rating: 70, total_rating_count: 900 },
+    { id: 2, name: 'New release', first_release_date: 300, total_rating: 85, total_rating_count: 50 },
+    { id: 3, name: 'Hidden gem', first_release_date: 200, total_rating: 95, total_rating_count: 5 },
+    { id: 4, name: 'Unknown' },
+  ]
+  const order = (sort: SearchOptions['sort'], query = 'x') =>
+    sortResults(games, { query, genre: null, platforms: [], sort }).map((game) => game.id)
+
+  it('sorts by ratings count or release date, with missing values last', () => {
+    expect(order('popular')).toEqual([1, 2, 3, 4])
+    expect(order('newest')).toEqual([2, 3, 1, 4])
+  })
+
+  it('sorts by rating, putting games with too few ratings to trust after the rest', () => {
+    // Only the old favourite has 100+ ratings; the others follow, best rated first.
+    expect(order('rated')).toEqual([1, 3, 2, 4])
+  })
+
+  it('keeps IGDB’s order for relevance when browsing, since there’s no text to match', () => {
+    expect(order('relevance', '')).toEqual([1, 2, 3, 4])
   })
 })

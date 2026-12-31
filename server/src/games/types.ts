@@ -1,3 +1,5 @@
+import type { SearchOptions } from './filters.ts'
+
 // What the API sends to the client. It matches the client's Game type
 // (client/src/types/collection.ts), so search results and saved games look the same.
 export interface Game {
@@ -9,8 +11,8 @@ export interface Game {
   platforms: string[]
 }
 
-// Every match, best first. The router splits them into pages.
-export type SearchGames = (query: string) => Promise<Game[]>
+// Every match, in the order asked for. The router splits them into pages.
+export type SearchGames = (options: SearchOptions) => Promise<Game[]>
 
 // A short list of popular new games, for the landing page.
 export type TrendingGames = () => Promise<Game[]>

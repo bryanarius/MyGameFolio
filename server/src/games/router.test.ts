@@ -30,11 +30,51 @@ describe('GET /api/games/search', () => {
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({ games: [celeste], page: 1, totalPages: 1, totalResults: 1 })
-    expect(searchGames).toHaveBeenCalledWith('celeste')
+    expect(searchGames).toHaveBeenCalledWith({ query: 'celeste', genre: null, platforms: [], sort: 'relevance' })
+  })
+
+  it('passes on a genre, platforms, and sort', async () => {
+    const { app, searchGames } = setup()
+
+    const response = await request(app)
+      .get('/api/games/search')
+      .query({ q: 'dead', genre: 'horror', platform: 'ps5,pc,ps5', sort: 'newest' })
+
+    expect(response.status).toBe(200)
+    expect(searchGames).toHaveBeenCalledWith({ query: 'dead', genre: 'horror', platforms: ['ps5', 'pc'], sort: 'newest' })
+  })
+
+  it('browses without search text, most popular first unless another sort is asked for', async () => {
+    const { app, searchGames } = setup()
+
+    await request(app).get('/api/games/search?genre=rpg')
+    await request(app).get('/api/games/search?sort=relevance')
+    await request(app).get('/api/games/search?sort=rated')
+
+    expect(searchGames.mock.calls.map(([options]) => options)).toEqual([
+      { query: '', genre: 'rpg', platforms: [], sort: 'popular' },
+      { query: '', genre: null, platforms: [], sort: 'popular' },
+      { query: '', genre: null, platforms: [], sort: 'rated' },
+    ])
   })
 
   it.each([
-    ['missing', ''],
+    ['an unknown genre', '?genre=jazz', 'Genre must be one of: action, adventure, rpg, shooter, horror, strategy, platform, indie'],
+    ['two genres', '?genre=rpg&genre=horror', 'Genre must be one of: action, adventure, rpg, shooter, horror, strategy, platform, indie'],
+    ['an unknown platform', '?platform=ps5,dreamcast', 'Platforms must be from: ps5, xbox, switch-2, switch, pc'],
+    ['an empty platform', '?platform=', 'Platforms must be from: ps5, xbox, switch-2, switch, pc'],
+    ['an unknown sort', '?sort=random', 'Sort must be one of: relevance, popular, newest, rated'],
+  ])('rejects %s, without calling IGDB', async (_case, queryString, error) => {
+    const { app, searchGames } = setup()
+
+    const response = await request(app).get(`/api/games/search${queryString}`)
+
+    expect(response.status).toBe(400)
+    expect(response.body).toEqual({ error })
+    expect(searchGames).not.toHaveBeenCalled()
+  })
+
+  it.each([
     ['only spaces', '?q=%20%20%20'],
     ['too short', '?q=a'],
     ['too long', `?q=${'a'.repeat(101)}`],
