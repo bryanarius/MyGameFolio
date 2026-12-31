@@ -139,27 +139,6 @@
   }
 }
 
-/* ---------- Popular games, before a search ---------- */
-.discover-popular-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 24px;
-  padding-bottom: 16px;
-  margin-bottom: 28px;
-  border-bottom: 1px solid var(--surface-border);
-}
-
-.discover-popular-header h2 {
-  font-size: 26px;
-}
-
-.discover-popular-header p {
-  font-size: 14px;
-  color: var(--muted);
-}
-
 /* ---------- Search result pages ---------- */
 .pagination {
   display: flex;

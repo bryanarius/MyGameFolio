@@ -1,9 +1,9 @@
-import { GENRE_OPTIONS, PLATFORM_OPTIONS, type DiscoverFilters, type Platform } from '../lib/discoverFilters'
+import { GENRE_OPTIONS, NO_CHOICES, PLATFORM_OPTIONS, type FilterChoices, type Platform } from '../lib/discoverFilters'
 import './DiscoverFiltersPanel.css'
 
 interface DiscoverFiltersPanelProps {
-  filters: DiscoverFilters
-  onChange: (filters: DiscoverFilters) => void
+  filters: FilterChoices
+  onChange: (filters: FilterChoices) => void
 }
 
 // The Filters sidebar: one genre (radio buttons) and any number of platforms
@@ -28,7 +28,7 @@ export function DiscoverFiltersPanel({ filters, onChange }: DiscoverFiltersPanel
         {/* Only there when there's something to reset. The sort is left alone:
             it's next to the search box, not part of this panel. */}
         {hasChoices && (
-          <button type="button" onClick={() => onChange({ ...filters, genre: null, platforms: [] })}>
+          <button type="button" onClick={() => onChange(NO_CHOICES)}>
             Reset
           </button>
         )}

@@ -22,6 +22,7 @@ export const PLATFORM_OPTIONS = [
 
 export const SORT_OPTIONS = [
   { value: 'relevance', label: 'Best match' },
+  { value: 'trending', label: 'Trending' },
   { value: 'popular', label: 'Most popular' },
   { value: 'newest', label: 'Newest' },
   { value: 'rated', label: 'Highest rated' },
@@ -40,6 +41,19 @@ export interface DiscoverFilters {
 }
 
 export const NO_FILTERS: DiscoverFilters = { genre: null, platforms: [], sort: 'relevance' }
+
+// The sidebar's part of the filters. The sort is chosen separately, next to the
+// search box, because its default depends on whether anything is typed.
+export type FilterChoices = Pick<DiscoverFilters, 'genre' | 'platforms'>
+export const NO_CHOICES: FilterChoices = { genre: null, platforms: [] }
+
+// What the list is sorted by when the visitor hasn't picked a sort (null): the
+// best match for the search text, or trending when there's no text. "Best match"
+// means nothing without text, so it becomes trending too.
+export function sortFor(chosen: Sort | null, hasText: boolean): Sort {
+  if (hasText) return chosen ?? 'relevance'
+  return chosen === null || chosen === 'relevance' ? 'trending' : chosen
+}
 
 // Any choice that changes the list. With one of these, the page browses even
 // with nothing typed.

@@ -25,17 +25,19 @@ const hades: Game = {
 }
 
 // fetchMock answers the searches, which is what most tests check. The page also
-// asks for popular games when it opens; that request gets its own answer here,
-// so it doesn't use up, or get counted among, a test's search answers.
+// browses trending games as soon as it opens, before anything is chosen; that
+// request gets its own answer here, so it doesn't use up, or get counted among,
+// a test's search answers.
+const DEFAULT_BROWSE = '/api/games/search?page=1&sort=trending'
 const fetchMock = vi.fn<typeof fetch>()
-const trendingMock = vi.fn<typeof fetch>()
+const browseMock = vi.fn<typeof fetch>()
 const found = (...games: Game[]) => Response.json({ games })
 
 beforeEach(() => {
   fetchMock.mockReset()
-  trendingMock.mockReset().mockImplementation(async () => found(hades))
+  browseMock.mockReset().mockImplementation(async () => found(hades))
   vi.stubGlobal('fetch', ((input, init) =>
-    String(input).startsWith('/api/games/trending') ? trendingMock(input, init) : fetchMock(input, init)) as typeof fetch)
+    String(input) === DEFAULT_BROWSE ? browseMock(input, init) : fetchMock(input, init)) as typeof fetch)
 })
 
 afterEach(() => {
@@ -57,24 +59,55 @@ const resultTitles = async () =>
     .map((heading) => heading.textContent)
 
 describe('DiscoverPage', () => {
-  it('shows popular games before a search, and again once the search is cleared', async () => {
+  it('opens on trending games, sorted by Trending, and goes back to them when the search is cleared', async () => {
     fetchMock.mockResolvedValue(found(celeste))
     const { user, input } = setup()
 
-    const popular = await screen.findByRole('list', { name: 'Popular games' })
-    expect(within(popular).getByRole('heading', { name: 'Hades' })).toBeInTheDocument()
+    expect(await resultTitles()).toEqual(['Hades'])
+    expect(screen.getByLabelText('Sort by')).toHaveDisplayValue('Trending')
 
     await user.type(input, 'celeste')
     expect(await resultTitles()).toEqual(['Celeste'])
-    expect(screen.queryByRole('list', { name: 'Popular games' })).not.toBeInTheDocument()
 
     await user.clear(input)
-    expect(screen.getByRole('list', { name: 'Popular games' })).toBeInTheDocument()
-    // Shown again from the first answer, without asking the server a second time.
-    expect(trendingMock).toHaveBeenCalledTimes(1)
+    expect(await resultTitles()).toEqual(['Hades'])
   })
 
-  it('browses with a genre chosen and nothing typed, then goes back to popular games on Reset', async () => {
+  it('sorts a search by best match, and only offers Best match while something is typed', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user, input } = setup()
+    const sort = screen.getByLabelText('Sort by')
+    expect(within(sort).queryByRole('option', { name: 'Best match' })).not.toBeInTheDocument()
+
+    await user.type(input, 'celeste')
+
+    expect(sort).toHaveDisplayValue('Best match')
+    await user.clear(input)
+    expect(sort).toHaveDisplayValue('Trending')
+  })
+
+  it('keeps a sort the visitor picked, whether or not anything is typed', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user, input } = setup()
+
+    await user.selectOptions(screen.getByLabelText('Sort by'), 'Most popular')
+    await resultTitles()
+    expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?page=1&sort=popular')
+
+    await user.type(input, 'celeste')
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?q=celeste&page=1&sort=popular'),
+    )
+  })
+
+  it('says "the top 200" when the server returns as many results as it can', async () => {
+    browseMock.mockResolvedValueOnce(Response.json({ games: [hades], page: 1, totalPages: 10, totalResults: 200 }))
+    setup()
+
+    expect(await screen.findByText('Showing 1–1 of the top 200 games')).toBeInTheDocument()
+  })
+
+  it('browses with a genre chosen and nothing typed, then goes back to all games on Reset', async () => {
     fetchMock.mockResolvedValue(found(celeste))
     const { user } = setup()
     const filters = screen.getByRole('complementary', { name: 'Filters' })
@@ -82,10 +115,10 @@ describe('DiscoverPage', () => {
     await user.click(within(filters).getByRole('radio', { name: 'Horror' }))
 
     expect(await resultTitles()).toEqual(['Celeste'])
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/games/search?page=1&genre=horror')
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/games/search?page=1&genre=horror&sort=trending')
 
     await user.click(within(filters).getByRole('button', { name: 'Reset' }))
-    expect(screen.getByRole('list', { name: 'Popular games' })).toBeInTheDocument()
+    expect(await resultTitles()).toEqual(['Hades'])
     expect(within(filters).getByRole('radio', { name: 'All genres' })).toBeChecked()
     expect(within(filters).queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument()
   })
@@ -115,7 +148,7 @@ describe('DiscoverPage', () => {
     await user.click(within(filters).getByRole('checkbox', { name: 'PC' }))
 
     await vi.waitFor(() =>
-      expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?page=1&platform=switch'),
+      expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?page=1&platform=switch&sort=trending'),
     )
   })
 
@@ -133,15 +166,15 @@ describe('DiscoverPage', () => {
     )
   })
 
-  it('offers to try again when popular games fail to load', async () => {
-    trendingMock.mockResolvedValueOnce(Response.json({ error: 'IGDB is down' }, { status: 502 }))
+  it('offers to try again when the first games fail to load', async () => {
+    browseMock.mockResolvedValueOnce(Response.json({ error: 'IGDB is down' }, { status: 502 }))
     const { user } = setup()
 
     const alert = await screen.findByRole('alert')
     await user.click(within(alert).getByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByRole('list', { name: 'Popular games' })).toBeInTheDocument()
-    expect(trendingMock).toHaveBeenCalledTimes(2)
+    expect(await resultTitles()).toEqual(['Hades'])
+    expect(browseMock).toHaveBeenCalledTimes(2)
   })
 
   it('searches once after typing stops, then shows the results', async () => {
@@ -163,8 +196,9 @@ describe('DiscoverPage', () => {
     await user.type(input, 'c')
     await new Promise((resolve) => setTimeout(resolve, 400))
 
+    // Still the trending games it opened with: no new request.
     expect(fetchMock).not.toHaveBeenCalled()
-    expect(screen.getByRole('status')).toHaveTextContent('Results update as you type.')
+    expect(await resultTitles()).toEqual(['Hades'])
   })
 
   it('cancels an old search, so a slow answer cannot replace a newer one', async () => {
