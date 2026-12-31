@@ -1,0 +1,90 @@
+.discover-filters {
+  align-self: start;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 16px;
+}
+
+.discover-filters-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.discover-filters-header h2 {
+  font-size: 20px;
+}
+
+.discover-filters-header button {
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.discover-filters-header button:hover {
+  text-decoration: underline;
+}
+
+.discover-filters fieldset {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 18px 0 16px;
+  border: 0;
+}
+
+.discover-filters fieldset + fieldset {
+  border-top: 1px solid var(--surface-border);
+}
+
+.discover-filters legend {
+  float: left; /* lets the legend sit inside the grid like a normal row */
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.discover-filters label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.discover-filters label:hover {
+  background: rgb(255 255 255 / 0.04);
+}
+
+/* The chosen genre gets the mockup's highlighted row. */
+.discover-filters label:has(input[type='radio']:checked) {
+  font-weight: 700;
+  color: var(--text-strong);
+  background: rgb(79 217 199 / 0.12);
+}
+
+/* Native radios and checkboxes, coloured to match: they keep working with the
+   keyboard and screen readers without any extra code. */
+.discover-filters input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}

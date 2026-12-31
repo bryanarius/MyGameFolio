@@ -1,3 +1,4 @@
+import type { DiscoverFilters } from '../lib/discoverFilters'
 import type { Game, GameInfo } from '../types/collection'
 
 const SEARCH_UNREACHABLE = 'Couldn’t reach game search. Check your connection and try again.'
@@ -34,8 +35,20 @@ export interface SearchPage {
 }
 
 // Asks our own server, which talks to IGDB. Passing a signal lets the caller cancel.
-export async function searchGames(query: string, page: number, signal: AbortSignal): Promise<SearchPage> {
-  const params = new URLSearchParams({ q: query, page: String(page) })
+// With no query, the server browses every game that matches the filters. Only
+// the choices that differ from the defaults go in the URL.
+export async function searchGames(
+  query: string,
+  page: number,
+  signal: AbortSignal,
+  { genre, platforms, sort }: DiscoverFilters = { genre: null, platforms: [], sort: 'relevance' },
+): Promise<SearchPage> {
+  const params = new URLSearchParams()
+  if (query) params.set('q', query)
+  params.set('page', String(page))
+  if (genre) params.set('genre', genre)
+  if (platforms.length > 0) params.set('platform', platforms.join(','))
+  if (sort !== 'relevance') params.set('sort', sort)
   const { response, body } = await getJson<SearchPage>(`/api/games/search?${params}`, SEARCH_UNREACHABLE, signal)
   if (!response.ok || !body.games) throw new Error(body.error ?? SEARCH_UNREACHABLE)
   return {

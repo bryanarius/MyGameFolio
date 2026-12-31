@@ -74,6 +74,65 @@ describe('DiscoverPage', () => {
     expect(trendingMock).toHaveBeenCalledTimes(1)
   })
 
+  it('browses with a genre chosen and nothing typed, then goes back to popular games on Reset', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user } = setup()
+    const filters = screen.getByRole('complementary', { name: 'Filters' })
+
+    await user.click(within(filters).getByRole('radio', { name: 'Horror' }))
+
+    expect(await resultTitles()).toEqual(['Celeste'])
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/games/search?page=1&genre=horror')
+
+    await user.click(within(filters).getByRole('button', { name: 'Reset' }))
+    expect(screen.getByRole('list', { name: 'Popular games' })).toBeInTheDocument()
+    expect(within(filters).getByRole('radio', { name: 'All genres' })).toBeChecked()
+    expect(within(filters).queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument()
+  })
+
+  it('sends the search with every platform ticked and the sort chosen', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user, input } = setup()
+    const filters = screen.getByRole('complementary', { name: 'Filters' })
+
+    await user.click(within(filters).getByRole('checkbox', { name: 'PlayStation 5' }))
+    await user.click(within(filters).getByRole('checkbox', { name: 'PC' }))
+    await user.selectOptions(screen.getByLabelText('Sort by'), 'Newest')
+    await user.type(input, 'celeste')
+    await resultTitles()
+
+    expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?q=celeste&page=1&platform=ps5%2Cpc&sort=newest')
+  })
+
+  it('unticking a platform takes it out of the search', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user } = setup()
+    const filters = screen.getByRole('complementary', { name: 'Filters' })
+
+    await user.click(within(filters).getByRole('checkbox', { name: 'PC' }))
+    await user.click(within(filters).getByRole('checkbox', { name: 'Nintendo Switch' }))
+    await resultTitles()
+    await user.click(within(filters).getByRole('checkbox', { name: 'PC' }))
+
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?page=1&platform=switch'),
+    )
+  })
+
+  it('starts again on page 1 when a filter changes', async () => {
+    fetchMock.mockResolvedValue(Response.json({ games: [celeste], page: 2, totalPages: 3, totalResults: 41 }))
+    const { user, input } = setup()
+
+    await user.type(input, 'celeste')
+    await user.click(await screen.findByRole('button', { name: 'Next →' }))
+    await vi.waitFor(() => expect(fetchMock.mock.lastCall?.[0]).toContain('page=2'))
+
+    await user.click(within(screen.getByRole('complementary', { name: 'Filters' })).getByRole('radio', { name: 'RPG' }))
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?q=celeste&page=1&genre=rpg'),
+    )
+  })
+
   it('offers to try again when popular games fail to load', async () => {
     trendingMock.mockResolvedValueOnce(Response.json({ error: 'IGDB is down' }, { status: 502 }))
     const { user } = setup()
@@ -148,7 +207,7 @@ describe('DiscoverPage', () => {
 
     await user.type(input, 'zzqqxx')
 
-    expect(await screen.findByText('No games found. Try a different title.')).toBeInTheDocument()
+    expect(await screen.findByText('No games found. Try a different title or fewer filters.')).toBeInTheDocument()
   })
 
   it('shows the server’s error message, and Try again repeats the search', async () => {
