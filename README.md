@@ -4,7 +4,7 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-> 🚧 **Status:** Version 1 in progress at [mygamefolio.com](https://mygamefolio.com). Sign up to keep your own collection, saved in PostgreSQL: search real games through the Express API and IGDB, add them, rate them, track their status, and see what your ratings say about your taste on the Gaming DNA page. Visitors who aren't signed in can try everything on a sample collection. Every game has its own details page, with screenshots and videos, and an Edit Game modal saves status, rating, and personal notes together. Next: the last Version 1 checks, then the AI layer. See the [roadmap](#roadmap).
+> ✅ **Status:** Version 1 is complete and live at [mygamefolio.com](https://mygamefolio.com). Sign up to keep your own collection, saved in PostgreSQL: search real games through the Express API and IGDB, add them, rate them, track their status, and see what your ratings say about your taste on the Gaming DNA page. Visitors who aren't signed in can try everything on a sample collection. Every game has its own details page, with screenshots and videos, and an Edit Game modal saves status, rating, and personal notes together. Next: the AI layer (Version 2). See the [roadmap](#roadmap).
 >
 > **Version 1** is the foundation: a game collection, preference analytics, user accounts with PostgreSQL, and IGDB search through an Express API, deployed with a live link. **Version 2** adds the AI layer: LLM recommendations, tool calling, and streaming.
 
@@ -342,7 +342,7 @@ The browser only talks to the site, which passes `/api` requests to the Express 
 <details>
 <summary><strong>View the database design (ERD)</strong></summary>
 
-The PostgreSQL schema is normalized for the Version 1 features: one shared `games` table cached from IGDB, genres and platforms in their own tables, and one collection entry per user and game, with checks for the five play statuses and 1–10 ratings.
+The PostgreSQL schema is normalized for the Version 1 features: one shared `games` table cached from IGDB, genres and platforms in their own tables, and one collection entry per user and game, with checks for the five play statuses and 1–10 ratings, plus a sessions table that stores only a hash of each login token.
 
 ![MyGameFolio ERD](docs/architecture/mygamefolio-erd.svg)
 
@@ -425,7 +425,7 @@ The full step-by-step checklist is in [docs/planning/roadmap.md](docs/planning/r
 
 Version 1 comes first because the AI depends on it: the LLM API key has to stay on a server, and Version 1 is where the server gets built.
 
-## 🚧 Version 1: Foundation
+## ✅ Version 1: Foundation
 
 ### ✅ Phase 0: Planning and Design
 
@@ -456,7 +456,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Search with loading, error, and cancellation handling
 - [x] Deploy Version 1 with a live link
 
-### 🚧 Designed Pages
+### ✅ Designed Pages
 
 - [x] Landing page for visitors who aren't signed in
 - [x] Retired status for games with no ending
@@ -465,6 +465,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Discover with filters, sort, and a cover grid
 - [x] Edit Game modal, with notes
 - [x] Every page laid out for phones (390 px)
+- [x] Architecture diagram and ERD redrawn to match what's built
 
 ## Version 2: AI Layer
 

@@ -1,6 +1,6 @@
 # Version 1 Data Model (M3)
 
-The PostgreSQL schema for Version 1, created by [001_create_users_and_collections.sql](../../server/migrations/001_create_users_and_collections.sql).
+The PostgreSQL schema for Version 1, created by the migrations in [server/migrations/](../../server/migrations/): `001` makes the tables, `002` adds `sessions`, and `003` adds the Retired status. The [ERD](mygamefolio-erd.svg) draws the same tables.
 
 ## Tables
 
@@ -11,6 +11,15 @@ The PostgreSQL schema for Version 1, created by [001_create_users_and_collection
 - `display_name` is what the header shows. It doesn't have to be unique; email is what identifies an account.
 - Emails are unique without caring about capitals, through a unique index on `lower(email)`.
 - Only the password hash is stored, never the password.
+
+### sessions
+
+`token_hash TEXT PK`, `user_id UUID FK → users ON DELETE CASCADE`, `expires_at TIMESTAMPTZ NOT NULL`, `created_at TIMESTAMPTZ`.
+
+- One row per login. The browser's HttpOnly cookie holds a random token; this table holds only its SHA-256 hash, so someone who reads the database can't log in with what they find.
+- Deleting an account deletes its sessions, which logs it out everywhere.
+- An index on `user_id` makes "every session for this user" fast.
+- Why sessions instead of JWTs is in [decisions.md](decisions.md).
 
 ### games
 

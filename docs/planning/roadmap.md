@@ -77,7 +77,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Rank results by exact title match, then popularity (IGDB ranks by text match only), and page through them 20 at a time
 
 **Ship it**
-- [ ] Update the architecture diagram to match what was built (`docs/architecture/`)
+- [x] Update the architecture diagram to match what was built (`docs/architecture/`)
 - [x] Add `DATABASE_URL` (the main Neon branch) to the server's environment in Render, then run the migrations against it
 - [x] Deploy Version 1: client, server, and database, with credentials set as environment variables on the host
 - [x] Add the live link to the README

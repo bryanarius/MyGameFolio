@@ -46,14 +46,14 @@ flowchart TB
 
 ![MyGameFolio ERD](mygamefolio-erd.svg)
 
-The schema is normalized for the Version 1 features: one shared `games` table cached from IGDB, with genres and platforms in their own tables, and one `collection_entries` row per user and game. Reviews, a wishlist, and AI tables are deliberately left out of Version 1. See [data-model.md](data-model.md) for the tables and constraints, and [decisions.md](decisions.md) for what's decided and what's still open.
+The schema as built by migrations 001–003. It's normalized: one shared `games` table cached from IGDB, with genres and platforms in their own tables, one `collection_entries` row per user and game, and a `sessions` table that stores only a hash of each login's cookie token. Each line runs from a primary key to the foreign key that points at it, with the crow's foot on the "many" side. The dashed line is the two-column foreign key that makes the played-on platform one the game is actually on. Reviews, a wishlist, and AI tables are deliberately left out of Version 1. See [data-model.md](data-model.md) for the tables and constraints, and [decisions.md](decisions.md) for what's decided and what's still open.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `mygamefolio-system.svg` / `.png` | System architecture diagram (Version 1, as built) |
-| `mygamefolio-erd.svg` | Database ERD |
+| `mygamefolio-erd.svg` / `.png` | Database ERD (as built) |
 | `*.dot` | Editable Graphviz source for both diagrams |
 | `data-model.md` | Tables, columns, constraints, and relationships |
 | `decisions.md` | Decided, proposed, and still-open architecture choices |
