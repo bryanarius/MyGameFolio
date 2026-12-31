@@ -100,6 +100,19 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 - [x] Header (folds into a menu), My Collection, and Discover laid out for phones ([design](../design/high-fi/26-discover-mobile.png))
 - [x] Check the remaining pages at phone width (390 px): Gaming DNA and sign-in and sign-up (the landing and game details pages were checked as they were built). Form fields are at least 16px on touch screens, so iPhone Safari doesn't zoom in when one is tapped
 
+## Profile Page (after the items above, before Version 2)
+
+A page at `/profile`, reached from the account button in the header, where a signed-in user sees their collection at a glance and manages their account. Designed in Figma (V2 · Backlit page, Profile section).
+
+- [ ] `GET /api/auth/me` also returns `createdAt`, for "Joined December 2026"
+- [ ] `PATCH /api/auth/me` changes the display name, with the same rules as sign-up (trimmed, 1–50 characters) and `updated_at` set
+- [ ] `POST /api/auth/password` changes the password: checks the current password first, applies the 8-character minimum, stores a new hash, and signs out the user's other sessions so a stolen session stops working
+- [ ] `DELETE /api/auth/me` deletes the account after checking the password again. The database removes the collection and sessions with it (`ON DELETE CASCADE` in migrations 001 and 002), then the cookie is cleared
+- [ ] Profile page: banner from the user's own covers, name and join date, a collection summary (games, average rating, playing now, top-rated covers), and account settings (display name, email shown read-only, change password, sign out, delete account)
+- [ ] Delete account asks for confirmation in a `<dialog>` with the password, and says plainly what will be removed
+- [ ] Route tests for each change (wrong current password, other sessions ended, rows gone after delete) and page tests for the forms
+- [ ] Changing the email waits for Verify Emails below, since a new address must be verified before it can be used to sign in
+
 ## Verify Emails (after the items above, before Version 2)
 The sign-up form already checks an email's format. Verifying proves the address is real and belongs to the person signing up.
 - [ ] An email service with a free tier (Resend or Postmark), sending from the mygamefolio.com domain: SPF and DKIM records added in Porkbun's DNS, so messages don't land in spam. The API key goes in Render, never in git
