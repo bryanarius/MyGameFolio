@@ -10,7 +10,7 @@ import {
   type PlatformFilter,
   type SearchOptions,
 } from './filters.ts'
-import type { FindGame, GameDetails, GameInfo, SearchGames, TrendingGames } from './types.ts'
+import type { BrowseGames, FindGame, Game, GameDetails, GameInfo, SearchGames, TrendingGames } from './types.ts'
 
 const MIN_LENGTH = 2
 const MAX_LENGTH = 100
@@ -93,15 +93,22 @@ function toGameInfo(details: GameDetails): GameInfo {
   }
 }
 
+// What every page of results looks like to the client.
+function pageOf(games: Game[], page: number, total: number) {
+  // At least 1, so "page 1 of 1" still makes sense when nothing was found.
+  return { games, page, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)), totalResults: total }
+}
+
 interface GamesRouterDependencies {
   searchGames: SearchGames
+  browseGames: BrowseGames
   findGame: FindGame
   trendingGames: TrendingGames
 }
 
 // The router is handed its IGDB functions instead of importing IGDB itself,
 // so tests can pass in fake ones.
-export function createGamesRouter({ searchGames, findGame, trendingGames }: GamesRouterDependencies) {
+export function createGamesRouter({ searchGames, browseGames, findGame, trendingGames }: GamesRouterDependencies) {
   const router = Router()
 
   router.get('/trending', async (_req, res) => {
@@ -121,18 +128,23 @@ export function createGamesRouter({ searchGames, findGame, trendingGames }: Game
       sort: parseSort(req.query.sort, query),
     }
     const page = parsePage(req.query.page)
-    const results = await searchGames(options)
-
     // Offset pagination: page 1 is results 0–19, page 2 is 20–39, and so on.
     // A page past the end just comes back empty.
     const start = (page - 1) * PAGE_SIZE
-    res.json({
-      games: results.slice(start, start + PAGE_SIZE),
-      page,
-      // At least 1, so "page 1 of 1" still makes sense when nothing was found.
-      totalPages: Math.max(1, Math.ceil(results.length / PAGE_SIZE)),
-      totalResults: results.length,
-    })
+
+    // No text: browse. IGDB pages it, so it can go as deep as IGDB has games.
+    if (!query) {
+      const { genre, platforms, sort } = options
+      const { games, total } = await browseGames({ genre, platforms, sort }, { offset: start, limit: PAGE_SIZE })
+      // The same for every visitor, so browsers may reuse a page for 10 minutes.
+      res.set('Cache-Control', 'public, max-age=600')
+      return res.json(pageOf(games, page, total))
+    }
+
+    // Text: search. The ranking needs every match at once (see SEARCH_POOL), so
+    // the whole list comes back and this splits it into pages.
+    const results = await searchGames(options)
+    res.json(pageOf(results.slice(start, start + PAGE_SIZE), page, results.length))
   })
 
   // Last, so "/search" and "/trending" above are matched as themselves, not as ids.

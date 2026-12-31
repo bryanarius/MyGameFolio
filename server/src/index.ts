@@ -24,7 +24,13 @@ const db: Database = {
   },
 }
 
-createApp({ searchGames: igdb.searchGames, findGame: igdb.findGame, trendingGames: igdb.trendingGames, db }).listen(port, (error) => {
+createApp({
+  searchGames: igdb.searchGames,
+  browseGames: igdb.browseGames,
+  findGame: igdb.findGame,
+  trendingGames: igdb.trendingGames,
+  db,
+}).listen(port, (error) => {
   if (error) throw error
   console.log(`Server listening on http://localhost:${port}`)
 })

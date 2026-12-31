@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { createIgdbClient, rankResults, sortResults, type IgdbGame } from './client.ts'
-import type { SearchOptions } from '../games/filters.ts'
+import type { BrowseOptions, SearchOptions } from '../games/filters.ts'
 
 const HOUR = 3600
 
@@ -8,7 +8,7 @@ const HOUR = 3600
 function setup(gamesResponses: (() => Response)[] = []) {
   let time = 0
   let tokensIssued = 0
-  const gameRequests: { body: string; token: string | null }[] = []
+  const gameRequests: { url: string; body: string; token: string | null }[] = []
   const tokenBodies: string[] = []
 
   const fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -18,9 +18,12 @@ function setup(gamesResponses: (() => Response)[] = []) {
       return Response.json({ access_token: `token-${tokensIssued}`, expires_in: HOUR })
     }
     gameRequests.push({
+      url: String(input),
       body: String(init?.body),
       token: new Headers(init?.headers).get('Authorization'),
     })
+    // The count endpoint answers { count }; the games endpoint, a list.
+    if (String(input).endsWith('/count')) return Response.json({ count: 1234 })
     return (gamesResponses.shift() ?? (() => Response.json([])))()
   })
 
@@ -30,6 +33,9 @@ function setup(gamesResponses: (() => Response)[] = []) {
     // A plain search by default; a test can add filters or a sort.
     search: (query: string, options: Partial<SearchOptions> = {}) =>
       client.searchGames({ query, genre: null, platforms: [], sort: 'relevance', ...options }),
+    // Browsing with no filters and the default sort, unless a test says otherwise.
+    browse: (options: Partial<BrowseOptions> = {}, page = { offset: 0, limit: 20 }) =>
+      client.browseGames({ genre: null, platforms: [], sort: 'trending', ...options }, page),
     findGame: client.findGame,
     trending: client.trendingGames,
     fetch,
@@ -99,37 +105,6 @@ describe('searchGames', () => {
     expect(gameRequests[0]?.body).toContain('& themes = (19) & platforms = (167,6);')
   })
 
-  it('browses without search text: IGDB sorts, and only games with a cover and ratings count', async () => {
-    const { search, gameRequests } = setup()
-
-    await search('', { genre: 'rpg', sort: 'popular' })
-
-    const body = gameRequests[0]?.body
-    expect(body).not.toContain('search "')
-    expect(body).toContain('& genres = (12) & cover != null & total_rating_count != null;')
-    expect(body).toContain('sort total_rating_count desc;')
-  })
-
-  it('browses trending games: released this past year and already out, most rated first', async () => {
-    const { search, gameRequests } = setup()
-
-    await search('', { sort: 'trending' })
-
-    expect(gameRequests[0]?.body).toMatch(
-      /first_release_date >= -?\d+ & first_release_date <= \d+; sort total_rating_count desc;/,
-    )
-  })
-
-  it('browses the newest games that are already out, and the best rated with enough ratings', async () => {
-    const { search, gameRequests } = setup()
-
-    await search('', { sort: 'newest' })
-    await search('', { sort: 'rated' })
-
-    expect(gameRequests[0]?.body).toMatch(/first_release_date <= \d+; sort first_release_date desc;/)
-    expect(gameRequests[1]?.body).toMatch(/total_rating_count >= 100; sort total_rating desc;/)
-  })
-
   it('reuses its token until shortly before it expires', async () => {
     const { search, tokensIssued, passSeconds } = setup()
 
@@ -190,6 +165,48 @@ describe('searchGames', () => {
 
     expect(tokenBodies[0]).toContain('client_secret=secret')
     expect(fetch.mock.calls.every(([url]) => !String(url).includes('secret'))).toBe(true)
+  })
+})
+
+describe('browseGames', () => {
+  it('asks IGDB for one page and the total at once, with the same filters', async () => {
+    const { browse, gameRequests } = setup([() => Response.json([{ id: 7, name: 'Elden Ring' }])])
+
+    const result = await browse({ genre: 'rpg', sort: 'popular' }, { offset: 40, limit: 20 })
+
+    expect(result).toEqual({
+      games: [{ igdbId: 7, title: 'Elden Ring', coverUrl: null, releaseYear: null, genres: [], platforms: [] }],
+      total: 1234,
+    })
+    const [page, count] = gameRequests
+    expect(page?.url).toBe('https://api.igdb.com/v4/games')
+    expect(page?.body).not.toContain('search "')
+    expect(page?.body).toContain('& genres = (12) & cover != null & total_rating_count != null;')
+    expect(page?.body).toContain('sort total_rating_count desc; limit 20; offset 40;')
+    // The count gets exactly the same where clause, so the total matches the pages.
+    expect(count?.url).toBe('https://api.igdb.com/v4/games/count')
+    expect(page?.body).toContain(count?.body)
+  })
+
+  it('browses trending games: released this past year and already out', async () => {
+    const { browse, gameRequests } = setup()
+
+    await browse({ sort: 'trending' })
+
+    expect(gameRequests[0]?.body).toMatch(
+      /first_release_date >= -?\d+ & first_release_date <= \d+; sort total_rating_count desc;/,
+    )
+  })
+
+  it('browses the newest games that are already out, and the best rated with enough ratings', async () => {
+    const { browse, gameRequests } = setup()
+
+    await browse({ sort: 'newest' })
+    await browse({ sort: 'rated' })
+
+    const pages = gameRequests.filter((request) => !request.url.endsWith('/count'))
+    expect(pages[0]?.body).toMatch(/first_release_date <= \d+; sort first_release_date desc;/)
+    expect(pages[1]?.body).toMatch(/total_rating_count >= 100; sort total_rating desc;/)
   })
 })
 

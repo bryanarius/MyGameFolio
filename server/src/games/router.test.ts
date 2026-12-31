@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest'
 import request from 'supertest'
 import { AppError } from '../errors.ts'
 import { testApp } from '../test/testApp.ts'
-import type { Game, GameDetails, SearchGames } from './types.ts'
+import type { BrowseGames, Game, GameDetails, SearchGames } from './types.ts'
 
 const celeste: Game = {
   igdbId: 26226,
@@ -13,9 +13,10 @@ const celeste: Game = {
   platforms: ['Switch'],
 }
 
-function setup(search: SearchGames = async () => [celeste]) {
+function setup(search: SearchGames = async () => [celeste], browse: BrowseGames = async () => ({ games: [celeste], total: 1 })) {
   const searchGames = vi.fn(search)
-  return { searchGames, app: testApp({ searchGames }) }
+  const browseGames = vi.fn(browse)
+  return { searchGames, browseGames, app: testApp({ searchGames, browseGames }) }
 }
 
 afterEach(() => {
@@ -45,17 +46,29 @@ describe('GET /api/games/search', () => {
   })
 
   it('browses without search text, trending first unless another sort is asked for', async () => {
-    const { app, searchGames } = setup()
+    const { app, searchGames, browseGames } = setup()
 
     await request(app).get('/api/games/search?genre=rpg')
     await request(app).get('/api/games/search?sort=relevance')
     await request(app).get('/api/games/search?sort=rated')
 
-    expect(searchGames.mock.calls.map(([options]) => options)).toEqual([
-      { query: '', genre: 'rpg', platforms: [], sort: 'trending' },
-      { query: '', genre: null, platforms: [], sort: 'trending' },
-      { query: '', genre: null, platforms: [], sort: 'rated' },
+    expect(browseGames.mock.calls.map(([options]) => options)).toEqual([
+      { genre: 'rpg', platforms: [], sort: 'trending' },
+      { genre: null, platforms: [], sort: 'trending' },
+      { genre: null, platforms: [], sort: 'rated' },
     ])
+    expect(searchGames).not.toHaveBeenCalled()
+  })
+
+  it('asks IGDB for just the page wanted when browsing, and works out the pages from its total', async () => {
+    const { app, browseGames } = setup(undefined, async () => ({ games: [celeste], total: 4312 }))
+
+    const response = await request(app).get('/api/games/search?page=3')
+
+    expect(browseGames).toHaveBeenCalledWith(expect.anything(), { offset: 40, limit: 20 })
+    expect(response.body).toEqual({ games: [celeste], page: 3, totalPages: 216, totalResults: 4312 })
+    // Browsing is the same for everyone, so browsers may keep a page for a while.
+    expect(response.headers['cache-control']).toBe('public, max-age=600')
   })
 
   it.each([

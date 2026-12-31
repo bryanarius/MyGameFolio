@@ -1,9 +1,11 @@
 import { AppError } from '../errors.ts'
-import { GENRE_FILTERS, PLATFORM_FILTERS, type SearchOptions, type SortOption } from '../games/filters.ts'
-import type { FindGame, Game, GameDetails, SearchGames, TrendingGames } from '../games/types.ts'
+import { GENRE_FILTERS, PLATFORM_FILTERS, type BrowseOptions, type SearchOptions, type SortOption } from '../games/filters.ts'
+import type { BrowseGames, FindGame, Game, GameDetails, SearchGames, TrendingGames } from '../games/types.ts'
 
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
 const GAMES_URL = 'https://api.igdb.com/v4/games'
+// The same where clause sent here answers with just how many games match: { count }.
+const COUNT_URL = 'https://api.igdb.com/v4/games/count'
 const TIMEOUT_MS = 8000
 // IGDB ranks search results by how well the text matches, not by which game
 // people mean: "mario" puts a dozen Mario & Sonic Olympics games ahead of
@@ -139,7 +141,7 @@ const LIST_FIELDS =
 // The ids come from GENRE_FILTERS and PLATFORM_FILTERS, never from the request,
 // so they're safe to put in the query text. "platforms = (167,6)" means on any
 // of those platforms; IGDB writes "on all of them" with square brackets.
-function filterConditions({ genre, platforms }: SearchOptions): string[] {
+function filterConditions({ genre, platforms }: BrowseOptions): string[] {
   const conditions: string[] = []
   if (genre) {
     const { field, id } = GENRE_FILTERS[genre]
@@ -159,24 +161,22 @@ const BROWSE_SORT: Record<SortOption, string> = {
   rated: 'total_rating desc',
 }
 
-// Two kinds of query:
-// - With search text, IGDB finds the matches and we sort them (sortResults).
-// - Without it, we're browsing: IGDB sorts, and only games with a cover and some
-//   ratings count, so the list is games people know rather than thousands of
-//   unknowns.
+// With search text, IGDB finds the matches and we sort them (sortResults).
 //
 // IGDB queries are text, with the search inside quotes. Without escaping, a quote
 // in someone's search could end the string early and change the query, the same
 // problem as SQL injection.
-function searchQuery(options: SearchOptions, nowMs: number): string {
+function searchQuery(options: SearchOptions): string {
   const where = [MAIN_GAMES, ...filterConditions(options)]
+  const escaped = options.query.replace(/[\\"]/g, '\\$&').replace(/\s+/g, ' ')
+  return [`search "${escaped}";`, LIST_FIELDS, `where ${where.join(' & ')};`, `limit ${SEARCH_POOL};`].join(' ')
+}
 
-  if (options.query) {
-    const escaped = options.query.replace(/[\\"]/g, '\\$&').replace(/\s+/g, ' ')
-    return [`search "${escaped}";`, LIST_FIELDS, `where ${where.join(' & ')};`, `limit ${SEARCH_POOL};`].join(' ')
-  }
-
-  where.push('cover != null', 'total_rating_count != null')
+// Without search text, we're browsing: only games with a cover and some ratings
+// count, so the list is games people know rather than thousands of unknowns. The
+// page query and the count query share this, so the total matches the pages.
+function browseWhere(options: BrowseOptions, nowMs: number): string {
+  const where = [MAIN_GAMES, ...filterConditions(options), 'cover != null', 'total_rating_count != null']
   const nowSeconds = Math.floor(nowMs / 1000)
   // Newest and trending mean out already: no games with only a planned date.
   if (options.sort === 'newest') where.push(`first_release_date <= ${nowSeconds}`)
@@ -184,9 +184,13 @@ function searchQuery(options: SearchOptions, nowMs: number): string {
     where.push(`first_release_date >= ${trendingSince(nowMs)}`, `first_release_date <= ${nowSeconds}`)
   }
   if (options.sort === 'rated') where.push(`total_rating_count >= ${MIN_RATINGS_FOR_RATED}`)
-  return [LIST_FIELDS, `where ${where.join(' & ')};`, `sort ${BROWSE_SORT[options.sort]};`, `limit ${SEARCH_POOL};`].join(
-    ' ',
-  )
+  return `where ${where.join(' & ')};`
+}
+
+// IGDB sorts and pages: "limit 20; offset 40;" is page 3. offset and limit come
+// from the router as whole numbers, never from the request text.
+function browseQuery(options: BrowseOptions, nowMs: number, { offset, limit }: { offset: number; limit: number }) {
+  return [LIST_FIELDS, browseWhere(options, nowMs), `sort ${BROWSE_SORT[options.sort]};`, `limit ${limit};`, `offset ${offset};`].join(' ')
 }
 
 // Biggest first; games with no value go last. sort() keeps the original order
@@ -272,6 +276,7 @@ function lookupQuery(igdbId: number): string {
 
 export interface IgdbClient {
   searchGames: SearchGames
+  browseGames: BrowseGames
   findGame: FindGame
   trendingGames: TrendingGames
 }
@@ -336,23 +341,23 @@ export function createIgdbClient({
     }
   }
 
-  async function requestGames(body: string): Promise<Response> {
-    return send(GAMES_URL, {
+  async function requestGames(url: string, body: string): Promise<Response> {
+    return send(url, {
       method: 'POST',
       headers: { 'Client-ID': clientId, Authorization: `Bearer ${await getToken()}` },
       body,
     })
   }
 
-  // Sends a query to IGDB's games endpoint. Search and lookup both go through
-  // here, so they share the token and the error handling.
-  async function queryGames(body: string): Promise<IgdbGame[]> {
-    let response = await requestGames(body)
+  // Sends a query to one of IGDB's endpoints. Every request goes through here,
+  // so they all share the token and the error handling.
+  async function queryIgdb<T>(url: string, body: string): Promise<T> {
+    let response = await requestGames(url, body)
 
     // The token was rejected early, so get a new one and try once more.
     if (response.status === 401) {
       token = null
-      response = await requestGames(body)
+      response = await requestGames(url, body)
     }
 
     if (response.status === 429) {
@@ -363,13 +368,26 @@ export function createIgdbClient({
         cause: new Error(`IGDB request failed with ${response.status}`),
       })
     }
-    return (await response.json()) as IgdbGame[]
+    return (await response.json()) as T
   }
+
+  const queryGames = (body: string) => queryIgdb<IgdbGame[]>(GAMES_URL, body)
 
   return {
     async searchGames(options) {
-      const games = await queryGames(searchQuery(options, now()))
+      const games = await queryGames(searchQuery(options))
       return sortResults(games, options, now()).map(toGame)
+    },
+
+    async browseGames(options, page) {
+      const time = now()
+      // The page and the total are separate questions to IGDB; asking both at
+      // once makes the wait as long as the slower one, not the two added up.
+      const [games, { count }] = await Promise.all([
+        queryGames(browseQuery(options, time, page)),
+        queryIgdb<{ count: number }>(COUNT_URL, browseWhere(options, time)),
+      ])
+      return { games: games.map(toGame), total: count }
     },
 
     async findGame(igdbId) {

@@ -45,6 +45,9 @@ export interface SearchOptions {
   sort: SortOption
 }
 
+// Browsing has no search text, so no query.
+export type BrowseOptions = Omit<SearchOptions, 'query'>
+
 export const isGenreFilter = (value: string): value is GenreFilter => Object.hasOwn(GENRE_FILTERS, value)
 export const isPlatformFilter = (value: string): value is PlatformFilter => Object.hasOwn(PLATFORM_FILTERS, value)
 export const isSortOption = (value: string): value is SortOption => (SORTS as readonly string[]).includes(value)

@@ -10,6 +10,7 @@ const unusedFindGame: FindGame = () => Promise.reject(new Error('This test shoul
 export function testApp(dependencies: Partial<AppDependencies> = {}) {
   return createApp({
     searchGames: async () => [],
+    browseGames: async () => ({ games: [], total: 0 }),
     findGame: unusedFindGame,
     trendingGames: async () => [],
     db: unusedDatabase,
