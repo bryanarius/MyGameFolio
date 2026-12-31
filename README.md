@@ -462,7 +462,7 @@ Version 1 comes first because the AI depends on it: the LLM API key has to stay 
 - [x] Game details page, linked from every game card
 - [x] Game screenshots and videos
 - [x] Edit Game modal, with notes
-- [ ] Every page laid out for phones (390 px)
+- [x] Every page laid out for phones (390 px)
 
 ## Version 2: AI Layer
 

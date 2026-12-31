@@ -97,7 +97,7 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 - [ ] Landing page feature sections: "Your games, your journey" and "Gaming DNA" ([designs 12–13](../design/high-fi/12-landing-your-journey.png)). "Personalized discovery" ([design 14](../design/high-fi/14-landing-discovery.png)) waits for Version 2, since it shows AI recommendations
 - [x] Retired status for games with no ending, and a completion rate that leaves them out ([decision](../architecture/decisions.md#retired-for-games-with-no-ending))
 - [x] Header (folds into a menu), My Collection, and Discover laid out for phones ([design](../design/high-fi/26-discover-mobile.png))
-- [ ] Check the remaining pages at phone width (390 px): Gaming DNA and sign-in and sign-up (the landing and game details pages were checked as they were built)
+- [x] Check the remaining pages at phone width (390 px): Gaming DNA and sign-in and sign-up (the landing and game details pages were checked as they were built). Form fields are at least 16px on touch screens, so iPhone Safari doesn't zoom in when one is tapped
 
 ## Verify Emails (after the items above, before Version 2)
 The sign-up form already checks an email's format. Verifying proves the address is real and belongs to the person signing up.
