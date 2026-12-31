@@ -1,17 +1,74 @@
+// MyGameFolio: Version 1 system architecture, as built.
+// Regenerate the SVG after editing (see README.md in this folder).
 digraph MyGameFolio {
- graph [rankdir=TB, bgcolor="white", pad="0.32", nodesep="0.38", ranksep="0.58", splines=ortho, fontname="DejaVu Sans", fontcolor="#14213A", fontsize=21, labelloc=t, label="MyGameFolio | Version 1 System Architecture"];
- node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#9AAFC3", penwidth=1.3, fillcolor="#F5F8FB", fontcolor="#192A40", margin="0.21,0.14"];
- edge [color="#668196", penwidth=1.25, arrowsize=.7];
- browser [label="PLAYER / BROWSER", fillcolor="#E8F3FD"];
- react [label=<<B>client/ | React + TypeScript + Vite</B><BR/><FONT POINT-SIZE="9">UI, routing, state, game cards, filters</FONT><BR/><FONT POINT-SIZE="9">M1 collection with sample data | M2 derived stats</FONT>>, fillcolor="#DDF7F2", color="#369989"];
- express [label=<<B>server/ | Node.js + Express + TypeScript</B><BR/><FONT POINT-SIZE="9">HTTPS JSON endpoints (M3)</FONT>>, fillcolor="#E2ECFB", color="#5485B9"];
- routes [label=<<B>Routes + Controllers (M3)</B><BR/><FONT POINT-SIZE="9">auth | collection | games | stats</FONT>>];
- services [label=<<B>Application Services (M3)</B><BR/><FONT POINT-SIZE="9">auth rules | collection ownership | IGDB mapping</FONT><BR/><FONT POINT-SIZE="9">stats can remain derived queries</FONT>>, fillcolor="#FFF2DA", color="#D2A14A"];
- repo [label=<<B>Database Queries / Repositories</B><BR/><FONT POINT-SIZE="9">parameterized SQL | per-user access | transactions</FONT>>];
- igdbservice [label=<<B>IGDB Service / Adapter</B><BR/><FONT POINT-SIZE="9">search | game detail | Twitch token (server only)</FONT>>, fillcolor="#FFF2DA", color="#D2A14A"];
- db [shape=cylinder, label=<<B>PostgreSQL (M3)</B><BR/><FONT POINT-SIZE="9">users | games | collection_entries</FONT><BR/><FONT POINT-SIZE="9">genres | platforms | join tables</FONT>>, fillcolor="#E9E5FA", color="#8573B8"];
- igdb [shape=box, style="rounded,filled", label=<<B>IGDB API</B><BR/><FONT POINT-SIZE="9">external game metadata (M3)</FONT>>, fillcolor="#E8F3FD",color="#5485B9"];
- browser -> react [label="",]; react -> express [label="HTTPS/JSON, M3", fontsize=9]; express -> routes; routes -> services;
- services -> repo; services -> igdbservice; repo -> db; igdbservice -> igdb;
- {rank=same;repo;igdbservice} {rank=same;db;igdb}
+  graph [rankdir=TB, bgcolor="white", pad="0.4", nodesep="0.45", ranksep="0.55", newrank=true,
+         fontname="Helvetica", fontcolor="#14213A", fontsize=22, labelloc=t,
+         label=<MyGameFolio | Version 1 System Architecture<BR/><FONT POINT-SIZE="12" COLOR="#5B6B7E">live at mygamefolio.com</FONT>>];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#9AAFC3", penwidth=1.3,
+         fillcolor="#F5F8FB", fontcolor="#192A40", margin="0.2,0.12"];
+  edge  [color="#668196", penwidth=1.2, arrowsize=0.7, fontname="Helvetica", fontsize=9, fontcolor="#44566B"];
+
+  // ---------- The visitor's browser ----------
+  subgraph cluster_browser {
+    label=<<B>Browser</B>>; labelloc=b; fontsize=13; style="rounded,dashed"; color="#9AAFC3";
+    react [label=<<B>React + TypeScript (Vite build)</B><BR/><FONT POINT-SIZE="9">React Router pages · hooks (useCollection, useGameSearch…)</FONT><BR/><FONT POINT-SIZE="9">lib/: filtering, sorting, stats · sample collection when signed out</FONT>>,
+           fillcolor="#DDF7F2", color="#369989"];
+    cookie [label=<<B>Session cookie</B><BR/><FONT POINT-SIZE="9">HttpOnly · SameSite=Lax · random token</FONT>>, fillcolor="#FFFFFF"];
+  }
+
+  // ---------- Render: static site ----------
+  subgraph cluster_static {
+    label=<<B>Render static site</B> · mygamefolio.com>; labelloc=b; fontsize=13; style="rounded,filled"; fillcolor="#F7FBFF"; color="#5485B9";
+    static [label=<<B>Built files from client/dist</B><BR/><FONT POINT-SIZE="9">index.html (Open Graph tags) · JS · CSS · og-image.png</FONT>>];
+    rewrite [label=<<B>Rewrite rules</B><BR/><FONT POINT-SIZE="9">/api/* → the Express API (same address, so no CORS)</FONT><BR/><FONT POINT-SIZE="9">/* → index.html (React Router handles the URL)</FONT>>,
+             fillcolor="#FFF2DA", color="#D2A14A"];
+  }
+
+  // ---------- Render: Express API ----------
+  subgraph cluster_api {
+    label=<<B>Render web service</B> · mygamefolio-api (Node.js + Express + TypeScript)>; labelloc=b; fontsize=13; style="rounded,filled"; fillcolor="#F4F7FD"; color="#5485B9";
+    middleware [label=<<B>Middleware, on every request</B><BR/><FONT POINT-SIZE="9">express.json · cookieParser · rejectCrossSite (Sec-Fetch-Site CSRF check)</FONT>>,
+                fillcolor="#E2ECFB", color="#5485B9"];
+    auth [label=<<B>/api/auth</B><BR/><FONT POINT-SIZE="9">sign-up · log-in · log-out · me</FONT><BR/><FONT POINT-SIZE="9">scrypt passwords · sessions</FONT>>];
+    collection [label=<<B>/api/collection</B><BR/><FONT POINT-SIZE="9">requireUser · list · add · edit · remove</FONT><BR/><FONT POINT-SIZE="9">only the signed-in user's games</FONT>>];
+    games [label=<<B>/api/games</B><BR/><FONT POINT-SIZE="9">search · browse (filters, sort) · trending · /:id</FONT><BR/><FONT POINT-SIZE="9">allow-listed genre, platform, sort</FONT>>];
+    igdbclient [label=<<B>IGDB client</B> (the only code that talks to IGDB)<BR/><FONT POINT-SIZE="9">Twitch token kept in memory · retry once on 401</FONT><BR/><FONT POINT-SIZE="9">search: 200-match pool, re-ranked · browse: offset + count</FONT><BR/><FONT POINT-SIZE="9">trending cached for an hour</FONT>>,
+                fillcolor="#FFF2DA", color="#D2A14A"];
+    errors [label=<<B>notFoundHandler · errorHandler</B><BR/><FONT POINT-SIZE="9">AppError → { error } with the right status</FONT>>];
+    secrets [label=<<B>Environment variables</B><BR/><FONT POINT-SIZE="9">TWITCH_CLIENT_ID · TWITCH_CLIENT_SECRET · DATABASE_URL</FONT><BR/><FONT POINT-SIZE="9">set in Render's dashboard, never in git</FONT>>,
+             shape=note, fillcolor="#FFFBEA", color="#D2A14A"];
+  }
+
+  // ---------- Outside services ----------
+  neon [shape=cylinder, label=<<B>PostgreSQL on Neon</B><BR/><FONT POINT-SIZE="9">users · sessions (SHA-256 token hashes)</FONT><BR/><FONT POINT-SIZE="9">games · genres · platforms · collection_entries</FONT><BR/><FONT POINT-SIZE="9">main branch live · development branch local</FONT>>,
+        fillcolor="#E9E5FA", color="#8573B8"];
+  twitch [label=<<B>Twitch OAuth</B><BR/><FONT POINT-SIZE="9">client-credentials token</FONT>>, fillcolor="#E8F3FD", color="#5485B9"];
+  igdb [label=<<B>IGDB API</B><BR/><FONT POINT-SIZE="9">/games · /games/count</FONT>>, fillcolor="#E8F3FD", color="#5485B9"];
+  media [label=<<B>images.igdb.com · YouTube</B><BR/><FONT POINT-SIZE="9">covers and screenshots · videos (nocookie, on play)</FONT>>, fillcolor="#E8F3FD", color="#5485B9"];
+  // Not part of a request, so no arrows: it decides when the two Render services update.
+  ci [label=<<B>GitHub Actions CI</B><BR/><FONT POINT-SIZE="9">lint · type checks · tests · build on every push</FONT><BR/><FONT POINT-SIZE="9">Render redeploys each service only after it passes</FONT>>,
+      shape=note, fillcolor="#F0F0F0", color="#9AAFC3"];
+
+  // ---------- Requests ----------
+  react -> static [label="  page load"];
+  react -> rewrite [label="  fetch /api/…\n  (cookie sent)"];
+  cookie -> react [style=dotted, arrowhead=none];
+  rewrite -> middleware [label="  HTTPS"];
+  middleware -> auth;
+  middleware -> collection;
+  middleware -> games;
+  auth -> neon [label="  parameterized SQL"];
+  collection -> neon;
+  collection -> igdbclient [label="  look up a game\n  when it's added"];
+  games -> igdbclient;
+  igdbclient -> twitch;
+  igdbclient -> igdb;
+  react -> media [style=dashed, label="  images and videos load\n  straight from these"];
+
+  // Layout hints only (no meaning): keep related boxes on the same row.
+  {rank=same; auth; collection; games}
+  {rank=same; twitch; igdb}
+  {rank=same; react; ci}
+  games -> errors [style=invis];
+  igdbclient -> secrets [style=invis];
 }

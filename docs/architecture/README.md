@@ -1,6 +1,6 @@
 # Architecture
 
-These diagrams describe the **planned** Version 1 architecture. Today only the React client is scaffolded. The server and database arrive in M3.
+How Version 1 is built and deployed, as it runs today at [mygamefolio.com](https://mygamefolio.com).
 
 ## System Architecture
 
@@ -10,19 +10,37 @@ The same flow as a Mermaid diagram, which GitHub draws directly:
 
 ```mermaid
 flowchart TB
-    U["Browser / player"] --> C["client/: React + TypeScript + Vite"]
-    C -->|"HTTPS / JSON · M3"| A["server/: Node.js + Express + TypeScript"]
-    A --> R["Routes + Controllers"]
-    R --> S["Application services"]
-    S --> D["SQL / repositories"]
-    D --> PG[(PostgreSQL)]
-    S --> I["IGDB adapter · server credentials"]
-    I --> G["IGDB API"]
+    B["Browser: React + TypeScript (Vite)"] -->|page load| S["Render static site: built files"]
+    B -->|"fetch /api/… with the session cookie"| R["Render rewrite: /api/* → API"]
+    B -.->|images and videos| M["images.igdb.com · YouTube"]
+    R --> MW["Express middleware: json · cookies · Sec-Fetch-Site check"]
+    MW --> AU["/api/auth"]
+    MW --> CO["/api/collection (requireUser)"]
+    MW --> GA["/api/games"]
+    AU --> PG[(PostgreSQL on Neon)]
+    CO --> PG
+    CO --> IG["IGDB client"]
+    GA --> IG
+    IG --> TW["Twitch OAuth"]
+    IG --> API["IGDB API"]
 ```
 
-**How a request moves:** the browser only ever talks to the Express API. Routes and controllers handle the HTTP side, services hold the rules (who owns which collection, how IGDB data maps to games), and repositories run parameterized SQL against PostgreSQL. The IGDB adapter is the only code that talks to IGDB, and it keeps the Twitch credentials and access token on the server.
+**How a request moves:**
 
-In M1–M2 the client works alone with sample data; the server side arrives in M3. Version 2's AI features aren't drawn here. See the [roadmap](../planning/roadmap.md) for what each milestone includes.
+1. **The page.** The browser loads `index.html` and the JavaScript from Render's static site. React Router then handles every URL in the browser; the site's second rewrite sends any path to `index.html`, so refreshing or sharing `/games/26226` works.
+2. **An API call.** The React app calls `/api/…` on the same address. The static site's first rewrite passes it to the Express service, so the browser only ever sees one address: no CORS setup, and the session cookie is sent automatically. It's `HttpOnly`, so JavaScript can't read it.
+3. **Middleware.** Every request goes through `express.json`, `cookieParser`, and `rejectCrossSite`, which refuses changing requests (POST, PATCH, DELETE) from other sites by checking the browser's `Sec-Fetch-Site` header.
+4. **Routes.** `/api/auth` signs people up and in (scrypt password hashes, a session row per login). `/api/collection` runs `requireUser` first and only ever touches the signed-in user's rows. `/api/games` searches, browses, and looks games up.
+5. **Data.** Routes run parameterized SQL against PostgreSQL on Neon. The **IGDB client** is the only code that talks to IGDB: it gets a Twitch token with the server's credentials, keeps it in memory, and retries once if it's rejected. Searches fetch a 200-match pool and re-rank it; browsing lets IGDB page with `offset` and `/games/count`.
+6. **Errors.** Anything a route throws reaches `errorHandler`, which turns an `AppError` into `{ error }` with the right status; unknown paths get `notFoundHandler`'s 404.
+
+**Not on the request path:**
+
+- **Images and videos** load straight from IGDB's image server and YouTube (`youtube-nocookie.com`, only when someone presses play), not through our server.
+- **Secrets** (`TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `DATABASE_URL`) are set in Render's dashboard and never committed. Local development uses `server/.env` and Neon's `development` branch; the live site uses the `main` branch.
+- **Deploys:** GitHub Actions runs lint, type checks, tests, and the build on every push, and Render redeploys each service only after that passes. Each service has its own root folder, so a push only redeploys the part that changed.
+
+**Why it's built this way:** the decisions behind the main choices (sessions over JWTs, the `Sec-Fetch-Site` check, one address through a rewrite) are in [decisions.md](decisions.md). Version 2's AI features will add routes to the same server, so the API key stays on the server too.
 
 ## Database (ERD)
 
@@ -34,15 +52,16 @@ The schema is normalized for the Version 1 features: one shared `games` table ca
 
 | File | Purpose |
 | --- | --- |
-| `mygamefolio-system.svg` / `.png` | System architecture diagram |
+| `mygamefolio-system.svg` / `.png` | System architecture diagram (Version 1, as built) |
 | `mygamefolio-erd.svg` | Database ERD |
 | `*.dot` | Editable Graphviz source for both diagrams |
 | `data-model.md` | Tables, columns, constraints, and relationships |
 | `decisions.md` | Decided, proposed, and still-open architecture choices |
 
-To regenerate a diagram after editing its `.dot` file, run Graphviz:
+To regenerate a diagram after editing its `.dot` file, run Graphviz (install it with `brew install graphviz`):
 
 ```bash
+dot -Tsvg mygamefolio-system.dot -o mygamefolio-system.svg
 dot -Tsvg mygamefolio-erd.dot -o mygamefolio-erd.svg
 ```
 
