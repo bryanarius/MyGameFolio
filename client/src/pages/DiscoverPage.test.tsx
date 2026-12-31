@@ -100,9 +100,18 @@ describe('DiscoverPage', () => {
     )
   })
 
-  it('says "the top 200" when the server returns as many results as it can', async () => {
-    browseMock.mockResolvedValueOnce(Response.json({ games: [hades], page: 1, totalPages: 10, totalResults: 200 }))
+  it('shows the full total when browsing, with thousands separators', async () => {
+    browseMock.mockResolvedValueOnce(Response.json({ games: [hades], page: 1, totalPages: 1820, totalResults: 36387 }))
     setup()
+
+    expect(await screen.findByText('Showing 1–1 of 36,387 games')).toBeInTheDocument()
+  })
+
+  it('says "the top 200" when a search returns as many matches as it can', async () => {
+    fetchMock.mockResolvedValue(Response.json({ games: [celeste], page: 1, totalPages: 10, totalResults: 200 }))
+    const { user, input } = setup()
+
+    await user.type(input, 'game')
 
     expect(await screen.findByText('Showing 1–1 of the top 200 games')).toBeInTheDocument()
   })

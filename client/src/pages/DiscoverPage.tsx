@@ -17,12 +17,13 @@ import './DiscoverPage.css'
 
 // Matches PAGE_SIZE in server/src/games/router.ts.
 const PAGE_SIZE = 20
-// The most results the server returns (SEARCH_POOL in server/src/igdb/client.ts).
-const MAX_RESULTS = 200
+// The most results a search returns (SEARCH_POOL in server/src/igdb/client.ts).
+// Browsing has no limit: IGDB pages it.
+const MAX_SEARCH_RESULTS = 200
 // Matches the server: shorter text isn't searched for.
 const MIN_LENGTH = 2
 
-function statusText(state: SearchState): string {
+function statusText(state: SearchState, isSearch: boolean): string {
   switch (state.status) {
     case 'idle':
       return 'Results update as you type.'
@@ -35,8 +36,10 @@ function statusText(state: SearchState): string {
       if (state.totalPages === 1) return `${state.totalResults} ${state.totalResults === 1 ? 'game' : 'games'} found`
       // The position of this page's first and last game among all the results.
       const first = (state.page - 1) * PAGE_SIZE + 1
-      // At the cap there are usually more matches than the server sent.
-      const total = state.totalResults >= MAX_RESULTS ? `the top ${state.totalResults}` : state.totalResults
+      // toLocaleString adds the thousands separators: 36387 becomes "36,387".
+      const count = state.totalResults.toLocaleString('en-US')
+      // A search at its cap usually has more matches than the server sent.
+      const total = isSearch && state.totalResults >= MAX_SEARCH_RESULTS ? `the top ${count}` : count
       return `Showing ${first}–${first + state.games.length - 1} of ${total} games`
     }
   }
@@ -131,7 +134,7 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
       </div>
 
       <p className="search-status" role="status" tabIndex={-1} ref={statusRef}>
-        {statusText(state)}
+        {statusText(state, hasText)}
       </p>
 
       <div className="discover-layout">
