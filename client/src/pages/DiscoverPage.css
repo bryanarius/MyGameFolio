@@ -12,7 +12,8 @@
   box-sizing: border-box;
   width: 100%;
   margin-top: 6px;
-  padding: 16px 18px;
+  /* Room on the left for the magnifier icon. */
+  padding: 16px 18px 16px 52px;
   font: inherit;
   font-size: 17px;
   font-weight: 400;
@@ -20,6 +21,40 @@
   background: var(--surface);
   border: 1px solid var(--surface-border);
   border-radius: 12px;
+}
+
+/* The magnifier: a teal ring and handle, drawn in CSS and placed over the
+   input's left padding. Decorative, so it's on the wrapper, not in the HTML. */
+.search-box {
+  position: relative;
+  display: block;
+}
+
+.search-box::before,
+.search-box::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.search-box::before {
+  top: 50%;
+  left: 20px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  transform: translateY(-60%);
+}
+
+.search-box::after {
+  top: 50%;
+  left: 33px;
+  width: 2px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 1px;
+  transform: translateY(10%) rotate(-45deg);
 }
 
 .search-field input::placeholder {
@@ -35,10 +70,24 @@
 
 .search-results {
   display: grid;
-  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 32px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (max-width: 900px) {
+  .search-results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .search-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 16px;
+  }
 }
 
 /* ---------- Search result pages ---------- */

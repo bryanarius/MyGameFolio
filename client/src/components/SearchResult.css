@@ -1,48 +1,41 @@
+/* A tall cover card, like the trending cards on the landing page: cover, title,
+   genres and year, then the Add button. */
 .search-result {
   display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 14px;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: 14px;
-}
-
-.search-result .cover {
-  flex-shrink: 0;
-  width: 72px;
-  height: 96px;
-}
-
-.search-result .cover-placeholder {
-  font-size: 22px;
-}
-
-.search-result-details {
-  flex: 1;
-  min-width: 0;
+  flex-direction: column;
 }
 
 .search-result h2 {
-  font-size: 18px;
+  margin-top: 14px;
+  font-size: 17px;
   line-height: 1.3;
 }
 
-.search-result p {
+.search-result-meta {
+  /* margin-bottom keeps a gap above the button, which margin-top: auto can't. */
+  margin: 6px 0 14px;
   font-size: 13px;
+  color: var(--muted);
 }
 
+/* margin-top: auto pushes the button to the bottom of the card, so buttons line
+   up across a row even when one title wraps onto two lines. */
 .add-button {
-  flex-shrink: 0;
-  min-width: 150px;
-  padding: 12px 18px;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 8px 16px;
   font: inherit;
+  font-size: 14px;
   font-weight: 700;
   color: var(--bg);
   background: var(--action);
   border: 1px solid transparent;
   border-radius: 10px;
   cursor: pointer;
+}
+
+.add-button:hover:not([aria-disabled='true']) {
+  background: var(--action-light);
 }
 
 .add-button[aria-disabled='true'] {
@@ -52,50 +45,18 @@
   cursor: default;
 }
 
-/* On phones a full-width Add button under every result doubled the list's
-   height. Instead each result is a small grid: the cover down the left, and
-   beside it the text with a compact button under it. grid-template-areas names
-   the cells, so the layout reads like a picture of itself. The HTML doesn't
-   change, so the reading order (title, details, button) stays the same. */
-@media (max-width: 480px) {
-  .search-result {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      'cover details'
-      'cover button';
-    align-items: start;
-    column-gap: 14px;
-    row-gap: 10px;
-    padding: 12px;
-  }
-
-  .search-result .cover-link {
-    grid-area: cover;
-  }
-
-  .search-result .cover {
-    width: 64px;
-    height: 86px;
-  }
-
-  .search-result-details {
-    grid-area: details;
-  }
-
+@media (max-width: 600px) {
   .search-result h2 {
-    font-size: 16px;
+    margin-top: 12px;
+    font-size: 15px;
   }
 
-  .search-result p {
+  .search-result-meta {
     font-size: 12px;
   }
 
   .add-button {
-    grid-area: button;
-    justify-self: start;
-    min-width: 0;
-    padding: 7px 14px;
-    font-size: 14px;
+    padding: 7px 12px;
+    font-size: 13px;
   }
 }

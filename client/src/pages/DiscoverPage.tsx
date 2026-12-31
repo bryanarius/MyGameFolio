@@ -63,14 +63,16 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
 
       <label className="search-field">
         Search by title
-        <input
-          type="search"
-          value={text}
-          onChange={(event) => handleTextChange(event.target.value)}
-          placeholder="e.g. Hollow Knight"
-          maxLength={100}
-          autoComplete="off"
-        />
+        <span className="search-box">
+          <input
+            type="search"
+            value={text}
+            onChange={(event) => handleTextChange(event.target.value)}
+            placeholder="Search games, e.g. Hollow Knight"
+            maxLength={100}
+            autoComplete="off"
+          />
+        </span>
       </label>
 
       <p className="search-status" role="status" tabIndex={-1} ref={statusRef}>

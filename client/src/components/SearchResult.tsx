@@ -12,7 +12,9 @@ interface SearchResultProps {
 export function SearchResult({ game, inCollection, onAdd }: SearchResultProps) {
   // While the server saves the game, so the button can say so and ignore extra clicks.
   const [adding, setAdding] = useState(false)
-  const details = [game.releaseYear ?? 'TBA', game.platforms.join(', ')].filter(Boolean).join(' · ')
+  // "Platform, Adventure · 2017": the first two genres and the year. Platforms
+  // are on the game's details page; a list of eleven didn't fit on a card.
+  const details = [game.genres.slice(0, 2).join(', '), game.releaseYear ?? 'TBA'].filter(Boolean).join(' · ')
   const unavailable = inCollection || adding
 
   async function handleClick() {
@@ -29,13 +31,10 @@ export function SearchResult({ game, inCollection, onAdd }: SearchResultProps) {
   return (
     <li className="search-result game-card">
       <CoverLink game={game} />
-      <div className="search-result-details">
-        <h2>
-          <TitleLink game={game} />
-        </h2>
-        <p>{details}</p>
-        {game.genres.length > 0 && <p>{game.genres.join(', ')}</p>}
-      </div>
+      <h2>
+        <TitleLink game={game} />
+      </h2>
+      <p className="search-result-meta">{details}</p>
       {/* aria-disabled instead of disabled: a disabled button would lose keyboard
           focus the moment it's pressed. */}
       <button
