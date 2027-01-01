@@ -34,6 +34,13 @@ describe('VideoPlayer', () => {
     expect(screen.getByTitle('Launch Trailer')).not.toHaveFocus()
   })
 
+  it('starts at the video it is told to', () => {
+    render(<VideoPlayer videos={[trailer, gameplay]} startPlaying startAt={1} />)
+
+    expect(screen.getByTitle('Gameplay video')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Gameplay video/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('lists the other videos only when there’s more than one', () => {
     const { rerender } = render(<VideoPlayer videos={[trailer]} />)
     expect(screen.queryByRole('list', { name: 'More videos' })).not.toBeInTheDocument()

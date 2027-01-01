@@ -5,6 +5,7 @@ import { EditGameModal } from '../components/EditGameModal'
 import { ScreenshotGallery } from '../components/ScreenshotGallery'
 import { LoadingMessage } from '../components/LoadingMessage'
 import { TrailerDialog } from '../components/TrailerDialog'
+import { VideoRow } from '../components/VideoRow'
 import { useGameInfo } from '../hooks/useGameInfo'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { STATUS_LABELS } from '../lib/playStatus'
@@ -80,7 +81,8 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
   const [adding, setAdding] = useState(false)
   // The modal and the trailer are only on the page while they're open.
   const [editing, setEditing] = useState(false)
-  const [watching, setWatching] = useState(false)
+  // Which video the player opens at, or null when it's closed.
+  const [watching, setWatching] = useState<number | null>(null)
 
   async function handleAdd() {
     if (adding) return
@@ -127,7 +129,7 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
                 {entry ? 'Edit in collection' : adding ? 'Adding…' : 'Add to collection'}
               </button>
               {game.videos.length > 0 && (
-                <button type="button" className="button-secondary" onClick={() => setWatching(true)}>
+                <button type="button" className="button-secondary" onClick={() => setWatching(0)}>
                   Play trailer
                 </button>
               )}
@@ -150,7 +152,9 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
       </section>
 
       {entry && editing && <EditGameModal entry={entry} onSave={onEditEntry} onClose={() => setEditing(false)} />}
-      {watching && <TrailerDialog videos={game.videos} title={game.title} onClose={() => setWatching(false)} />}
+      {watching !== null && (
+        <TrailerDialog videos={game.videos} title={game.title} startAt={watching} onClose={() => setWatching(null)} />
+      )}
 
       <div className="page game-body">
         <div className="game-body-main">
@@ -158,6 +162,14 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
             <section className="game-section" aria-labelledby="screenshots-title">
               <h2 id="screenshots-title">Screenshots</h2>
               <ScreenshotGallery screenshots={game.screenshots} title={game.title} />
+            </section>
+          )}
+
+          {/* With one video, Play trailer in the hero already covers it. */}
+          {game.videos.length > 1 && (
+            <section className="game-section" aria-labelledby="videos-title">
+              <h2 id="videos-title">Videos</h2>
+              <VideoRow videos={game.videos} onPlay={setWatching} />
             </section>
           )}
 

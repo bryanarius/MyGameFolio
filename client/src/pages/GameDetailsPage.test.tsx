@@ -80,7 +80,7 @@ describe('GameDetailsPage', () => {
 
     const play = await screen.findByRole('button', { name: 'Play trailer' })
     await user.click(play)
-    const dialog = within(screen.getByRole('dialog', { name: 'Celeste trailer' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Celeste videos' }))
     // Already playing: no second play button to press.
     expect(dialog.getByTitle('Launch Trailer')).toHaveAttribute(
       'src',
@@ -88,9 +88,40 @@ describe('GameDetailsPage', () => {
     )
 
     await user.click(dialog.getByRole('button', { name: 'Close' }))
-    expect(screen.queryByRole('dialog', { name: 'Celeste trailer' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Celeste videos' })).not.toBeInTheDocument()
     expect(screen.queryByTitle('Launch Trailer')).not.toBeInTheDocument()
     expect(play).toHaveFocus()
+  })
+
+  it('shows a Videos row only with two or more videos, each opening the player at that video', async () => {
+    const videos = [
+      { title: 'Launch Trailer', youtubeId: 'FqBj2IGg6Uw' },
+      { title: 'Gameplay video', youtubeId: '7XKSMt7NW6Q' },
+    ]
+    fetchMock.mockResolvedValue(Response.json({ game: { ...celeste, videos } }))
+    const user = renderAt('/games/26226')
+
+    const row = within(await screen.findByRole('region', { name: 'Videos' }))
+    const gameplay = row.getByRole('button', { name: 'Play Gameplay video' })
+    await user.click(gameplay)
+
+    const dialog = within(screen.getByRole('dialog', { name: 'Celeste videos' }))
+    expect(dialog.getByTitle('Gameplay video')).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/7XKSMt7NW6Q?autoplay=1',
+    )
+    await user.click(dialog.getByRole('button', { name: 'Close' }))
+    expect(gameplay).toHaveFocus()
+  })
+
+  it('leaves out the Videos row with only one video', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ game: { ...celeste, videos: [{ title: 'Launch Trailer', youtubeId: 'FqBj2IGg6Uw' }] } }),
+    )
+    renderAt('/games/26226')
+
+    expect(await screen.findByRole('button', { name: 'Play trailer' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Videos' })).not.toBeInTheDocument()
   })
 
   it('leaves out Play trailer when the game has no videos', async () => {

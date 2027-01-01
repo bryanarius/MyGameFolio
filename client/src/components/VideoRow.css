@@ -1,0 +1,83 @@
+/* Four to a row, like a shelf; more than four scroll sideways instead of
+   wrapping, so the section stays one row tall. Each new video gets a new
+   column (grid-auto-flow: column), a quarter of the row minus the gaps. */
+.video-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * 12px) / 4);
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+}
+
+.video-row li {
+  scroll-snap-align: start;
+}
+
+.video-row button {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--text-strong);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.video-row-thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+/* YouTube's thumbnail is 4:3 with black bars; cover crops them off. */
+.video-row-thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform 200ms ease;
+}
+
+.video-row button:hover img {
+  transform: scale(1.04);
+}
+
+/* The player's coral play circle (VideoPlayer.css), smaller to suit a thumbnail. */
+.video-row .video-play-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.video-row .video-play-icon::after {
+  border-width: 8px 0 8px 14px;
+}
+
+.video-row-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Phones: most of the screen wide, so the next one peeks in. */
+@media (max-width: 600px) {
+  .video-row {
+    grid-auto-columns: 70%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-row-thumb img {
+    transition: none;
+  }
+
+  .video-row button:hover img {
+    transform: none;
+  }
+}

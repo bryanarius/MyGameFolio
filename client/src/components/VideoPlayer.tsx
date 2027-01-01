@@ -1,24 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
+import { embedUrl, thumbnailUrl } from '../lib/youtube'
 import type { GameVideo } from '../types/collection'
 import './VideoPlayer.css'
-
-// YouTube's still image for a video. hqdefault exists for every video
-// (bigger sizes don't always), and it loads from YouTube's image server only:
-// no player, no scripts.
-const thumbnailUrl = (video: GameVideo) => `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`
-
-// youtube-nocookie.com is YouTube's privacy-enhanced mode: it doesn't set
-// tracking cookies until the visitor plays the video.
-const embedUrl = (video: GameVideo) => `https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1`
 
 // Shows a video's thumbnail with a play button, and only loads YouTube's player
 // when someone presses it. An embedded player is heavy (scripts, styles, an
 // iframe per video), so most visitors, who never press play, never pay for it.
 //
 // startPlaying skips the poster, for when someone has already asked to watch
-// (the game page's Play trailer button), so they don't have to press play twice.
-export function VideoPlayer({ videos, startPlaying = false }: { videos: GameVideo[]; startPlaying?: boolean }) {
-  const [selected, setSelected] = useState(0)
+// (the game page's Play trailer button and Videos row), so they don't have to
+// press play twice. startAt picks which video comes first.
+interface VideoPlayerProps {
+  videos: GameVideo[]
+  startPlaying?: boolean
+  startAt?: number
+}
+
+export function VideoPlayer({ videos, startPlaying = false, startAt = 0 }: VideoPlayerProps) {
+  const [selected, setSelected] = useState(startAt)
   const [playing, setPlaying] = useState(startPlaying)
   const playerRef = useRef<HTMLIFrameElement>(null)
   // Whether someone pressed one of the play buttons here. A ref, not state: it
