@@ -1,18 +1,20 @@
 /* The main layout's messages, shown around the pages (see MainLayout). */
-/* Shown under the header when a change couldn't be saved. */
+/* Shown under the header when a change couldn't be saved. A full-width strip
+   like the sample banner, so it never floats over a page's art; coral, so it
+   stands out from that banner. The message and Dismiss sit together in the
+   middle, and wrap onto two lines on narrow screens. */
 .save-error {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  max-width: 1230px;
-  box-sizing: border-box;
-  margin: 16px auto 0;
-  padding: 12px 16px;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 10px 24px;
+  font-size: 14px;
+  text-align: center;
   color: var(--text-strong);
   background: var(--action-tint);
-  border: 1px solid var(--action);
-  border-radius: var(--radius-md);
+  border-bottom: 1px solid var(--action);
 }
 
 .save-error button {
