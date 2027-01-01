@@ -131,7 +131,7 @@ Recommendations grounded in the signed-in user's collection, built in the Backli
 
 Build the rest of the Backlit design one page at a time, each a small step with its tests updated.
 
-- [ ] Game details: full-width blurred screenshot backdrop behind the cover and title, "Not rated" instead of a dash, details stacked as label over value on phones. `GameDetailsPage.test.tsx` expects the old meta text ('Platform · Indie') and must change with it
+- [x] Game details: full-width blurred screenshot backdrop behind the cover and title, "Not rated" instead of a dash, details stacked as label over value on phones. `GameDetailsPage.test.tsx` expects the old meta text ('Platform · Indie') and must change with it. Also built: screenshots as one large and two narrow, Play trailer in a dialog, a Videos row for games with two or more videos (not in Figma yet), and editing through the Edit modal instead of the "Your game" panel
 - [ ] My collection: the cover wall (status strip on each cover, rating on the art), status chips with counts replacing both the stat tiles and the tabs, and the dropdowns moved off the cards into the Edit modal
 - [ ] Landing: a trending game's screenshot as the hero with an "On screen: …" link to that game, Trending now as cover tiles, a section showing collection cards and genre bars, and one closing call to action. The carousel goes
 - [ ] Discover: an Add / In collection button on every result, and on phones a filters sheet whose button says how many games it will show. Decide whether Platform allows several choices, since the design does and the server may take only one

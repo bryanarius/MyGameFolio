@@ -173,29 +173,36 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
             </section>
           )}
 
-          <section className="game-section" aria-labelledby="about-title">
-            <h2 id="about-title">About this game</h2>
-            <p className="game-summary">{game.summary ?? 'IGDB has no description for this game yet.'}</p>
-          </section>
+          {/* About on the left, the facts on the right; stacked on phones. */}
+          <div className="game-about">
+            <section className="game-section" aria-labelledby="about-title">
+              <h2 id="about-title">About</h2>
+              <p className="game-summary">{game.summary ?? 'IGDB has no description for this game yet.'}</p>
+            </section>
 
-          <section className="game-section" aria-labelledby="facts-title">
-            <h2 id="facts-title">Game information</h2>
-            {/* A description list: each fact is a term (dt) and its value (dd). */}
-            <dl className="game-facts">
-              <div>
-                <dt>Release date</dt>
-                <dd>{formatDate(game.releaseDate)}</dd>
-              </div>
-              <div>
-                <dt>Genres</dt>
-                <dd>{game.genres.join(', ') || 'Unknown'}</dd>
-              </div>
-              <div>
-                <dt>Platforms</dt>
-                <dd>{game.platforms.join(', ') || 'Unknown'}</dd>
-              </div>
-            </dl>
-          </section>
+            <section className="game-section" aria-labelledby="facts-title">
+              {/* The design shows no heading here, but screen reader users jump
+                  between headings, so it's still there, just not shown. */}
+              <h2 id="facts-title" className="visually-hidden">
+                Game information
+              </h2>
+              {/* A description list: each fact is a term (dt) and its value (dd). */}
+              <dl className="game-facts">
+                <div>
+                  <dt>Released</dt>
+                  <dd>{formatDate(game.releaseDate)}</dd>
+                </div>
+                <div>
+                  <dt>Platforms</dt>
+                  <dd>{game.platforms.join(', ') || 'Unknown'}</dd>
+                </div>
+                <div>
+                  <dt>Genres</dt>
+                  <dd>{game.genres.join(', ') || 'Unknown'}</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
         </div>
       </div>
     </main>

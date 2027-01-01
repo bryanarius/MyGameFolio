@@ -99,45 +99,62 @@
   padding-top: 24px;
 }
 
-.game-section + .game-section {
-  margin-top: 48px;
+.game-section + .game-section,
+.game-section + .game-about {
+  margin-top: 56px;
 }
 
+/* Plain headings: the Backlit design separates sections with space, not lines. */
 .game-section h2 {
-  padding-bottom: 14px;
+  font-family: var(--display);
   font-size: 28px;
-  border-bottom: 1px solid var(--surface-border);
+  font-weight: 800;
+}
+
+/* About takes the room that's left; the facts get a fixed, narrower column.
+   The gap grows with the window, as in the design's wide space between them. */
+.game-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  align-items: start;
+  gap: clamp(40px, 10vw, 160px);
+}
+
+/* Side by side, the two sections shouldn't get the stacked-section margin. */
+.game-about .game-section + .game-section {
+  margin-top: 0;
 }
 
 .game-summary {
-  margin-top: 20px;
-  font-size: 16px;
-  line-height: 1.65;
+  max-width: 70ch;
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.7;
 }
 
+/* A list between two thin lines, not boxes. Each fact is a row: the label in a
+   fixed column on the left, the value beside it. */
 .game-facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 20px;
-  margin: 20px 0 0;
+  gap: 16px;
+  margin: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .game-facts > div {
-  padding: 12px 16px;
-  background: var(--surface);
-  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 4px 0;
 }
 
 .game-facts dt {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 .game-facts dd {
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--text-strong);
 }
 
@@ -176,9 +193,27 @@
   }
 }
 
-@media (max-width: 600px) {
-  .game-facts {
+@media (max-width: 860px) {
+  /* About, then the facts under it. */
+  .game-about {
     grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .game-summary {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Label over value: a 120px label column leaves too little room for long
+     platform lists on a phone. */
+  .game-facts > div {
+    grid-template-columns: 1fr;
+  }
+
+  .game-facts dt {
+    font-size: 14px;
   }
 
   .game-section h2 {

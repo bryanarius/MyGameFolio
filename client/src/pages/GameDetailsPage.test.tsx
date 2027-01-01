@@ -54,7 +54,14 @@ describe('GameDetailsPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Celeste' })).toBeInTheDocument()
     const meta = within(screen.getByRole('list', { name: 'Year and genres' }))
     expect(meta.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2018', 'Platform', 'Indie'])
-    expect(screen.getByText('Switch, PC')).toBeInTheDocument()
+    // Terms (dt) in the design's order, each with its value (dd) beside it.
+    const terms = screen.getAllByRole('term').map((term) => term.textContent)
+    expect(terms).toEqual(['Released', 'Platforms', 'Genres'])
+    expect(screen.getAllByRole('definition').map((value) => value.textContent)).toEqual([
+      'January 25, 2018',
+      'Switch, PC',
+      'Platform, Indie',
+    ])
     expect(screen.getByText(/Help Madeline survive/)).toBeInTheDocument()
     // The date has no time, so it must not slip to the day before in any time zone.
     expect(screen.getByText('January 25, 2018')).toBeInTheDocument()
