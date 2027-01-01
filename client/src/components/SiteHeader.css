@@ -3,6 +3,25 @@
   border-bottom: 1px solid var(--surface-border);
 }
 
+/* Floating over the landing hero: taken out of the flow (so the hero starts at
+   the very top of the page, under it), see-through, and with no line. The
+   hero's own gradient darkens the art behind it, so the links still read.
+   z-index keeps it, and its menus, above the hero's art. */
+.site-header[data-overlay] {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-bottom-color: transparent;
+}
+
+/* With the phone menu open, a solid background again. */
+.site-header[data-overlay][data-menu-open] {
+  background: var(--bg);
+  border-bottom-color: var(--surface-border);
+}
+
 /* Backlit: the header lines up with the page content, 80px from each edge of
    the 1440px design. */
 .site-header-inner {

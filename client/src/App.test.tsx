@@ -315,6 +315,15 @@ describe('App landing page', () => {
     expect(panel.getByRole('link', { name: 'Create your account' })).toHaveAttribute('href', '/signup')
   })
 
+  it('floats the header over the hero on the landing page only', async () => {
+    const user = userEvent.setup()
+    renderApp('/')
+
+    expect(screen.getByRole('banner')).toHaveAttribute('data-overlay')
+    await user.click(header().getByRole('link', { name: 'Discover' }))
+    expect(screen.getByRole('banner')).not.toHaveAttribute('data-overlay')
+  })
+
   it('takes the logo back to the landing page', async () => {
     const user = userEvent.setup()
     renderApp('/gaming-dna')

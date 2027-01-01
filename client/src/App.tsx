@@ -1,4 +1,4 @@
-import { Outlet, Route, Routes } from 'react-router'
+import { Outlet, Route, Routes, useLocation } from 'react-router'
 import { LoadingMessage } from './components/LoadingMessage'
 import { SampleBanner } from './components/SampleBanner'
 import { SiteFooter } from './components/SiteFooter'
@@ -71,9 +71,15 @@ interface CollectionProps {
 
 // The header, any save error, the page (Outlet), then the footer.
 function MainLayout({ collection }: CollectionProps) {
+  // On the landing page the header floats over the hero's art. Not while a
+  // save error shows: the error strip comes right after the header, and a
+  // floating header would sit on top of it.
+  const { pathname } = useLocation()
+  const overlay = pathname === '/' && !collection.saveError
+
   return (
     <>
-      <SiteHeader />
+      <SiteHeader overlay={overlay} />
       {collection.saveError && (
         <div className="save-error" role="alert">
           <p>{collection.saveError}</p>

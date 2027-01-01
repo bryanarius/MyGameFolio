@@ -35,7 +35,9 @@
      adds its padding outside its 1230px), so the left edges line up. */
   max-width: 1278px;
   margin: 0 auto;
-  padding: clamp(120px, 16vw, 240px) 24px 48px;
+  /* The header floats over the top of the hero, so its height (88px) is
+     added to the space above the text. */
+  padding: calc(88px + clamp(120px, 16vw, 240px)) 24px 48px;
 }
 
 .landing-hero h1 {
@@ -83,7 +85,7 @@
 @media (max-width: 600px) {
   /* The art gets the top of the screen to itself before the headline. */
   .landing-hero-inner {
-    padding: 44vh 24px 20px;
+    padding: calc(88px + 36vh) 24px 20px;
   }
 
   .landing-hero h1 {

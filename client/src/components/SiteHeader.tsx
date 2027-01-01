@@ -19,7 +19,10 @@ const NAV_ITEMS = [
 // On phones the links and account buttons fold into a menu that the Menu button
 // opens. They're the same elements on every screen size: the CSS decides
 // whether they show in the header or in the menu.
-export function SiteHeader() {
+//
+// overlay: the header floats over the page's first section (the landing
+// hero) instead of sitting above it, with no background of its own.
+export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -44,7 +47,10 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="site-header">
+    // data-* attributes, not extra class names, so the CSS can check both
+    // states together: an overlay header gets a background while the phone
+    // menu is open, or the menu's links would sit on the artwork.
+    <header className="site-header" data-overlay={overlay || undefined} data-menu-open={menuOpen || undefined}>
       <div className="site-header-inner">
         <Link className="logo" to="/">
           <img src={logo} alt="MyGameFolio" width={278} height={58} />
