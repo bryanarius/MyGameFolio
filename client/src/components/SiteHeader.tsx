@@ -5,14 +5,12 @@ import logo from '../assets/logo.png'
 import { useAuth } from '../auth/AuthContext'
 import './SiteHeader.css'
 
-// Pages that don't exist yet are shown but not clickable, so the header
-// matches the mockups without linking anywhere broken. Version 2 features
-// are dimmed, as in the mockups.
+// Only pages that exist: the Backlit design dropped the dimmed "coming soon"
+// item, so a link that goes nowhere never sits in the nav.
 const NAV_ITEMS = [
-  { label: 'Discover', to: '/discover', comingIn: null },
-  { label: 'My Collection', to: '/collection', comingIn: null },
-  { label: 'Gaming DNA', to: '/gaming-dna', comingIn: null },
-  { label: 'AI Guide (V2)', to: null, comingIn: 'Version 2' },
+  { label: 'Discover', to: '/discover' },
+  { label: 'My collection', to: '/collection' },
+  { label: 'Gaming DNA', to: '/gaming-dna' },
 ]
 
 // Link and NavLink change the page without reloading it, so ratings and statuses
@@ -70,19 +68,10 @@ export function SiteHeader() {
           <nav aria-label="Main">
             <ul className="nav-links">
               {NAV_ITEMS.map((item) => (
-                <li key={item.label}>
-                  {item.to ? (
-                    <NavLink to={item.to} end>
-                      {item.label}
-                    </NavLink>
-                  ) : (
-                    <span
-                      className={item.comingIn === 'Version 2' ? 'nav-soon nav-later' : 'nav-soon'}
-                      title={`Coming in ${item.comingIn}`}
-                    >
-                      {item.label}
-                    </span>
-                  )}
+                <li key={item.to}>
+                  <NavLink to={item.to} end>
+                    {item.label}
+                  </NavLink>
                 </li>
               ))}
             </ul>

@@ -172,7 +172,7 @@ describe('GameDetailsPage', () => {
       await user.selectOptions(panel().getByRole('combobox', { name: 'Your rating' }), '7')
       expect(panel().getByRole('radio', { name: 'Retired' })).toBeChecked()
 
-      await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'My Collection' }))
+      await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'My collection' }))
       expect(screen.getByRole('combobox', { name: 'Status for The Legend of Zelda: Ocarina of Time' })).toHaveValue(
         'retired',
       )

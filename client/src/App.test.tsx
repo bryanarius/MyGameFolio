@@ -249,7 +249,7 @@ describe('App navigation', () => {
 
     await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
     await user.click(header().getByRole('link', { name: 'Gaming DNA' }))
-    await user.click(header().getByRole('link', { name: 'My Collection' }))
+    await user.click(header().getByRole('link', { name: 'My collection' }))
 
     expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveValue('10')
   })

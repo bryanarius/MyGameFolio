@@ -19,14 +19,13 @@ describe('SiteHeader', () => {
 
     expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Discover',
-      'My Collection',
+      'My collection',
       'Gaming DNA',
     ])
-    expect(nav.getByText('AI Guide (V2)')).toBeInTheDocument()
   })
 
   it.each([
-    ['/collection', 'My Collection'],
+    ['/collection', 'My collection'],
     ['/discover', 'Discover'],
     ['/gaming-dna', 'Gaming DNA'],
   ])('marks only the current page on %s', (path, current) => {
