@@ -1,84 +1,102 @@
-/* ---------- Game details ---------- */
-.game-trail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 14px;
-}
-
-.game-trail a {
-  color: var(--text);
-  text-decoration: none;
-}
-
-.game-trail a:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-
-.game-trail [aria-current='page'] {
-  color: var(--text-strong);
-}
-
-/* Text on the left, cover on the right, in one rounded panel. */
+/* ---------- Hero ---------- */
+/* Full width, with the game's own art blurred behind it. isolation: isolate
+   starts a new stacking context, so the backdrop's negative z-index puts it
+   behind the hero's content but not behind the page itself. */
 .game-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.game-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Blurred and dimmed so the title reads on any screenshot. scale() hides the
+     soft edges the blur leaves around the image. */
+  filter: blur(6px) brightness(0.5);
+  transform: scale(1.08);
+}
+
+/* Fades the art into the page colour at the bottom, so there's no hard edge. */
+.game-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent 40%, var(--bg));
+}
+
+/* Cover, then title and buttons, then the rating on the far right. Lines up
+   with the page content below: up to 1230px wide, 24px in on narrow screens. */
+.game-hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  align-items: center;
-  gap: 48px;
-  margin-top: 24px;
-  padding: 48px 32px 48px 52px;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
+  grid-template-columns: 210px minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 40px;
+  box-sizing: border-box;
+  max-width: 1230px;
+  margin: 0 auto;
+  padding: 160px 24px 40px;
 }
 
 .game-hero h1 {
-  margin-top: 16px;
-  font-size: 56px;
-  line-height: 1.1;
+  font-family: var(--display);
+  font-size: clamp(44px, 6.5vw, 96px);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
 }
 
-.game-genres {
-  margin-top: 20px;
-  font-size: 17px;
-}
-
-.game-platforms {
+.game-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin: 18px 0 0;
+  gap: 4px 20px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
-}
-
-.game-platforms li {
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 17px;
   color: var(--text-strong);
-  background: rgb(255 255 255 / 0.07);
-  border-radius: var(--radius-sm);
 }
 
-/* Details on the left, the "Your game" panel on the right. The panel comes first
-   in the HTML (so phones show it first); grid areas place it on the right. */
+.game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.game-actions [aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.game-rating {
+  text-align: right;
+}
+
+.game-rating-label,
+.game-rating-note {
+  font-size: 14px;
+}
+
+.game-rating-value {
+  font-family: var(--display);
+  font-size: 32px;
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-strong);
+}
+
+/* ---------- Body ---------- */
 .game-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  grid-template-areas: 'main panel';
-  align-items: start;
-  gap: 40px;
-  margin-top: 48px;
-}
-
-.game-body-main {
-  grid-area: main;
-}
-
-.game-body-panel {
-  grid-area: panel;
+  padding-top: 24px;
 }
 
 .game-section + .game-section {
@@ -129,29 +147,36 @@
 
 /* ---------- Narrower screens ---------- */
 @media (max-width: 860px) {
-  /* Cover first on phones, as most store pages do, then the text. */
-  .game-hero {
+  /* One column: cover, title, full-width buttons, then the rating as one line. */
+  .game-hero-inner {
     grid-template-columns: 1fr;
-    gap: 28px;
-    padding: 28px;
+    align-items: start;
+    gap: 20px;
+    padding-top: 100px;
   }
 
   .game-hero-cover {
-    order: -1;
-    width: min(240px, 70%);
+    width: 132px;
   }
 
-  .game-hero h1 {
-    font-size: 38px;
+  .game-actions .button-primary,
+  .game-actions .button-secondary {
+    flex: 1 1 100%;
+    text-align: center;
   }
 
-  .game-body {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'panel'
-      'main';
-    gap: 40px;
-    margin-top: 28px;
+  .game-rating {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .game-rating-value {
+    font-family: inherit;
+    font-size: 14px;
+    font-stretch: normal;
+    font-weight: 700;
   }
 }
 

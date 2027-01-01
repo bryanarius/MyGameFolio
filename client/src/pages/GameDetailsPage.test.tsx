@@ -52,8 +52,9 @@ describe('GameDetailsPage', () => {
     renderAt('/games/26226')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Celeste' })).toBeInTheDocument()
-    expect(screen.getByText('Platform · Indie')).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: 'Platforms' })).getAllByRole('listitem')).toHaveLength(2)
+    const meta = within(screen.getByRole('list', { name: 'Year and genres' }))
+    expect(meta.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2018', 'Platform', 'Indie'])
+    expect(screen.getByText('Switch, PC')).toBeInTheDocument()
     expect(screen.getByText(/Help Madeline survive/)).toBeInTheDocument()
     // The date has no time, so it must not slip to the day before in any time zone.
     expect(screen.getByText('January 25, 2018')).toBeInTheDocument()
@@ -89,15 +90,6 @@ describe('GameDetailsPage', () => {
     expect(screen.queryByRole('heading', { name: 'Videos' })).not.toBeInTheDocument()
   })
 
-  it('links back to Discover from the breadcrumb', async () => {
-    fetchMock.mockResolvedValue(Response.json({ game: celeste }))
-    renderAt('/games/26226')
-
-    const trail = within(await screen.findByRole('navigation', { name: 'Breadcrumb' }))
-    expect(trail.getByRole('link', { name: 'Discover Games' })).toHaveAttribute('href', '/discover')
-    expect(trail.getByText('Celeste')).toHaveAttribute('aria-current', 'page')
-  })
-
   it('shows "Game not found" when IGDB has no such game', async () => {
     fetchMock.mockResolvedValue(Response.json({ error: 'Couldn’t find that game' }, { status: 404 }))
     renderAt('/games/999999999')
@@ -125,7 +117,7 @@ describe('GameDetailsPage', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  describe('the Your game panel', () => {
+  describe('the hero', () => {
     // Zelda is in the sample collection: Completed, rated 10.
     const zelda: GameInfo = {
       igdbId: 1029,
@@ -140,37 +132,47 @@ describe('GameDetailsPage', () => {
       videos: [],
     }
 
-    function panel() {
-      return within(screen.getByRole('region', { name: 'Your game' }))
+    function hero() {
+      return within(screen.getByRole('region', { name: zelda.title }))
     }
 
-    it('adds a game that isn’t in the collection, then shows its status as Backlog', async () => {
+    it('adds a game, then offers Edit on the same button, which keeps focus', async () => {
       fetchMock.mockResolvedValue(Response.json({ game: celeste }))
       const user = renderAt('/games/26226')
 
-      await user.click(await screen.findByRole('button', { name: '+ Add to Collection' }))
+      expect(await screen.findByText('Not rated')).toBeInTheDocument()
+      expect(screen.getByText('Add it to rate it')).toBeInTheDocument()
+      const button = screen.getByRole('button', { name: 'Add to collection' })
+      await user.click(button)
 
-      expect(panel().getByRole('radio', { name: 'Backlog' })).toBeChecked()
-      expect(panel().getByRole('combobox', { name: 'Your rating' })).toHaveValue('')
+      expect(await screen.findByRole('button', { name: 'Edit in collection' })).toBe(button)
+      expect(button).toHaveFocus()
+      expect(screen.getByText('Backlog')).toBeInTheDocument()
+      expect(screen.getByText('Not rated')).toBeInTheDocument()
     })
 
     it('shows the status and rating of a game already in the collection', async () => {
       fetchMock.mockResolvedValue(Response.json({ game: zelda }))
       renderAt('/games/1029')
 
-      expect(await screen.findByRole('radio', { name: 'Completed' })).toBeChecked()
-      expect(panel().getAllByRole('radio')).toHaveLength(5)
-      expect(panel().getByRole('combobox', { name: 'Your rating' })).toHaveValue('10')
-      expect(panel().queryByRole('button', { name: '+ Add to Collection' })).not.toBeInTheDocument()
+      await screen.findByRole('heading', { level: 1, name: zelda.title })
+      expect(hero().getByText('10/10')).toBeInTheDocument()
+      expect(hero().getByText('Completed')).toBeInTheDocument()
+      expect(hero().queryByRole('button', { name: 'Add to collection' })).not.toBeInTheDocument()
     })
 
-    it('changes the status and rating, and the collection page agrees', async () => {
+    it('edits the status and rating in the modal, and the collection page agrees', async () => {
       fetchMock.mockResolvedValue(Response.json({ game: zelda }))
       const user = renderAt('/games/1029')
 
-      await user.click(await screen.findByRole('radio', { name: 'Retired' }))
-      await user.selectOptions(panel().getByRole('combobox', { name: 'Your rating' }), '7')
-      expect(panel().getByRole('radio', { name: 'Retired' })).toBeChecked()
+      await user.click(await screen.findByRole('button', { name: 'Edit in collection' }))
+      const dialog = within(screen.getByRole('dialog', { name: 'Edit Game' }))
+      await user.click(dialog.getByRole('radio', { name: 'Retired' }))
+      await user.click(dialog.getByRole('radio', { name: '7' }))
+      await user.click(dialog.getByRole('button', { name: 'Save Changes' }))
+
+      expect(hero().getByText('7/10')).toBeInTheDocument()
+      expect(hero().getByText('Retired')).toBeInTheDocument()
 
       await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'My collection' }))
       expect(screen.getByRole('combobox', { name: 'Status for The Legend of Zelda: Ocarina of Time' })).toHaveValue(

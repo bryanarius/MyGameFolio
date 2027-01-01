@@ -1,12 +1,15 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { CoverArt } from '../components/CoverArt'
-import { GameStatusPanel } from '../components/GameStatusPanel'
+import { EditGameModal } from '../components/EditGameModal'
 import { ScreenshotGallery } from '../components/ScreenshotGallery'
 import { VideoPlayer } from '../components/VideoPlayer'
 import { LoadingMessage } from '../components/LoadingMessage'
 import { useGameInfo } from '../hooks/useGameInfo'
 import { usePageTitle } from '../hooks/usePageTitle'
-import type { CollectionEntry, Game, GameInfo, PlayStatus } from '../types/collection'
+import { STATUS_LABELS } from '../lib/playStatus'
+import type { EntryEdits } from '../lib/updateCollection'
+import type { CollectionEntry, Game, GameInfo } from '../types/collection'
 import './GameDetailsPage.css'
 
 // The id comes from the URL, so anyone can type anything there. Only plain
@@ -30,8 +33,7 @@ function formatDate(releaseDate: string | null): string {
 interface CollectionProps {
   collection: CollectionEntry[]
   onAddGame: (game: Game) => Promise<void>
-  onStatusChange: (id: string, status: PlayStatus) => void
-  onRatingChange: (id: string, rating: number | null) => void
+  onEditEntry: (id: string, edits: EntryEdits) => void
 }
 
 // /games/:igdbId. Split in two so the hooks below only run for a real id: hooks
@@ -70,56 +72,80 @@ function GameDetails({ igdbId, ...collectionProps }: CollectionProps & { igdbId:
   return <GameView game={state.game} {...collectionProps} />
 }
 
-function GameView({
-  game,
-  collection,
-  onAddGame,
-  onStatusChange,
-  onRatingChange,
-}: CollectionProps & { game: GameInfo }) {
+function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps & { game: GameInfo }) {
   // Found on every render instead of stored, so a change made here (or on the
   // collection page) shows straight away.
   const entry = collection.find((candidate) => candidate.game.igdbId === game.igdbId)
+  // While the server saves the game, so the button can say so and ignore extra clicks.
+  const [adding, setAdding] = useState(false)
+  // The modal is only on the page while it's open (see EditGameModal).
+  const [editing, setEditing] = useState(false)
+
+  async function handleAdd() {
+    if (adding) return
+    setAdding(true)
+    try {
+      await onAddGame(game)
+    } finally {
+      setAdding(false)
+    }
+  }
+
+  // The art behind the hero: the first screenshot, or the cover if there are
+  // none. It's decoration, so it has empty alt text.
+  const backdrop = game.screenshots[0] ?? game.coverUrl
 
   return (
-    <main className="page game-page">
-      <nav className="game-trail" aria-label="Breadcrumb">
-        <Link to="/discover">Discover Games</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{game.title}</span>
-      </nav>
-
+    <main className="game-page">
       <section className="game-hero" aria-labelledby="game-title">
-        <div className="game-hero-text">
-          <p className="breadcrumb">Game details</p>
-          <h1 id="game-title">{game.title}</h1>
-          {game.genres.length > 0 && <p className="game-genres">{game.genres.join(' · ')}</p>}
-          {game.platforms.length > 0 && (
-            <ul className="game-platforms" aria-label="Platforms">
-              {game.platforms.map((platform) => (
-                <li key={platform}>{platform}</li>
+        {backdrop && <img className="game-backdrop" src={backdrop} alt="" />}
+
+        <div className="game-hero-inner">
+          <div className="game-hero-cover">
+            <CoverArt game={game} />
+          </div>
+
+          <div className="game-hero-text">
+            <h1 id="game-title">{game.title}</h1>
+            <ul className="game-meta" aria-label="Year and genres">
+              {game.releaseYear && <li>{game.releaseYear}</li>}
+              {game.genres.map((genre) => (
+                <li key={genre}>{genre}</li>
               ))}
             </ul>
-          )}
-        </div>
-        <div className="game-hero-cover">
-          <CoverArt game={game} />
+            <div className="game-actions">
+              {/* One button for both jobs: after adding, the same element becomes
+                  Edit, so keyboard focus stays on it instead of being lost.
+                  aria-disabled instead of disabled for the same reason. */}
+              <button
+                type="button"
+                className="button-primary"
+                aria-disabled={adding}
+                onClick={entry ? () => setEditing(true) : handleAdd}
+              >
+                {entry ? 'Edit in collection' : adding ? 'Adding…' : 'Add to collection'}
+              </button>
+            </div>
+          </div>
+
+          <div className="game-rating">
+            <p className="game-rating-label">Your rating</p>
+            <p className="game-rating-value">{entry?.rating ? `${entry.rating}/10` : 'Not rated'}</p>
+            {entry ? (
+              // Each status has a colour token, so the name picks its colour.
+              <p className="game-rating-note" style={{ color: `var(--status-${entry.status})` }}>
+                {STATUS_LABELS[entry.status]}
+              </p>
+            ) : (
+              <p className="game-rating-note">Add it to rate it</p>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* The panel comes first in the page, so on phones it sits right under the
-          title; on wide screens the grid moves it into the right-hand column. */}
-      <div className="game-body">
-        <div className="game-body-panel">
-          <GameStatusPanel
-            game={game}
-            entry={entry}
-            onAdd={onAddGame}
-            onStatusChange={onStatusChange}
-            onRatingChange={onRatingChange}
-          />
-        </div>
+      {entry && editing && <EditGameModal entry={entry} onSave={onEditEntry} onClose={() => setEditing(false)} />}
 
+      <div className="page game-body">
         <div className="game-body-main">
           <section className="game-section" aria-labelledby="about-title">
             <h2 id="about-title">About this game</h2>

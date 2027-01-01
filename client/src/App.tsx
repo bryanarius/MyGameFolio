@@ -54,8 +54,7 @@ function App() {
               <GameDetailsPage
                 collection={collection.entries}
                 onAddGame={collection.addGame}
-                onStatusChange={collection.changeStatus}
-                onRatingChange={collection.changeRating}
+                onEditEntry={collection.editEntry}
               />
             }
           />

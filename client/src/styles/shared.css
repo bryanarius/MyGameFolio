@@ -110,6 +110,14 @@
   transform: translateY(-2px);
 }
 
+/* The same look on a <button>, which doesn't inherit the page's font. */
+button.button-primary,
+button.button-secondary {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .button-primary {
   color: var(--bg);
   background: var(--action);
