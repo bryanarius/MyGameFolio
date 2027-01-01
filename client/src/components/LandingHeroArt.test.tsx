@@ -4,16 +4,16 @@ import { MemoryRouter } from 'react-router'
 import type { Game, GameInfo } from '../types/collection'
 import { LandingHeroArt } from './LandingHeroArt'
 
-const game = (igdbId: number, title: string): Game => ({
+const game = (igdbId: number, title: string, genres: string[] = []): Game => ({
   igdbId,
   title,
   coverUrl: null,
   releaseYear: 2021,
-  genres: [],
+  genres,
   platforms: [],
 })
 
-const valheim = game(1, 'Valheim')
+const valheim = game(1, 'Valheim', ['RPG', 'Adventure', 'Indie'])
 const palworld = game(2, 'Palworld')
 const hades = game(3, 'Hades')
 
@@ -76,7 +76,7 @@ describe('LandingHeroArt', () => {
     await answerRequests()
 
     expect(shownScreenshot(container)).toBe('valheim.jpg')
-    expect(screen.getByRole('link', { name: 'Valheim' })).toHaveAttribute('href', '/games/1')
+    expect(screen.getByRole('link', { name: 'On screen: Valheim' })).toHaveAttribute('href', '/games/1')
     // Palworld is loaded, ready for its turn; Hades isn't asked for yet.
     expect(requestedIds()).toEqual([1, 2])
   })
@@ -88,9 +88,28 @@ describe('LandingHeroArt', () => {
 
     await wait(7000)
     expect(shownScreenshot(container)).toBe('palworld.jpg')
-    expect(screen.getByRole('link', { name: 'Palworld' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'On screen: Palworld' })).toBeInTheDocument()
     await answerRequests()
     expect(requestedIds()).toEqual([1, 2, 3])
+  })
+
+  it('names the game on screen with its first two genres', async () => {
+    renderArt()
+    await answerRequests()
+
+    const card = screen.getByRole('link', { name: 'On screen: Valheim' })
+    expect(card).toHaveTextContent('RPG, Adventure')
+    expect(card).not.toHaveTextContent('Indie')
+  })
+
+  it('keeps keyboard focus on the card when the game changes', async () => {
+    renderArt()
+    await answerRequests()
+    await answerRequests()
+
+    screen.getByRole('link', { name: 'On screen: Valheim' }).focus()
+    await wait(7000)
+    expect(screen.getByRole('link', { name: 'On screen: Palworld' })).toHaveFocus()
   })
 
   it('skips a game with no screenshots', async () => {
@@ -123,7 +142,7 @@ describe('LandingHeroArt', () => {
     renderArt([valheim])
     await answerRequests()
 
-    expect(screen.getByRole('link', { name: 'Valheim' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'On screen: Valheim' })).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })

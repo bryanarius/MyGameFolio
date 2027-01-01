@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { fetchGame } from '../api/games'
 import { useRotation } from '../hooks/useRotation'
 import type { Game } from '../types/collection'
+import { CoverArt } from './CoverArt'
 import './LandingHeroArt.css'
 
 // How long each screenshot stays, in milliseconds.
@@ -14,7 +15,7 @@ const SLIDE_MS = 7000
 type Screenshots = Record<number, string | null>
 
 // The landing hero's backdrop: the first screenshot of each trending game, one
-// after another, with an "On screen: …" link naming the game that's showing.
+// after another, with a small card naming the game that's showing.
 //
 // The trending list has covers but no screenshots, so each game's details are
 // loaded (the same request its page makes), but only one game ahead: the next
@@ -79,12 +80,36 @@ export function LandingHeroArt({ games }: { games: Game[] }) {
               {rotation.playing ? <PauseIcon /> : <PlayIcon />}
             </button>
           )}
-          <p>
-            On screen: <Link to={`/games/${current.game.igdbId}`}>{current.game.title}</Link>
-          </p>
+          <NowShowing game={current.game} />
         </div>
       </div>
     </>
+  )
+}
+
+// A small card in the hero's corner: the cover, title and genres of the game
+// on screen, all one link to its page. The covers and genres come with the
+// trending list, so this needs no requests of its own.
+function NowShowing({ game }: { game: Game }) {
+  const genres = game.genres.slice(0, 2).join(', ')
+  return (
+    // aria-label: read as one phrase, instead of the separate bits of text
+    // run together ("On screenValheimRPG, Adventure").
+    <Link className="now-showing" to={`/games/${game.igdbId}`} aria-label={`On screen: ${game.title}`}>
+      {/* key is on this inner part, not the link: a new key makes React replace
+          the element, which replays the fade-in. Replacing the link itself
+          would throw away keyboard focus every time the game changes. */}
+      <span key={game.igdbId} className="now-showing-inner">
+        <span className="now-showing-cover">
+          <CoverArt game={game} />
+        </span>
+        <span className="now-showing-text">
+          <span className="now-showing-label">On screen</span>
+          <span className="now-showing-title">{game.title}</span>
+          {genres && <span className="now-showing-genres">{genres}</span>}
+        </span>
+      </span>
+    </Link>
   )
 }
 

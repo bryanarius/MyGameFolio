@@ -60,20 +60,102 @@
   pointer-events: none;
 }
 
-.landing-hero-credit a {
-  font-weight: 600;
-  color: inherit;
+/* ---------- The "now showing" card ---------- */
+/* Dark glass, so it reads on any screenshot, and quiet, so the hero's buttons
+   stay the main thing to look at. */
+.now-showing {
+  display: block;
+  max-width: 280px;
+  padding: 8px 16px 8px 8px;
+  color: var(--text-strong);
+  text-decoration: none;
+  background: rgb(14 16 20 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(8px);
   pointer-events: auto;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
 }
 
-.landing-hero-credit a:hover {
-  color: var(--action);
+.now-showing:hover {
+  background: rgb(14 16 20 / 0.75);
+  border-color: rgb(255 255 255 / 0.25);
+}
+
+/* Fades in each time the game changes (see the key in LandingHeroArt). */
+.now-showing-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: now-showing-fade-in 600ms ease;
+}
+
+@keyframes now-showing-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.now-showing-cover {
+  flex: 0 0 40px;
+}
+
+/* A placeholder's initials, shrunk to fit the small cover. */
+.now-showing-cover .cover-placeholder {
+  font-size: 13px;
+}
+
+.now-showing-text {
+  display: grid;
+  min-width: 0;
+}
+
+.now-showing-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* One line each; a long title ends in "…" instead of widening the card. */
+.now-showing-title,
+.now-showing-genres {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.now-showing-title {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.now-showing:hover .now-showing-title {
+  color: var(--action-light);
+}
+
+.now-showing-genres {
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* On phones it sits under the buttons instead of beside them. */
 @media (max-width: 600px) {
   .landing-hero-credit {
     padding-bottom: 20px;
+  }
+
+  /* Smaller on phones, and no genres, so it fits under the buttons. */
+  .now-showing-cover {
+    flex-basis: 32px;
+  }
+
+  .now-showing-genres {
+    display: none;
   }
 }
 
@@ -107,6 +189,10 @@
 /* No zoom, and no fading in, for visitors who ask for less motion. (The
    rotation itself doesn't run for them: see useRotation.) */
 @media (prefers-reduced-motion: reduce) {
+  .now-showing-inner {
+    animation: none;
+  }
+
   .landing-hero-backdrop,
   .landing-hero-backdrop[data-active] {
     transform: none;
