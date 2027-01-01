@@ -3,7 +3,7 @@
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 
 .discover-filters-header {
@@ -27,7 +27,7 @@
   color: var(--accent);
   background: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -65,7 +65,7 @@
   min-height: 36px;
   padding: 0 10px;
   font-size: 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 

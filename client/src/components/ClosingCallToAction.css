@@ -8,7 +8,7 @@
   padding: 48px 56px 48px 72px;
   background: linear-gradient(120deg, #24274a, #1c1f3a 60%, #2a2d52);
   border: 1px solid var(--surface-border);
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   /* The covers lean out a little; keep them inside the rounded panel. */
   overflow: hidden;
 }
@@ -22,7 +22,7 @@
   text-transform: uppercase;
   color: var(--accent);
   background: rgb(255 255 255 / 0.06);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .closing-cta h2 {
@@ -114,7 +114,7 @@
   color: var(--text-strong);
   background: rgb(16 18 37 / 0.92);
   border: 1px solid rgb(79 217 199 / 0.3);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   transform: translateX(-35%);
 }
 

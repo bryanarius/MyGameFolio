@@ -24,14 +24,14 @@
   height: 10px;
   overflow: hidden;
   background: var(--surface-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .bar-fill {
   display: block;
   height: 100%;
   background: var(--accent);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 /* Cycles through the mockup's colors. */

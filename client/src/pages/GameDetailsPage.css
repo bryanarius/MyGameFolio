@@ -30,7 +30,7 @@
   padding: 48px 32px 48px 52px;
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
 }
 
 .game-hero h1 {
@@ -59,7 +59,7 @@
   font-weight: 600;
   color: var(--text-strong);
   background: rgb(255 255 255 / 0.07);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 /* Details on the left, the "Your game" panel on the right. The panel comes first
@@ -111,7 +111,7 @@
 .game-facts > div {
   padding: 12px 16px;
   background: var(--surface);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .game-facts dt {

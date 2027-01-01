@@ -42,7 +42,7 @@
   color: var(--text-strong);
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -76,7 +76,7 @@
     color: var(--text-strong);
     background: var(--surface);
     border: 1px solid var(--surface-border);
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -107,7 +107,7 @@
   color: var(--text-strong);
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 /* The magnifier: a teal ring and handle, drawn in CSS and placed over the
@@ -140,7 +140,7 @@
   width: 2px;
   height: 7px;
   background: var(--accent);
-  border-radius: 1px;
+  border-radius: var(--radius-sm);
   transform: translateY(10%) rotate(-45deg);
 }
 
@@ -194,7 +194,7 @@
   color: var(--text-strong);
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: border-color 150ms ease;
 }

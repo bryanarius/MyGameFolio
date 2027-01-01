@@ -20,6 +20,13 @@
   --status-dropped: #ef6461;
   --status-retired: #b49bfa;
 
+  /* Four corner radii instead of Version 1's ten, kept tight so the game art,
+     not rounded boxes, leads the page. Circles still use 50%. */
+  --radius-sm: 4px; /* covers, badges, thin bars */
+  --radius-md: 8px; /* buttons, fields, cards */
+  --radius-lg: 12px; /* panels and the modal */
+  --radius-pill: 999px; /* chips and progress bars */
+
   --sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
   /* Backlit headings: Archivo has a width axis, so one font gives both the
      wide display style (font-stretch: 125%) and normal-width text. */

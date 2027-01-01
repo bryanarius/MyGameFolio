@@ -12,7 +12,7 @@
   font-size: 12px;
   font-weight: 700;
   border: 1px solid currentColor;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: rgb(28 31 38 / 0.85);
 }
 
@@ -77,7 +77,7 @@
   color: var(--text-strong);
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 /* Remove, and its "are you sure?" step, under the rating and status. */
@@ -120,7 +120,7 @@
   color: var(--text);
   background: none;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
     color 150ms ease,

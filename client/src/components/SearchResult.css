@@ -30,7 +30,7 @@
   color: var(--bg);
   background: var(--action);
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 

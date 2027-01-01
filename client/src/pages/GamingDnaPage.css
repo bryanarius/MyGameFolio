@@ -14,7 +14,7 @@
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 
 .panel h2 {
@@ -45,7 +45,7 @@
   gap: 14px;
   padding: 12px;
   background: var(--bg);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .top-game .cover {

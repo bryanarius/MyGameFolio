@@ -58,14 +58,14 @@
 .trending-placeholder-cover {
   aspect-ratio: 3 / 4;
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .trending-placeholder-line {
   height: 14px;
   margin-top: 16px;
   background: var(--surface);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
 }
 
 .trending-placeholder-line-short {
