@@ -72,6 +72,16 @@ describe('TrendingSection', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it('ranks the games in an ordered list, with a #1, #2… badge on each cover', async () => {
+    fetchMock.mockResolvedValue(Response.json({ games: [celeste, hades] }))
+    renderSection()
+
+    const items = await screen.findAllByRole('listitem')
+    expect(items[0].closest('ol')).not.toBeNull()
+    expect(items[0]).toHaveTextContent('#1')
+    expect(items[1]).toHaveTextContent('#2')
+  })
+
   it('links each game to its page', async () => {
     fetchMock.mockResolvedValue(Response.json({ games: [celeste] }))
     renderSection()

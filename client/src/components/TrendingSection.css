@@ -57,6 +57,41 @@
   color: var(--muted);
 }
 
+/* "#1" on the cover's top-left corner: a small badge rather than a big number,
+   so it can't be mistaken for the ratings on covers further down the page. */
+.trending-rank {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  font-family: var(--display);
+  font-size: 14px;
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-strong);
+  background: rgb(14 16 20 / 0.75);
+  border-radius: var(--radius-sm);
+  transition: transform 150ms ease;
+}
+
+/* The top game gets the action colour. */
+.trending-grid li:first-child .trending-rank {
+  color: #fff;
+  background: var(--action);
+}
+
+/* Lifts with the cover when the card is hovered (see GameLinks.css). */
+.game-card:has(.cover-link:hover, .game-link:hover, .game-link:focus-visible) .trending-rank {
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card:has(.cover-link:hover, .game-link:hover, .game-link:focus-visible) .trending-rank {
+    transform: none;
+  }
+}
+
 /* ---------- Loading placeholders ---------- */
 /* The same sizes as a real card, with a gentle pulse. */
 .trending-placeholder-cover {

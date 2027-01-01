@@ -63,17 +63,22 @@ export function TrendingSection({ state, retry }: TrendingSectionProps) {
 
       {state.status === 'success' &&
         (state.games.length > 0 ? (
-          <ul className="trending-grid">
-            {state.games.slice(0, SHOWN).map((game) => (
+          // An ordered list: it's a ranking, so screen readers announce each
+          // game's place ("1 of 6"). The "#1" badges are only for the eye:
+          // they're inside the cover link, which screen readers skip.
+          <ol className="trending-grid">
+            {state.games.slice(0, SHOWN).map((game, index) => (
               <li key={game.igdbId} className="game-card">
-                <CoverLink game={game} />
+                <CoverLink game={game}>
+                  <span className="trending-rank">#{index + 1}</span>
+                </CoverLink>
                 <h3>
                   <TitleLink game={game} />
                 </h3>
                 <p className="trending-meta">{describe(game)}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         ) : (
           <div className="empty-state">
             <p>No trending games right now. Search for one on the Discover page instead.</p>
