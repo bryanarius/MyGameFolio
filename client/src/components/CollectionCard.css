@@ -1,184 +1,107 @@
+/* ---------- Cover wall card ---------- */
 .collection-card {
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 
-.status-badge {
+/* The cover is a button that opens the Edit modal. position: relative lets the
+   rating and the Edit hint sit on top of the art. */
+.card-cover {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+}
+
+/* The strip below replaces the cover's own bottom edge, so no border there. */
+.card-cover .cover {
+  border: 0;
+  border-radius: 0;
+  transition: filter 150ms ease;
+}
+
+/* A dark fade at the bottom of the art, so the rating reads on any cover. */
+.card-cover::after {
+  content: '';
   position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px 12px;
-  font-size: 12px;
+  inset: 55% 0 0;
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.6));
+  pointer-events: none;
+}
+
+/* The rating in the corner of the art, in the wide heading font. */
+.card-rating {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 4px;
+  font-family: var(--display);
+  font-size: clamp(28px, 3vw, 40px);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+/* Hover or keyboard focus shows that the cover edits, rather than opening
+   the game's page like the title does. */
+.card-edit-hint {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  font-size: 13px;
   font-weight: 700;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-sm);
-  background: rgb(28 31 38 / 0.85);
+  color: var(--text-strong);
+  background: var(--scrim);
+  border-radius: var(--radius-pill);
+  opacity: 0;
+  transition: opacity 150ms ease;
 }
 
-.status-playing {
-  color: var(--status-playing);
-}
-.status-completed {
-  color: var(--status-completed);
-}
-.status-backlog {
-  color: var(--status-backlog);
-}
-.status-dropped {
-  color: var(--status-dropped);
-}
-.status-retired {
-  color: var(--status-retired);
+.card-cover:hover .card-edit-hint,
+.card-cover:focus-visible .card-edit-hint {
+  opacity: 1;
 }
 
-.card-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 4px;
-  padding-top: 12px;
+.card-cover:hover .cover {
+  filter: brightness(1.1);
 }
 
-.card-body h3 {
-  font-size: 18px;
+/* The status colour, the same as its chip's dot above the wall. */
+.card-strip {
+  display: block;
+  height: 4px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.collection-card h3 {
+  margin-top: 12px;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.3;
 }
 
-.card-meta,
-.card-platforms {
-  font-size: 13px;
+.collection-card .game-link:hover,
+.collection-card .game-link:focus-visible {
+  color: var(--action);
+  text-decoration: underline;
 }
 
-.card-platforms {
-  color: var(--muted);
+.card-status {
+  margin-top: 4px;
+  font-size: 14px;
 }
 
-.card-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 12px;
-}
-
-.card-controls label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.card-controls select {
-  padding: 8px;
-  font: inherit;
-  font-weight: 400;
-  color: var(--text-strong);
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-}
-
-/* Remove, and its "are you sure?" step, under the rating and status. */
-.card-remove {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  min-height: 32px;
-  margin-top: 10px;
-  font-size: 13px;
-}
-
-.card-remove span {
-  margin-right: auto;
-  color: var(--text-strong);
-}
-
-.card-notes {
-  display: -webkit-box;
-  margin-top: 8px;
-  overflow: hidden;
-  font-size: 13px;
-  font-style: italic;
-  /* Two lines at most on the card; the whole note is in the Edit modal. */
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-/* Edit sits on the left, Remove on the right. */
-.card-remove .card-edit {
-  margin-right: auto;
-  border-color: var(--surface-border);
-}
-
-.card-remove button {
-  padding: 5px 10px;
-  font: inherit;
-  color: var(--text);
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition:
-    color 150ms ease,
-    border-color 150ms ease;
-}
-
-.card-remove button:hover {
-  color: var(--text-strong);
-  border-color: var(--surface-border);
-}
-
-/* The button that actually deletes is the only red one. */
-.card-remove .remove-confirm {
-  color: var(--bg);
-  background: var(--action);
-  font-weight: 700;
-}
-
-.card-remove .remove-confirm:hover {
-  color: var(--bg);
-  background: var(--action-light);
-  border-color: var(--action-light);
-}
-
-/* Phone cards are about half the screen wide: smaller text, and rating above
-   status, since two selects side by side would be too narrow to read. */
-@media (max-width: 480px) {
-  .card-body h3 {
-    font-size: 15px;
-  }
-
-  .card-meta,
-  .card-platforms {
-    font-size: 12px;
-  }
-
-  .card-controls {
-    grid-template-columns: 1fr;
-  }
-
-  /* While confirming, the question and its two answers each take a full line:
-     side by side, "Yes, remove" doesn't fit in half a phone screen. (span ~ button
-     only matches while confirming: the lone Remove button has no span before it,
-     so it stays small and on the right.) */
-  .card-remove span,
-  .card-remove span ~ button {
-    flex-basis: 100%;
-  }
-
-  .card-remove span ~ button {
-    padding: 8px;
-    border-color: var(--surface-border);
-  }
-
-  .status-badge {
-    top: 8px;
-    left: 8px;
-    padding: 3px 8px;
-    font-size: 11px;
+@media (prefers-reduced-motion: reduce) {
+  .card-cover .cover,
+  .card-edit-hint {
+    transition: none;
   }
 }

@@ -143,7 +143,7 @@ button.button-secondary {
 /* iPhone Safari zooms the page in when you tap a field whose text is smaller
    than 16px, and leaves it zoomed. On touch screens every field is at least
    16px, so tapping a dropdown never makes the page jump.
-   !important because component rules like .card-controls select are more
+   !important because component rules like .collection-sort select are more
    specific; this is a rule for the whole app, so it should win over all of them. */
 @media (pointer: coarse) {
   input,

@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import App from '../App'
 import type { User } from '../api/auth'
 import { AuthProvider } from '../auth/AuthProvider'
+import { card, editGame, removeGame } from '../test/collectionHelpers'
 import type { CollectionEntry, Game } from '../types/collection'
 
 const sam: User = { id: 'user-1', displayName: 'Sam', email: 'sam@example.com' }
@@ -105,17 +106,7 @@ describe('a logged-in collection', () => {
     expect(screen.queryByText('Loading your collection…')).not.toBeInTheDocument()
   })
 
-  it('saves a rating change, showing it straight away', async () => {
-    fakeServer()
-    const user = renderAt()
-
-    await user.selectOptions(await screen.findByLabelText('Rating for Celeste'), '10')
-
-    expect(screen.getByLabelText('Rating for Celeste')).toHaveValue('10')
-    expect(sent('PATCH', '/api/collection/entry-1')).toEqual([{ rating: 10 }])
-  })
-
-  it('saves status, rating, and notes from the Edit modal in one request', async () => {
+  it('saves status, rating, and notes from the Edit modal in one request, showing them straight away', async () => {
     fakeServer()
     const user = renderAt()
 
@@ -129,28 +120,19 @@ describe('a logged-in collection', () => {
     expect(sent('PATCH', '/api/collection/entry-1')).toEqual([
       { status: 'completed', rating: 10, notes: 'Beat the summit.' },
     ])
-    expect(screen.getByText('Beat the summit.')).toBeInTheDocument()
-    expect(screen.getByLabelText('Rating for Celeste')).toHaveValue('10')
-  })
-
-  it('saves a status change', async () => {
-    fakeServer()
-    const user = renderAt()
-
-    await user.selectOptions(await screen.findByLabelText('Status for Celeste'), 'completed')
-
-    expect(sent('PATCH', '/api/collection/entry-1')).toEqual([{ status: 'completed' }])
+    expect(card('Celeste')).toHaveTextContent('Completed, rated 10 out of 10')
   })
 
   it('says when a change could not be saved, and goes back to what is saved', async () => {
     fakeServer({ 'PATCH /api/collection/entry-1': () => Response.json({ error: 'Server trouble' }, { status: 500 }) })
     const user = renderAt()
 
-    await user.selectOptions(await screen.findByLabelText('Rating for Celeste'), '3')
+    await screen.findByRole('button', { name: 'Edit Celeste' })
+    await editGame(user, 'Celeste', { rating: 3 })
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Server trouble')
     // The reload brings back the saved rating of 8.
-    await waitFor(() => expect(screen.getByLabelText('Rating for Celeste')).toHaveValue('8'))
+    await waitFor(() => expect(card('Celeste')).toHaveTextContent('rated 8 out of 10'))
 
     await user.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -160,8 +142,8 @@ describe('a logged-in collection', () => {
     fakeServer()
     const user = renderAt()
 
-    await user.click(await screen.findByRole('button', { name: 'Remove Celeste' }))
-    await user.click(screen.getByRole('button', { name: 'Yes, remove' }))
+    await screen.findByRole('button', { name: 'Edit Celeste' })
+    await removeGame(user, 'Celeste')
 
     expect(screen.queryByRole('heading', { name: 'Celeste' })).not.toBeInTheDocument()
     expect(screen.getByText(/Your collection is empty/)).toBeInTheDocument()
@@ -172,8 +154,8 @@ describe('a logged-in collection', () => {
     fakeServer({ 'DELETE /api/collection/entry-1': () => Response.json({ error: 'Server trouble' }, { status: 500 }) })
     const user = renderAt()
 
-    await user.click(await screen.findByRole('button', { name: 'Remove Celeste' }))
-    await user.click(screen.getByRole('button', { name: 'Yes, remove' }))
+    await screen.findByRole('button', { name: 'Edit Celeste' })
+    await removeGame(user, 'Celeste')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Server trouble')
     expect(await screen.findByRole('heading', { name: 'Celeste' })).toBeInTheDocument()

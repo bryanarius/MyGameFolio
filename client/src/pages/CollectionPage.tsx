@@ -15,18 +15,16 @@ import {
 import { sortCollection, type SortOption } from '../lib/sortCollection'
 import { collectionSummary, countByStatus } from '../lib/collectionStats'
 import type { EntryEdits } from '../lib/updateCollection'
-import type { CollectionEntry, PlayStatus } from '../types/collection'
+import type { CollectionEntry } from '../types/collection'
 import './CollectionPage.css'
 
 interface CollectionPageProps {
   collection: CollectionEntry[]
-  onRatingChange: (id: string, rating: number | null) => void
-  onStatusChange: (id: string, status: PlayStatus) => void
   onEdit: (id: string, edits: EntryEdits) => void
   onRemove: (id: string) => void
 }
 
-export function CollectionPage({ collection, onRatingChange, onStatusChange, onEdit, onRemove }: CollectionPageProps) {
+export function CollectionPage({ collection, onEdit, onRemove }: CollectionPageProps) {
   usePageTitle('My collection')
   const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
   const [sort, setSort] = useState<SortOption>('added')
@@ -48,13 +46,7 @@ export function CollectionPage({ collection, onRatingChange, onStatusChange, onE
     resultsCountRef.current?.focus({ preventScroll: true })
   }
 
-  function handleStatusChange(id: string, status: PlayStatus) {
-    onStatusChange(id, status)
-    const leavesCurrentView = filters.status !== null && filters.status !== status
-    if (leavesCurrentView) focusResultsCount()
-  }
-
-  // Same idea for an edit whose new status moves the card out of the current tab.
+  // An edit whose new status moves the card out of the current status chip.
   function handleEdit(id: string, edits: EntryEdits) {
     onEdit(id, edits)
     const leavesCurrentView = filters.status !== null && filters.status !== edits.status
@@ -122,13 +114,7 @@ export function CollectionPage({ collection, onRatingChange, onStatusChange, onE
           </Link>
         </div>
       ) : visibleEntries.length > 0 ? (
-        <CollectionList
-          entries={visibleEntries}
-          onRatingChange={onRatingChange}
-          onStatusChange={handleStatusChange}
-          onEdit={handleEdit}
-          onRemove={handleRemove}
-        />
+        <CollectionList entries={visibleEntries} onEdit={handleEdit} onRemove={handleRemove} />
       ) : (
         <div className="empty-state">
           <p>No games match these filters.</p>

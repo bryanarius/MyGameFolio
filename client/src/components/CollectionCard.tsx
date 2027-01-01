@@ -1,130 +1,59 @@
-import { useEffect, useRef, useState } from 'react'
-import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
-import { isPlayStatus, STATUS_LABELS } from '../lib/playStatus'
-import { MAX_RATING, MIN_RATING, type EntryEdits } from '../lib/updateCollection'
+import { useId, useState } from 'react'
+import type { CollectionEntry } from '../types/collection'
+import { STATUS_LABELS } from '../lib/playStatus'
+import type { EntryEdits } from '../lib/updateCollection'
+import { CoverArt } from './CoverArt'
 import { EditGameModal } from './EditGameModal'
-import { CoverLink, TitleLink } from './GameLinks'
+import { TitleLink } from './GameLinks'
 import './CollectionCard.css'
-
-const RATING_OPTIONS = Array.from({ length: MAX_RATING - MIN_RATING + 1 }, (_, i) => MIN_RATING + i)
 
 interface CollectionCardProps {
   entry: CollectionEntry
-  onRatingChange: (id: string, rating: number | null) => void
-  onStatusChange: (id: string, status: PlayStatus) => void
   onEdit: (id: string, edits: EntryEdits) => void
   onRemove: (id: string) => void
 }
 
-export function CollectionCard({ entry, onRatingChange, onStatusChange, onEdit, onRemove }: CollectionCardProps) {
-  const { id, game, status, rating, notes } = entry
+// One cover on the collection's cover wall: the art with the rating on it, a
+// strip in the status's colour, then the title and status. No dropdowns: the
+// cover opens the Edit modal, where status, rating, notes and Remove live. The
+// title still goes to the game's page.
+export function CollectionCard({ entry, onEdit, onRemove }: CollectionCardProps) {
+  const { game, status, rating } = entry
   // The modal is only on the page while it's open (see EditGameModal).
   const [editing, setEditing] = useState(false)
-  // Removing takes two clicks, because it also deletes the rating and status
-  // and there's no undo.
-  const [confirming, setConfirming] = useState(false)
-  const removeButtonRef = useRef<HTMLButtonElement>(null)
-  const wasConfirming = useRef(false)
-
-  // After Cancel, the Remove button comes back: put keyboard focus on it, instead
-  // of letting it fall to the top of the page. Focus lives outside React's
-  // rendering, so changing it is a side effect, which is what useEffect is for.
-  useEffect(() => {
-    if (wasConfirming.current && !confirming) removeButtonRef.current?.focus()
-    wasConfirming.current = confirming
-  }, [confirming])
-  // Drops the genres when there are none, so the "·" separator never stands alone.
-  const meta = [game.genres.join(', '), game.releaseYear ?? 'TBA'].filter(Boolean).join(' · ')
+  // useId gives an id that's unique on the page, so the article can be named
+  // by its heading: screen readers (and tests) can find "the Cozy Farm card".
+  const titleId = useId()
+  const statusColour = `var(--status-${status})`
 
   return (
-    <article className="collection-card game-card">
-      <CoverLink game={game}>
-        <span className={`status-badge status-${status}`}>{STATUS_LABELS[status]}</span>
-      </CoverLink>
+    <article className="collection-card" aria-labelledby={titleId}>
+      <button type="button" className="card-cover" onClick={() => setEditing(true)} aria-label={`Edit ${game.title}`}>
+        <CoverArt game={game} />
+        {/* The rating on the art, as in the design. Hidden from screen readers,
+            who hear it in the status line below instead. */}
+        {rating !== null && (
+          <span className="card-rating" aria-hidden="true">
+            {rating}
+          </span>
+        )}
+        <span className="card-edit-hint" aria-hidden="true">
+          Edit
+        </span>
+      </button>
+      <span className="card-strip" style={{ background: statusColour }} aria-hidden="true" />
 
-      <div className="card-body">
-        <h3>
-          <TitleLink game={game} />
-        </h3>
-        <p className="card-meta">{meta}</p>
-        {game.platforms.length > 0 && <p className="card-platforms">{game.platforms.join(' · ')}</p>}
-        {notes && <p className="card-notes">{notes}</p>}
+      <h3 id={titleId}>
+        <TitleLink game={game} />
+      </h3>
+      <p className="card-status" style={{ color: statusColour }}>
+        {STATUS_LABELS[status]}
+        <span className="visually-hidden">{rating === null ? ', not rated' : `, rated ${rating} out of 10`}</span>
+      </p>
 
-        <div className="card-controls">
-          <label>
-            Rating
-            <select
-              aria-label={`Rating for ${game.title}`}
-              value={rating ?? ''}
-              onChange={(event) => {
-                const value = event.target.value
-                onRatingChange(id, value === '' ? null : Number(value))
-              }}
-            >
-              <option value="">Not rated</option>
-              {RATING_OPTIONS.map((n) => (
-                <option key={n} value={n}>
-                  {n}/10
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Status
-            <select
-              aria-label={`Status for ${game.title}`}
-              value={status}
-              onChange={(event) => {
-                const value = event.target.value
-                if (isPlayStatus(value)) onStatusChange(id, value)
-              }}
-            >
-              {PLAY_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {STATUS_LABELS[s]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <div className="card-remove">
-          {confirming ? (
-            <>
-              <span>Remove from your collection?</span>
-              <button type="button" className="remove-confirm" onClick={() => onRemove(id)}>
-                Yes, remove
-              </button>
-              {/* Focus starts on Cancel, so pressing Enter by accident doesn't delete. */}
-              <button type="button" onClick={() => setConfirming(false)} autoFocus>
-                Cancel
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="card-edit"
-                onClick={() => setEditing(true)}
-                aria-label={`Edit ${game.title}`}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                ref={removeButtonRef}
-                onClick={() => setConfirming(true)}
-                aria-label={`Remove ${game.title}`}
-              >
-                Remove
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {editing && <EditGameModal entry={entry} onSave={onEdit} onClose={() => setEditing(false)} />}
+      {editing && (
+        <EditGameModal entry={entry} onSave={onEdit} onRemove={onRemove} onClose={() => setEditing(false)} />
+      )}
     </article>
   )
 }

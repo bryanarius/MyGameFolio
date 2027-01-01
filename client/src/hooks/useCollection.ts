@@ -7,11 +7,9 @@ import {
   editEntry as editLocally,
   normalizeNotes,
   removeEntry,
-  updateRating,
-  updateStatus,
   type EntryEdits,
 } from '../lib/updateCollection'
-import type { CollectionEntry, Game, PlayStatus } from '../types/collection'
+import type { CollectionEntry, Game } from '../types/collection'
 
 // What came back from the server, and for whom. Keeping the user's id means a
 // collection loaded for one account is never shown to another.
@@ -64,29 +62,10 @@ export function useCollection() {
       .catch(() => {}) // Still unreachable: the banner already says so.
   }
 
-  // Rating and status changes are "optimistic": the screen updates straight away,
-  // and the request goes out in the background. If it fails, handleSaveError puts
-  // things back. Waiting for the server first would make every click feel slow.
-  function changeRating(id: string, rating: number | null) {
-    if (!userId) {
-      setSample((prev) => updateRating(prev, id, rating))
-      return
-    }
-    changeSaved((entries) => updateRating(entries, id, rating))
-    updateEntry(id, { rating }).catch(handleSaveError)
-  }
-
-  function changeStatus(id: string, status: PlayStatus) {
-    if (!userId) {
-      setSample((prev) => updateStatus(prev, id, status))
-      return
-    }
-    changeSaved((entries) => updateStatus(entries, id, status))
-    updateEntry(id, { status }).catch(handleSaveError)
-  }
-
-  // The Edit Game modal saves status, rating, and notes together: one request,
-  // and optimistic like the others.
+  // The Edit Game modal saves status, rating, and notes together, in one
+  // request. It's "optimistic": the screen updates straight away, and the
+  // request goes out in the background. If it fails, handleSaveError puts
+  // things back. Waiting for the server first would make every save feel slow.
   function editEntry(id: string, edits: EntryEdits) {
     if (!userId) {
       setSample((prev) => editLocally(prev, id, edits))
@@ -135,8 +114,6 @@ export function useCollection() {
     },
     saveError,
     dismissSaveError: () => setSaveError(null),
-    changeRating,
-    changeStatus,
     editEntry,
     removeGame,
     addGame,

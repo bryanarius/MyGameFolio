@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from './App'
+import { card, editGame, removeGame } from './test/collectionHelpers'
 
 // These tests use the app logged out, which shows the sample collection. Swap
 // the sample for the four test games, so editing the demo data can't break
@@ -31,7 +32,7 @@ function visibleTitles() {
     .map((heading) => heading.textContent)
 }
 
-// Each card has its own dropdowns too, so look for filters only inside the filter group.
+// Look for filters only inside the filter group.
 function filter(name: 'Genre' | 'Platform') {
   return within(screen.getByRole('group', { name: 'Filter collection' })).getByLabelText(name)
 }
@@ -182,18 +183,18 @@ describe('App rating and status', () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '9')
+    await editGame(user, 'Cozy Farm', { rating: 9 })
 
-    expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveValue('9')
+    expect(card('Cozy Farm')).toHaveTextContent('rated 9 out of 10')
   })
 
   it('clears a rating', async () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Rating for Sky Raiders'), 'Not rated')
+    await editGame(user, 'Sky Raiders', { rating: null })
 
-    expect(screen.getByLabelText('Rating for Sky Raiders')).toHaveValue('')
+    expect(card('Sky Raiders')).toHaveTextContent('not rated')
   })
 
   it('moves a game between status tabs and updates every count', async () => {
@@ -201,12 +202,12 @@ describe('App rating and status', () => {
     renderApp()
 
     // Start Cozy Farm too, so two games are playing.
-    await user.selectOptions(screen.getByLabelText('Status for Cozy Farm'), 'playing')
+    await editGame(user, 'Cozy Farm', { status: 'Playing' })
     await user.click(statusTab('Playing'))
     expect(visibleTitles()).toEqual(['Cozy Farm', 'Sky Raiders'])
 
     // Changing Sky Raiders to Completed removes it from the "Playing" view.
-    await user.selectOptions(screen.getByLabelText('Status for Sky Raiders'), 'completed')
+    await editGame(user, 'Sky Raiders', { status: 'Completed' })
     expect(visibleTitles()).toEqual(['Cozy Farm'])
 
     expect(statusTab('Playing')).toHaveAccessibleName('Playing 1')
@@ -224,18 +225,18 @@ describe('App keyboard focus', () => {
     renderApp()
 
     await user.click(statusTab('Playing'))
-    await user.selectOptions(screen.getByLabelText('Status for Sky Raiders'), 'completed')
+    await editGame(user, 'Sky Raiders', { status: 'Completed' })
 
     expect(screen.getByRole('status')).toHaveFocus()
   })
 
-  it('leaves focus on the dropdown when the card stays in view', async () => {
+  it('puts focus back on the cover when the card stays in view', async () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Status for Sky Raiders'), 'completed')
+    await editGame(user, 'Sky Raiders', { status: 'Completed' })
 
-    expect(screen.getByLabelText('Status for Sky Raiders')).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Edit Sky Raiders' })).toHaveFocus()
   })
 
   it('moves focus to the results count after clearing filters', async () => {
@@ -256,8 +257,7 @@ describe('App navigation', () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
-    await user.selectOptions(screen.getByLabelText('Status for Cozy Farm'), 'completed')
+    await editGame(user, 'Cozy Farm', { status: 'Completed', rating: 10 })
     await user.click(header().getByRole('link', { name: 'Gaming DNA' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Your Gaming DNA' })).toBeInTheDocument()
@@ -269,11 +269,11 @@ describe('App navigation', () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
+    await editGame(user, 'Cozy Farm', { rating: 10 })
     await user.click(header().getByRole('link', { name: 'Gaming DNA' }))
     await user.click(header().getByRole('link', { name: 'My collection' }))
 
-    expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveValue('10')
+    expect(card('Cozy Farm')).toHaveTextContent('rated 10 out of 10')
   })
 
   it('sets the browser tab title for each page', async () => {
@@ -359,9 +359,9 @@ describe('App sorting', () => {
     expect(visibleTitles().at(-1)).toBe('Cozy Farm')
 
     // A 10 ties with Dragon Saga, and ties go in title order, so Cozy Farm is first.
-    await user.selectOptions(screen.getByLabelText('Rating for Cozy Farm'), '10')
+    await editGame(user, 'Cozy Farm', { rating: 10 })
     expect(visibleTitles()[0]).toBe('Cozy Farm')
-    expect(screen.getByLabelText('Rating for Cozy Farm')).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Edit Cozy Farm' })).toHaveFocus()
   })
 })
 
@@ -371,8 +371,7 @@ describe('App removing a game (logged out)', () => {
     renderApp()
     const [first] = visibleTitles()
 
-    await user.click(screen.getByRole('button', { name: `Remove ${first}` }))
-    await user.click(screen.getByRole('button', { name: 'Yes, remove' }))
+    await removeGame(user, first!)
 
     expect(visibleTitles()).not.toContain(first)
     expect(screen.getByText('Showing 3 of 3 games')).toHaveFocus()

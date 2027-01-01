@@ -12,6 +12,8 @@ interface EditGameModalProps {
   onSave: (id: string, edits: EntryEdits) => void
   /** Called once the dialog has closed, whether saved, cancelled, or Escaped. */
   onClose: () => void
+  /** Offers "Remove from collection" when given. The game page leaves it out. */
+  onRemove?: (id: string) => void
 }
 
 // Edits a collection entry's status, rating, and notes, and saves them together.
@@ -19,16 +21,33 @@ interface EditGameModalProps {
 // The card renders this only while it's open. That means every opening starts
 // fresh: the draft below is set from the entry when the modal appears, so
 // cancelled changes never linger until the next time.
-export function EditGameModal({ entry, onSave, onClose }: EditGameModalProps) {
+export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   // A draft: nothing changes in the collection until Save.
   const [status, setStatus] = useState<PlayStatus>(entry.status)
   const [rating, setRating] = useState<number | null>(entry.rating)
   const [notes, setNotes] = useState(entry.notes ?? '')
+  // Removing takes two clicks, because it also deletes the rating, status and
+  // notes, and there's no undo.
+  const [confirmingRemove, setConfirmingRemove] = useState(false)
+  const removeButtonRef = useRef<HTMLButtonElement>(null)
+  const keepButtonRef = useRef<HTMLButtonElement>(null)
+  const wasConfirming = useRef(false)
   const { game } = entry
 
+  // The button that was pressed disappears each time the footer switches, so
+  // move keyboard focus on purpose instead of letting it fall to <body>: to
+  // "Keep it" when asking (so Enter by accident doesn't delete), and back to
+  // Remove after "Keep it". An effect runs after React has updated the page,
+  // so the button to focus is there by then.
+  useEffect(() => {
+    if (confirmingRemove) keepButtonRef.current?.focus()
+    else if (wasConfirming.current) removeButtonRef.current?.focus()
+    wasConfirming.current = confirmingRemove
+  }, [confirmingRemove])
+
   // Open as soon as it appears. showModal() keeps the rest of the page out of
-  // reach, closes on Escape, and returns focus to the Edit button on close.
+  // reach, closes on Escape, and returns focus to the button that opened it.
   useEffect(() => {
     dialogRef.current?.showModal()
   }, [])
@@ -43,6 +62,13 @@ export function EditGameModal({ entry, onSave, onClose }: EditGameModalProps) {
   }
 
   const close = () => dialogRef.current?.close()
+
+  // Close first, as with Save: focus goes back to the card's cover, then the
+  // page moves it on when the card disappears.
+  function handleRemove() {
+    close()
+    onRemove?.(entry.id)
+  }
 
   return (
     // onClose runs however it closes (Save, Cancel, ×, Escape), so the card
@@ -126,12 +152,41 @@ export function EditGameModal({ entry, onSave, onClose }: EditGameModalProps) {
         </div>
 
         <footer className="edit-game-footer">
-          <button type="button" className="button-secondary" onClick={close}>
-            Cancel
-          </button>
-          <button type="submit" className="button-primary">
-            Save Changes
-          </button>
+          {confirmingRemove ? (
+            <>
+              <p className="edit-game-confirm">Remove {game.title} from your collection?</p>
+              <button
+                type="button"
+                ref={keepButtonRef}
+                className="button-secondary"
+                onClick={() => setConfirmingRemove(false)}
+              >
+                Keep it
+              </button>
+              <button type="button" className="button-primary" onClick={handleRemove}>
+                Yes, remove
+              </button>
+            </>
+          ) : (
+            <>
+              {onRemove && (
+                <button
+                  type="button"
+                  ref={removeButtonRef}
+                  className="edit-game-remove"
+                  onClick={() => setConfirmingRemove(true)}
+                >
+                  Remove from collection
+                </button>
+              )}
+              <button type="button" className="button-secondary" onClick={close}>
+                Cancel
+              </button>
+              <button type="submit" className="button-primary">
+                Save Changes
+              </button>
+            </>
+          )}
         </footer>
       </form>
     </dialog>

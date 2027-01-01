@@ -208,14 +208,46 @@
   cursor: pointer;
 }
 
+/* On the far left, away from Save, and quiet: it's the one you rarely want. */
+.edit-game-remove {
+  margin-right: auto;
+  padding: 0;
+  color: var(--text);
+  background: none;
+  border: 0;
+}
+
+.edit-game-remove:hover {
+  color: var(--action);
+  text-decoration: underline;
+}
+
+.edit-game-confirm {
+  align-self: center;
+  margin-right: auto;
+  color: var(--text-strong);
+}
+
 @media (max-width: 480px) {
   .edit-game-body {
     padding: 20px;
+  }
+
+  .edit-game-footer {
+    flex-wrap: wrap;
   }
 
   .edit-game-footer button {
     flex: 1;
     padding: 12px 16px;
     white-space: nowrap;
+  }
+
+  /* Remove and the question take their own row above the two buttons. */
+  .edit-game-footer .edit-game-remove,
+  .edit-game-confirm {
+    flex-basis: 100%;
+    margin: 0 0 4px;
+    text-align: center;
   }
 }

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
 import { sampleCollection } from '../data/sampleCollection'
+import { card } from '../test/collectionHelpers'
 import type { Game } from '../types/collection'
 
 const celeste: Game = {
@@ -305,12 +306,12 @@ describe('DiscoverPage', () => {
     expect(button).toHaveFocus()
     await user.click(button)
 
-    // The footer has a My Collection link too, so use the header's.
+    // The footer has a My collection link too, so use the header's.
     await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'My collection' }))
     // Logged out, the app shows the sample collection, plus the game just added.
     const total = sampleCollection.length + 1
     expect(screen.getByRole('status')).toHaveTextContent(`Showing ${total} of ${total} games`)
-    expect(screen.getByLabelText('Status for Celeste')).toHaveValue('backlog')
+    expect(card('Celeste')).toHaveTextContent('Backlog, not rated')
     // It sorts first, because "Recently added" is the default.
     expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Celeste')
   })

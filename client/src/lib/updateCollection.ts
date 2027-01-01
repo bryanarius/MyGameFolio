@@ -14,25 +14,6 @@ export function isValidRating(rating: number | null): boolean {
 // array passed in is never modified. React compares by reference, so a new
 // array is what tells it the state changed and it needs to re-render.
 
-export function updateRating(
-  entries: CollectionEntry[],
-  id: string,
-  rating: number | null,
-): CollectionEntry[] {
-  if (!isValidRating(rating)) {
-    throw new RangeError(`Rating must be a whole number from ${MIN_RATING} to ${MAX_RATING}, or null`)
-  }
-  return entries.map((entry) => (entry.id === id ? { ...entry, rating } : entry))
-}
-
-export function updateStatus(
-  entries: CollectionEntry[],
-  id: string,
-  status: PlayStatus,
-): CollectionEntry[] {
-  return entries.map((entry) => (entry.id === id ? { ...entry, status } : entry))
-}
-
 // Spaces at either end don't count, and a note that's only spaces is no note:
 // the same rule as the server, so the screen shows what will be saved.
 export function normalizeNotes(notes: string | null): string | null {

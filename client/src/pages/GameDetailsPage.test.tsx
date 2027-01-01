@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
+import { card } from '../test/collectionHelpers'
 import type { GameInfo } from '../types/collection'
 
 const celeste: GameInfo = {
@@ -224,10 +225,7 @@ describe('GameDetailsPage', () => {
       expect(hero().getByText('Retired')).toBeInTheDocument()
 
       await user.click(within(screen.getByRole('banner')).getByRole('link', { name: 'My collection' }))
-      expect(screen.getByRole('combobox', { name: 'Status for The Legend of Zelda: Ocarina of Time' })).toHaveValue(
-        'retired',
-      )
-      expect(screen.getByRole('combobox', { name: 'Rating for The Legend of Zelda: Ocarina of Time' })).toHaveValue('7')
+      expect(card(zelda.title)).toHaveTextContent('Retired, rated 7 out of 10')
     })
   })
 })

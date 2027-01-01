@@ -5,61 +5,10 @@ import {
   isValidRating,
   normalizeNotes,
   removeEntry,
-  updateRating,
-  updateStatus,
 } from './updateCollection'
 import { makeGame, testCollection } from '../test/fixtures'
 
 const find = (entries: typeof testCollection, id: string) => entries.find((entry) => entry.id === id)
-
-describe('updateRating', () => {
-  it('changes the rating of the matching entry only', () => {
-    const result = updateRating(testCollection, 'entry-2', 7)
-
-    expect(find(result, 'entry-2')?.rating).toBe(7)
-    expect(find(result, 'entry-1')?.rating).toBe(8)
-  })
-
-  it('can clear a rating with null', () => {
-    const result = updateRating(testCollection, 'entry-1', null)
-    expect(find(result, 'entry-1')?.rating).toBeNull()
-  })
-
-  it('does not modify the original array or entry', () => {
-    const originalEntry = find(testCollection, 'entry-1')
-    const result = updateRating(testCollection, 'entry-1', 3)
-
-    expect(result).not.toBe(testCollection)
-    expect(originalEntry?.rating).toBe(8)
-    expect(find(result, 'entry-1')).not.toBe(originalEntry)
-  })
-
-  it('keeps the same object for entries that did not change', () => {
-    const result = updateRating(testCollection, 'entry-1', 3)
-    expect(find(result, 'entry-2')).toBe(find(testCollection, 'entry-2'))
-  })
-
-  it('rejects ratings outside 1 to 10', () => {
-    expect(() => updateRating(testCollection, 'entry-1', 0)).toThrow(RangeError)
-    expect(() => updateRating(testCollection, 'entry-1', 11)).toThrow(RangeError)
-    expect(() => updateRating(testCollection, 'entry-1', 7.5)).toThrow(RangeError)
-  })
-})
-
-describe('updateStatus', () => {
-  it('changes the status of the matching entry only', () => {
-    const result = updateStatus(testCollection, 'entry-2', 'playing')
-
-    expect(find(result, 'entry-2')?.status).toBe('playing')
-    expect(find(result, 'entry-3')?.status).toBe('completed')
-    expect(find(testCollection, 'entry-2')?.status).toBe('backlog')
-  })
-
-  it('returns the entries unchanged in content when the id does not exist', () => {
-    const result = updateStatus(testCollection, 'missing', 'dropped')
-    expect(result).toEqual(testCollection)
-  })
-})
 
 describe('normalizeNotes', () => {
   it('trims spaces from both ends', () => {
