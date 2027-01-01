@@ -26,6 +26,30 @@ describe('ScreenshotGallery', () => {
     )
   })
 
+  it('shows only the first three, with how many more on the last', async () => {
+    const five = [...shots, shot('sc4'), shot('sc5')]
+    const { user } = renderGallery(five)
+
+    const buttons = screen.getAllByRole('button', { name: /View screenshot/ })
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'View screenshot 1 of 5',
+      'View screenshot 2 of 5',
+      'View screenshot 3 of 5',
+    ])
+    expect(buttons[2]).toHaveTextContent('+2')
+
+    // The viewer still reaches the ones the grid leaves out.
+    await user.click(buttons[2])
+    await user.click(screen.getByRole('button', { name: 'Next screenshot' }))
+    expect(screen.getByText('4 / 5')).toBeInTheDocument()
+  })
+
+  it('shows no count when every screenshot fits', () => {
+    renderGallery()
+
+    expect(screen.queryByText(/^\+/)).not.toBeInTheDocument()
+  })
+
   it('opens the one picked, full size, in the dialog', async () => {
     const { user, dialog } = renderGallery()
     expect(dialog.open).toBe(false)

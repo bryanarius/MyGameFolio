@@ -1,35 +1,84 @@
 /* ---------- Grid ---------- */
+/* One row the same height: the first screenshot twice as wide as the other
+   two, as in the Backlit design. With fewer than three, the columns that
+   remain share the row. */
 .screenshot-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: 14px;
+  grid-template-columns: 2fr 1fr 1fr;
+  height: clamp(200px, 25vw, 360px);
+  gap: 12px;
   margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
 
+.screenshot-grid:has(> li:nth-child(2):last-child) {
+  grid-template-columns: 2fr 1fr;
+}
+
+.screenshot-grid:has(> li:only-child) {
+  grid-template-columns: 1fr;
+}
+
 .screenshot-grid button {
+  position: relative;
   display: block;
   width: 100%;
+  height: 100%;
   padding: 0;
   overflow: hidden;
   background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
+  border: 0;
+  border-radius: var(--radius-sm);
   cursor: zoom-in;
-  transition: border-color 150ms ease;
 }
 
+/* Fills its tile and crops the sides: the narrow tiles show the middle. */
 .screenshot-grid img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   object-fit: cover;
   transition: transform 200ms ease;
 }
 
-.screenshot-grid button:hover {
-  border-color: var(--accent);
+/* "+5" over the last tile when there are more than it shows. */
+.screenshot-more {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 32px;
+  font-stretch: 125%;
+  font-weight: 800;
+  color: var(--text-strong);
+  background: var(--scrim);
+}
+
+/* Phones: a row that scrolls sideways, each screenshot most of the screen wide
+   so the next one peeks in to show there's more. scroll-snap stops each swipe
+   on a screenshot's edge. */
+@media (max-width: 600px) {
+  .screenshot-grid,
+  .screenshot-grid:has(> li:nth-child(2):last-child),
+  .screenshot-grid:has(> li:only-child) {
+    /* Each screenshot gets a new column instead of a new row. */
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 80%;
+    height: auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .screenshot-grid li {
+    scroll-snap-align: start;
+  }
+
+  .screenshot-grid img {
+    aspect-ratio: 16 / 9;
+  }
 }
 
 .screenshot-grid button:hover img {

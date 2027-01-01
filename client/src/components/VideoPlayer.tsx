@@ -14,21 +14,30 @@ const embedUrl = (video: GameVideo) => `https://www.youtube-nocookie.com/embed/$
 // Shows a video's thumbnail with a play button, and only loads YouTube's player
 // when someone presses it. An embedded player is heavy (scripts, styles, an
 // iframe per video), so most visitors, who never press play, never pay for it.
-export function VideoPlayer({ videos }: { videos: GameVideo[] }) {
+//
+// startPlaying skips the poster, for when someone has already asked to watch
+// (the game page's Play trailer button), so they don't have to press play twice.
+export function VideoPlayer({ videos, startPlaying = false }: { videos: GameVideo[]; startPlaying?: boolean }) {
   const [selected, setSelected] = useState(0)
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(startPlaying)
   const playerRef = useRef<HTMLIFrameElement>(null)
+  // Whether someone pressed one of the play buttons here. A ref, not state: it
+  // only changes what the effect below does, never what's shown.
+  const pressedPlay = useRef(false)
   const video = videos[selected]
 
   // Pressing play removes the button that had keyboard focus. Move focus to the
   // player instead, so a keyboard user isn't sent back to the top of the page.
+  // Not when it starts playing by itself (startPlaying): then nothing lost
+  // focus, and a dialog around it decides where focus goes.
   useEffect(() => {
-    if (playing) playerRef.current?.focus()
+    if (playing && pressedPlay.current) playerRef.current?.focus()
   }, [playing, selected])
 
   if (!video) return null
 
   function play(index: number) {
+    pressedPlay.current = true
     setSelected(index)
     setPlaying(true)
   }

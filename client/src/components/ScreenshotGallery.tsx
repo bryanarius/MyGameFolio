@@ -2,13 +2,16 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from
 import { screenshotUrl } from '../lib/screenshotUrl'
 import './ScreenshotGallery.css'
 
+// How many screenshots the grid shows before "+N".
+const SHOWN = 3
+
 interface ScreenshotGalleryProps {
   screenshots: string[]
   /** The game's title, for the images' descriptions. */
   title: string
 }
 
-// A grid of screenshots. Picking one opens it full size in a <dialog>, with
+// A row of screenshots. Picking one opens it full size in a <dialog>, with
 // Previous and Next.
 //
 // showModal() gives a lot for free: the rest of the page can't be clicked or
@@ -48,8 +51,10 @@ export function ScreenshotGallery({ screenshots, title }: ScreenshotGalleryProps
 
   return (
     <>
+      {/* Only the first three in the grid: one large, two narrow. The viewer
+          still steps through them all, and the last tile says how many more. */}
       <ul className="screenshot-grid">
-        {screenshots.map((url, index) => (
+        {screenshots.slice(0, SHOWN).map((url, index) => (
           <li key={url}>
             <button
               type="button"
@@ -57,6 +62,12 @@ export function ScreenshotGallery({ screenshots, title }: ScreenshotGalleryProps
               onClick={() => setOpenIndex(index)}
             >
               <img src={screenshotUrl(url, 't_screenshot_med')} alt="" loading="lazy" />
+              {/* The button's label already says "of 8", so this is for sighted users only. */}
+              {index === SHOWN - 1 && count > SHOWN && (
+                <span className="screenshot-more" aria-hidden="true">
+                  +{count - SHOWN}
+                </span>
+              )}
             </button>
           </li>
         ))}

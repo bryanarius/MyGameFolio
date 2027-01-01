@@ -26,6 +26,14 @@ describe('VideoPlayer', () => {
     expect(player).toHaveFocus()
   })
 
+  // Focus stays where it was: a dialog opening the player decides where it goes.
+  it('skips the play button when told to start playing, without taking focus', () => {
+    render(<VideoPlayer videos={[trailer]} startPlaying />)
+
+    expect(screen.queryByRole('button', { name: 'Play Launch Trailer' })).not.toBeInTheDocument()
+    expect(screen.getByTitle('Launch Trailer')).not.toHaveFocus()
+  })
+
   it('lists the other videos only when there’s more than one', () => {
     const { rerender } = render(<VideoPlayer videos={[trailer]} />)
     expect(screen.queryByRole('list', { name: 'More videos' })).not.toBeInTheDocument()

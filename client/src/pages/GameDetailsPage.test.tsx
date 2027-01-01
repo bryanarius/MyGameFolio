@@ -72,22 +72,33 @@ describe('GameDetailsPage', () => {
     expect(screen.getAllByText('Unknown')).toHaveLength(3)
   })
 
-  it('shows a Videos section only when the game has videos', async () => {
+  it('plays the trailer in a dialog, and stops it by removing the player on Close', async () => {
     fetchMock.mockResolvedValue(
       Response.json({ game: { ...celeste, videos: [{ title: 'Launch Trailer', youtubeId: 'FqBj2IGg6Uw' }] } }),
     )
-    renderAt('/games/26226')
+    const user = renderAt('/games/26226')
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Videos' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Play Launch Trailer' })).toBeInTheDocument()
+    const play = await screen.findByRole('button', { name: 'Play trailer' })
+    await user.click(play)
+    const dialog = within(screen.getByRole('dialog', { name: 'Celeste trailer' }))
+    // Already playing: no second play button to press.
+    expect(dialog.getByTitle('Launch Trailer')).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/FqBj2IGg6Uw?autoplay=1',
+    )
+
+    await user.click(dialog.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog', { name: 'Celeste trailer' })).not.toBeInTheDocument()
+    expect(screen.queryByTitle('Launch Trailer')).not.toBeInTheDocument()
+    expect(play).toHaveFocus()
   })
 
-  it('leaves out the Videos section when there are none', async () => {
+  it('leaves out Play trailer when the game has no videos', async () => {
     fetchMock.mockResolvedValue(Response.json({ game: celeste }))
     renderAt('/games/26226')
 
     await screen.findByRole('heading', { level: 1, name: 'Celeste' })
-    expect(screen.queryByRole('heading', { name: 'Videos' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Play trailer' })).not.toBeInTheDocument()
   })
 
   it('shows "Game not found" when IGDB has no such game', async () => {

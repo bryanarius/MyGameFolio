@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router'
 import { CoverArt } from '../components/CoverArt'
 import { EditGameModal } from '../components/EditGameModal'
 import { ScreenshotGallery } from '../components/ScreenshotGallery'
-import { VideoPlayer } from '../components/VideoPlayer'
 import { LoadingMessage } from '../components/LoadingMessage'
+import { TrailerDialog } from '../components/TrailerDialog'
 import { useGameInfo } from '../hooks/useGameInfo'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { STATUS_LABELS } from '../lib/playStatus'
@@ -78,8 +78,9 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
   const entry = collection.find((candidate) => candidate.game.igdbId === game.igdbId)
   // While the server saves the game, so the button can say so and ignore extra clicks.
   const [adding, setAdding] = useState(false)
-  // The modal is only on the page while it's open (see EditGameModal).
+  // The modal and the trailer are only on the page while they're open.
   const [editing, setEditing] = useState(false)
+  const [watching, setWatching] = useState(false)
 
   async function handleAdd() {
     if (adding) return
@@ -125,6 +126,11 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
               >
                 {entry ? 'Edit in collection' : adding ? 'Adding…' : 'Add to collection'}
               </button>
+              {game.videos.length > 0 && (
+                <button type="button" className="button-secondary" onClick={() => setWatching(true)}>
+                  Play trailer
+                </button>
+              )}
             </div>
           </div>
 
@@ -144,27 +150,21 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
       </section>
 
       {entry && editing && <EditGameModal entry={entry} onSave={onEditEntry} onClose={() => setEditing(false)} />}
+      {watching && <TrailerDialog videos={game.videos} title={game.title} onClose={() => setWatching(false)} />}
 
       <div className="page game-body">
         <div className="game-body-main">
-          <section className="game-section" aria-labelledby="about-title">
-            <h2 id="about-title">About this game</h2>
-            <p className="game-summary">{game.summary ?? 'IGDB has no description for this game yet.'}</p>
-          </section>
-
-          {game.videos.length > 0 && (
-            <section className="game-section" aria-labelledby="videos-title">
-              <h2 id="videos-title">Videos</h2>
-              <VideoPlayer videos={game.videos} />
-            </section>
-          )}
-
           {game.screenshots.length > 0 && (
             <section className="game-section" aria-labelledby="screenshots-title">
               <h2 id="screenshots-title">Screenshots</h2>
               <ScreenshotGallery screenshots={game.screenshots} title={game.title} />
             </section>
           )}
+
+          <section className="game-section" aria-labelledby="about-title">
+            <h2 id="about-title">About this game</h2>
+            <p className="game-summary">{game.summary ?? 'IGDB has no description for this game yet.'}</p>
+          </section>
 
           <section className="game-section" aria-labelledby="facts-title">
             <h2 id="facts-title">Game information</h2>
