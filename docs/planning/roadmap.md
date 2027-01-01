@@ -4,7 +4,7 @@ Small steps, each about one 30–60 minute session. The phases are an order, not
 Check off a box when its commit is done.
 
 - **Version 1, the foundation (Phase 0 + M1–M3):** a game collection with ratings and play status, stats about your taste, user accounts with collections saved in PostgreSQL, and search across a real game database through an Express API, deployed with a live link.
-- **Version 2, the AI layer (M4–M6):** LLM recommendations grounded in your collection, tool calling, streamed responses, and deployment.
+- **Version 2, Backlit and the AI layer (M4–M6):** the Backlit redesign, LLM recommendations grounded in your collection, tool calling, streamed responses, and deployment. M4 comes first, straight after the Backlit groundwork.
 
 Version 1 comes first because the AI depends on it: the LLM API key has to stay on a server, and M3 is where the server gets built.
 
@@ -95,16 +95,42 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 - [x] Edit Game modal for status, rating, and personal notes, saved in one request; a real `<dialog>`, so focus stays inside, Escape closes it, and focus returns to the Edit button ([design](../design/high-fi/5-edit-game.png))
 - [x] Landing page hero for logged-out visitors at `/`, with a featured carousel; the collection moved to `/collection` ([design](../design/high-fi/10-landing-hero.png))
 - [x] Landing page: Trending Right Now from IGDB, a closing call to action, and a footer on every page ([designs 11 and 15](../design/high-fi/11-landing-trending.png))
-- [ ] Landing page feature sections: "Your games, your journey" and "Gaming DNA" ([designs 12–13](../design/high-fi/12-landing-your-journey.png)). "Personalized discovery" ([design 14](../design/high-fi/14-landing-discovery.png)) waits for Version 2, since it shows AI recommendations
+- Replaced, not built: the landing page feature sections "Your games, your journey" and "Gaming DNA" ([designs 12–13](../design/high-fi/12-landing-your-journey.png)). The Backlit landing page (below) has one section showing collection cards and genre bars instead. "Personalized discovery" ([design 14](../design/high-fi/14-landing-discovery.png)) is picked up in M4
 - [x] Retired status for games with no ending, and a completion rate that leaves them out ([decision](../architecture/decisions.md#retired-for-games-with-no-ending))
 - [x] Header (folds into a menu), My Collection, and Discover laid out for phones ([design](../design/high-fi/26-discover-mobile.png))
 - [x] Check the remaining pages at phone width (390 px): Gaming DNA and sign-in and sign-up (the landing and game details pages were checked as they were built). Form fields are at least 16px on touch screens, so iPhone Safari doesn't zoom in when one is tapped
 
-## Backlit Redesign (next, before the Profile Page)
+## Backlit Groundwork (next)
 
-Build the Version 2 design one page at a time, each a small step with its tests updated. The designs, palette, and reasons are in [docs/design/v2](../design/v2/README.md); the editable source is the V2 · Backlit page in Figma.
+The shared pieces every Backlit page uses. The designs, palette, and reasons are in [docs/design/v2](../design/v2/README.md); the editable source is the V2 · Backlit page in Figma.
 
-- [ ] Groundwork: the Archivo font (started, uncommitted: the Google Fonts link in `client/index.html` and a `--display` token in `client/src/index.css`), the Backlit colour tokens including the five status colours, a small set of corner radii instead of 10, and the restyled header
+- [x] The Archivo font and a `--display` token, and the Backlit colour tokens including the five status colours
+- [x] Four corner radius tokens instead of 10 different values
+- [x] Header restyled: nav beside the logo, sentence case, no "coming soon" item, Sign in as plain text
+- [ ] Header account button: the avatar opens a small menu with the display name and Log out (Profile joins it later), replacing the name-and-Log-out pill
+
+---
+
+# Version 2: Backlit and the AI Layer
+
+**Order changed (the user's decision, 31 Dec 2026):** M4 comes straight after the groundwork, before the rest of the Backlit pages. The project is described as AI-powered, and the jobs it's for ask about LLM features, so a first working recommendation matters more than polishing pages that already work. The Backlit pages, Profile, emails and Google sign-in follow, then M5 and M6.
+
+## M4: LLM Recommendations (after the groundwork)
+
+Recommendations grounded in the signed-in user's collection, built in the Backlit style from the start with the shared tokens. No streaming yet: that's M5.
+
+- [ ] Decide the LLM provider and model and record why in [decisions.md](../architecture/decisions.md): cost per request, a free tier or spending cap, and support for the streaming and tool calling M5 needs. The API key goes in `server/.env` and Render, never in git
+- [ ] `buildRecommendationPrompt` on the server: turns a collection into a short prompt (top-rated games, favourite genres and platforms, what was dropped) and asks for a fixed JSON shape: a title and a one-sentence reason for each game. Tests for an empty collection, one game, and games with no ratings
+- [ ] `POST /api/recommendations` behind `requireUser`: reads the collection from the database, not the request body, so the client can't put its own text into the prompt; calls the LLM; checks the reply's shape before using it. Route tests with the LLM faked, including a malformed reply and a timeout
+- [ ] Check each recommended title against IGDB, so every result links to a real game; drop titles it can't find and games already in the collection
+- [ ] A per-user limit on the route (a few requests an hour), so nobody can run up the API bill
+- [ ] "Recommend games" on My collection: loading, error and empty-collection states, and results as cover cards that open the game details page. Signed-out visitors see a sign-up prompt instead, since the sample collection has no account to limit
+- [ ] Decide whether the Backlit landing page shows recommendations, as Version 1's "Personalized discovery" design did, and where. It isn't in the Backlit design yet, so it would be designed in Figma first
+
+## Backlit Pages (after M4)
+
+Build the rest of the Backlit design one page at a time, each a small step with its tests updated.
+
 - [ ] Game details: full-width blurred screenshot backdrop behind the cover and title, "Not rated" instead of a dash, details stacked as label over value on phones. `GameDetailsPage.test.tsx` expects the old meta text ('Platform · Indie') and must change with it
 - [ ] My collection: the cover wall (status strip on each cover, rating on the art), status chips with counts replacing both the stat tiles and the tabs, and the dropdowns moved off the cards into the Edit modal
 - [ ] Landing: a trending game's screenshot as the hero with an "On screen: …" link to that game, Trending now as cover tiles, a section showing collection cards and genre bars, and one closing call to action. The carousel goes
@@ -114,7 +140,7 @@ Build the Version 2 design one page at a time, each a small step with its tests 
 - [ ] Edit Game modal restyled to match (it has no V2 design; follow the text field and buttons)
 - [ ] Before using game art in marketing for a paid product, check IGDB's terms and publishers' rules
 
-## Profile Page (after the items above, before Version 2)
+## Profile Page (after the Backlit pages)
 
 A page at `/profile`, reached from the account button in the header, where a signed-in user sees their collection at a glance and manages their account. Designed in Figma (V2 · Backlit page, Profile section).
 
@@ -127,7 +153,7 @@ A page at `/profile`, reached from the account button in the header, where a sig
 - [ ] Route tests for each change (wrong current password, other sessions ended, rows gone after delete) and page tests for the forms
 - [ ] Changing the email waits for Verify Emails below, since a new address must be verified before it can be used to sign in
 
-## Verify Emails (after the items above, before Version 2)
+## Verify Emails (after the Profile Page)
 The sign-up form already checks an email's format. Verifying proves the address is real and belongs to the person signing up.
 - [ ] An email service with a free tier (Resend or Postmark), sending from the mygamefolio.com domain: SPF and DKIM records added in Porkbun's DNS, so messages don't land in spam. The API key goes in Render, never in git
 - [ ] Migration: `users.email_verified_at` (null until verified), and an `email_verifications` table holding a SHA-256 hash of each token (like sessions), its user, and an expiry of about 24 hours
@@ -135,7 +161,7 @@ The sign-up form already checks an email's format. Verifying proves the address 
 - [ ] Decide what an unverified account can do (suggested: everything, with a banner and a "Resend email" button, limited to a few a hour; blocking the app until they click would make the free server's cold start even more painful)
 - [ ] Tests with the email service faked
 
-## Sign In With Google (after the items above, before Version 2)
+## Sign In With Google (after Verify Emails)
 Google only confirms who the person is; the app then creates its own session, the same as a password sign-in. No Passport or Auth0.
 - [ ] Google Cloud project: consent screen and a web client ID, with redirect URIs for localhost and mygamefolio.com (`/api/auth/google/callback`, through the `/api` rewrite). `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` go in `server/.env` and Render, never in git
 - [ ] Migration 004: `password_hash` becomes nullable, and users get a unique `google_sub`. Password sign-in refuses accounts with no password
@@ -145,18 +171,7 @@ Google only confirms who the person is; the app then creates its own session, th
 - [ ] "Continue with Google" on the sign-in and sign-up pages, with tests for the routes (Google's token endpoint faked)
 - [ ] Publish the consent screen before linking it from the live site (in Testing mode, only listed test users can sign in)
 
----
-
-# Version 2: AI Layer
-
-## M4: LLM Recommendations
-- [ ] Recommendations route on the server (API key stays server-side)
-- [ ] Build the prompt from the user's collection
-- [ ] Recommendations UI with loading and error states
-- [ ] Check the recommended games against IGDB
-- [ ] Tests for the prompt builder
-
-## M5: Tool Calling + Streaming
+## M5: Tool Calling + Streaming (after Sign In With Google)
 - [ ] Stream the LLM response to the client
 - [ ] Give the model a tool (for example, IGDB search)
 - [ ] Tool status UI ("Searching IGDB…")
