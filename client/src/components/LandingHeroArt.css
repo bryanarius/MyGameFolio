@@ -1,6 +1,14 @@
 /* Behind everything in the hero (see .landing-hero in LandingPage.css), dimmed
-   so the white headline reads on any screenshot. It fades in, because it
-   arrives a moment after the text. */
+   so the white headline reads on any screenshot. All the loaded screenshots
+   are stacked here; only the current one (data-active) is visible.
+
+   Two transitions make the motion:
+   - opacity crossfades from one screenshot to the next over 1.2s;
+   - transform zooms the current one in slowly (to 106% over 8s, a little
+     longer than it shows, so it never stops moving while on screen).
+   A screenshot that stops being current fades out at the zoom it reached,
+   then jumps back to 100% only after the fade (the 1.2s delay), while
+   invisible, ready for its next turn. */
 .landing-hero-backdrop {
   position: absolute;
   inset: 0;
@@ -9,12 +17,28 @@
   height: 100%;
   object-fit: cover;
   filter: brightness(0.55);
-  animation: landing-hero-fade-in 600ms ease;
+  opacity: 0;
+  transform: scale(1);
+  transition:
+    opacity 1.2s ease,
+    transform 0s linear 1.2s;
 }
 
-@keyframes landing-hero-fade-in {
-  from {
+.landing-hero-backdrop[data-active] {
+  opacity: 1;
+  transform: scale(1.06);
+  transition:
+    opacity 1.2s ease,
+    transform 8s linear;
+}
+
+/* A transition needs a "before", and a new element has none. @starting-style
+   supplies one, so the first screenshot fades and zooms in too, instead of
+   appearing at full size. Browsers without it just show it straight away. */
+@starting-style {
+  .landing-hero-backdrop[data-active] {
     opacity: 0;
+    transform: scale(1);
   }
 }
 
@@ -53,8 +77,39 @@
   }
 }
 
+/* The pause button and "On screen: …", centred on each other. */
+.landing-hero-credit-row {
+  display: flex;
+  align-items: center;
+}
+
+/* The pause button: small and round, so it doesn't compete with the hero's
+   own buttons. */
+.landing-hero-pause {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 12px;
+  padding: 0;
+  color: var(--text-strong);
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.landing-hero-pause:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+/* No zoom, and no fading in, for visitors who ask for less motion. (The
+   rotation itself doesn't run for them: see useRotation.) */
 @media (prefers-reduced-motion: reduce) {
-  .landing-hero-backdrop {
-    animation: none;
+  .landing-hero-backdrop,
+  .landing-hero-backdrop[data-active] {
+    transform: none;
+    transition: none;
   }
 }

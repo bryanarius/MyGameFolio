@@ -16,7 +16,8 @@ export function LandingPage() {
   // Loaded here, not in each section, so the hero and Trending now share one
   // request. (Hooks run before the early return below, as React requires.)
   const trending = useTrending()
-  const heroGame = trending.state.status === 'success' ? trending.state.games[0] : undefined
+  // The hero's backdrop moves through the first four.
+  const heroGames = trending.state.status === 'success' ? trending.state.games.slice(0, 4) : []
 
   // Shown at once, even while the server is still saying who's signed in: a
   // sleeping server can take up to a minute to answer, and most visitors here
@@ -27,7 +28,7 @@ export function LandingPage() {
 
   return (
     <main className="landing">
-      {/* Full width, with a trending game's screenshot behind it once it loads. */}
+      {/* Full width, with trending games' screenshots behind it once they load. */}
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-inner">
           <h1 id="landing-title">Play more of what you love.</h1>
@@ -44,8 +45,8 @@ export function LandingPage() {
           </div>
         </div>
         {/* After the text, so screen readers reach the headline first; the
-            CSS still puts the art behind it. key: a different game starts fresh. */}
-        {heroGame && <LandingHeroArt key={heroGame.igdbId} game={heroGame} />}
+            CSS still puts the art behind it. */}
+        {heroGames.length > 0 && <LandingHeroArt games={heroGames} />}
       </section>
 
       {/* Trending now and the ending sit in the page's usual width; the

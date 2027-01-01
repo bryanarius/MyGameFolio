@@ -1,28 +1,106 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { useGameInfo } from '../hooks/useGameInfo'
+import { fetchGame } from '../api/games'
+import { useRotation } from '../hooks/useRotation'
 import type { Game } from '../types/collection'
 import './LandingHeroArt.css'
 
-// The landing hero's backdrop: the first screenshot of a trending game, and an
-// "On screen: …" link to that game's page, so the art always says what it is.
+// How long each screenshot stays, in milliseconds.
+const SLIDE_MS = 7000
+
+// What's known about each game's screenshot, by IGDB id: its URL, or null when
+// it has none (or its details failed to load). A game not in here yet hasn't
+// been asked about.
+type Screenshots = Record<number, string | null>
+
+// The landing hero's backdrop: the first screenshot of each trending game, one
+// after another, with an "On screen: …" link naming the game that's showing.
 //
-// The trending list has covers but no screenshots, so this loads the game's
-// details (the same request its page makes). The hero's text doesn't wait for
-// it: until the screenshot arrives, or if there isn't one, this shows nothing.
-export function LandingHeroArt({ game }: { game: Game }) {
-  const { state } = useGameInfo(game.igdbId)
-  const screenshot = state.status === 'success' ? state.game.screenshots[0] : undefined
-  if (!screenshot) return null
+// The trending list has covers but no screenshots, so each game's details are
+// loaded (the same request its page makes), but only one game ahead: the next
+// screenshot loads while the current one shows, and games never reached are
+// never asked for. The hero's text doesn't wait for any of it.
+export function LandingHeroArt({ games }: { games: Game[] }) {
+  const [screenshots, setScreenshots] = useState<Screenshots>({})
+
+  // Derived, not stored: the games whose screenshot has arrived, in order.
+  const slides = games.flatMap((game) => {
+    const url = screenshots[game.igdbId]
+    return url ? [{ game, url }] : []
+  })
+  const rotation = useRotation(slides.length, SLIDE_MS)
+  // at() rather than [ ]: its type says it can be undefined, as it is before anything loads.
+  const current = slides.at(rotation.index)
+
+  // The game to load next: the first one after the current game that isn't
+  // known to have no screenshot. Before anything has loaded, that's the first.
+  const from = current ? games.indexOf(current.game) : -1
+  const next = games.find((game, position) => position > from && screenshots[game.igdbId] !== null)
+  const toLoad = next && !(next.igdbId in screenshots) ? next : undefined
+
+  useEffect(() => {
+    if (!toLoad) return
+    const controller = new AbortController()
+    const remember = (url: string | null) => {
+      if (!controller.signal.aborted) setScreenshots((known) => ({ ...known, [toLoad.igdbId]: url }))
+    }
+    fetchGame(toLoad.igdbId, controller.signal)
+      .then((game) => remember(game?.screenshots[0] ?? null))
+      // A game that fails is skipped, like one with no screenshots: it's only decoration.
+      .catch(() => remember(null))
+    return () => controller.abort()
+  }, [toLoad])
+
+  if (!current) return null
 
   return (
     <>
-      {/* Decoration: the link below names the game. */}
-      <img className="landing-hero-backdrop" src={screenshot} alt="" />
+      {/* Every loaded screenshot is in the page, stacked, so the next one has
+          already downloaded when its turn comes; only the current one is
+          visible. Decoration: the link below names the game. */}
+      {slides.map((slide) => (
+        <img
+          key={slide.game.igdbId}
+          className="landing-hero-backdrop"
+          src={slide.url}
+          alt=""
+          data-active={slide === current || undefined}
+        />
+      ))}
       <div className="landing-hero-credit">
-        <p>
-          On screen: <Link to={`/games/${game.igdbId}`}>{game.title}</Link>
-        </p>
+        <div className="landing-hero-credit-row">
+          {slides.length > 1 && rotation.canPlay && (
+            <button
+              type="button"
+              className="landing-hero-pause"
+              onClick={rotation.toggle}
+              aria-label={rotation.playing ? 'Pause the screenshots' : 'Play the screenshots'}
+            >
+              {rotation.playing ? <PauseIcon /> : <PlayIcon />}
+            </button>
+          )}
+          <p>
+            On screen: <Link to={`/games/${current.game.igdbId}`}>{current.game.title}</Link>
+          </p>
+        </div>
       </div>
     </>
+  )
+}
+
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+      <rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
+      <rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
+    </svg>
+  )
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+      <path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5Z" fill="currentColor" />
+    </svg>
   )
 }

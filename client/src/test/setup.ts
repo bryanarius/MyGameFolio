@@ -29,3 +29,20 @@ if (!HTMLDialogElement.prototype.showModal) {
     if (previous instanceof HTMLElement) previous.focus();
   };
 }
+
+// jsdom has no matchMedia either. This stand-in answers "no" to every media
+// query (so, for example, reduced motion is off), and never changes. A test
+// that needs a different answer stubs window.matchMedia itself.
+if (!window.matchMedia) {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
+}

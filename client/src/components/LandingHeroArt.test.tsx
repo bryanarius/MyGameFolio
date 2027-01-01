@@ -1,65 +1,129 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import type { Game, GameInfo } from '../types/collection'
 import { LandingHeroArt } from './LandingHeroArt'
 
-const valheim: Game = {
-  igdbId: 104967,
-  title: 'Valheim',
+const game = (igdbId: number, title: string): Game => ({
+  igdbId,
+  title,
   coverUrl: null,
   releaseYear: 2021,
-  genres: ['RPG', 'Adventure'],
-  platforms: ['PC'],
-}
-
-const details = (screenshots: string[]): GameInfo => ({
-  ...valheim,
-  releaseDate: '2021-02-02',
-  summary: null,
-  screenshots,
-  videos: [],
+  genres: [],
+  platforms: [],
 })
+
+const valheim = game(1, 'Valheim')
+const palworld = game(2, 'Palworld')
+const hades = game(3, 'Hades')
+
+// Each game's screenshots; a game missing from here has none.
+let screenshotsById: Record<number, string[]>
 
 const fetchMock = vi.fn<typeof fetch>()
 
 beforeEach(() => {
+  // Fake timers, so a test can move the clock seven seconds in no time.
+  vi.useFakeTimers()
+  screenshotsById = { 1: ['valheim.jpg'], 2: ['palworld.jpg'], 3: ['hades.jpg'] }
   fetchMock.mockReset()
+  // Answers /api/games/:id with that game and its screenshots.
+  fetchMock.mockImplementation(async (url) => {
+    const id = Number(String(url).split('/').pop())
+    const found = [valheim, palworld, hades].find((candidate) => candidate.igdbId === id)!
+    const details: GameInfo = {
+      ...found,
+      releaseDate: null,
+      summary: null,
+      screenshots: screenshotsById[id] ?? [],
+      videos: [],
+    }
+    return Response.json({ game: details })
+  })
   vi.stubGlobal('fetch', fetchMock)
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
-function renderArt() {
+// Lets the pending requests answer (they resolve as promises, not timers),
+// without moving the clock.
+const answerRequests = () => act(() => vi.advanceTimersByTimeAsync(0))
+const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+const requestedIds = () => fetchMock.mock.calls.map(([url]) => Number(String(url).split('/').pop()))
+const shownScreenshot = (container: HTMLElement) => container.querySelector('img[data-active]')?.getAttribute('src')
+
+function renderArt(games = [valheim, palworld, hades]) {
   return render(
     <MemoryRouter>
-      <LandingHeroArt game={valheim} />
+      <LandingHeroArt games={games} />
     </MemoryRouter>,
   )
 }
 
 describe('LandingHeroArt', () => {
-  it('shows the game’s first screenshot and links to the game it came from', async () => {
-    fetchMock.mockResolvedValue(Response.json({ game: details(['https://example.com/shot1.jpg', 'https://example.com/shot2.jpg']) }))
+  it('shows nothing until a screenshot arrives', () => {
     const { container } = renderArt()
 
-    expect(await screen.findByRole('link', { name: 'Valheim' })).toHaveAttribute('href', '/games/104967')
-    expect(screen.getByText(/On screen:/)).toBeInTheDocument()
-    // Decoration, so it has empty alt text and no role of its own.
-    expect(container.querySelector('img')).toHaveAttribute('src', 'https://example.com/shot1.jpg')
-    expect(fetchMock).toHaveBeenCalledWith('/api/games/104967', expect.anything())
+    expect(container).toBeEmptyDOMElement()
   })
 
-  it('shows nothing until the details arrive, or when there are no screenshots', async () => {
-    fetchMock.mockResolvedValue(Response.json({ game: details([]) }))
+  it('shows the first game’s screenshot, and loads only one game ahead', async () => {
     const { container } = renderArt()
+    await answerRequests()
+    await answerRequests()
 
-    expect(container).toBeEmptyDOMElement()
-    // Wait for the answer, then check it still shows nothing.
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(container).toBeEmptyDOMElement()
+    expect(shownScreenshot(container)).toBe('valheim.jpg')
+    expect(screen.getByRole('link', { name: 'Valheim' })).toHaveAttribute('href', '/games/1')
+    // Palworld is loaded, ready for its turn; Hades isn't asked for yet.
+    expect(requestedIds()).toEqual([1, 2])
+  })
+
+  it('moves to the next game after seven seconds, then loads the one after', async () => {
+    const { container } = renderArt()
+    await answerRequests()
+    await answerRequests()
+
+    await wait(7000)
+    expect(shownScreenshot(container)).toBe('palworld.jpg')
+    expect(screen.getByRole('link', { name: 'Palworld' })).toBeInTheDocument()
+    await answerRequests()
+    expect(requestedIds()).toEqual([1, 2, 3])
+  })
+
+  it('skips a game with no screenshots', async () => {
+    screenshotsById = { 1: ['valheim.jpg'], 3: ['hades.jpg'] }
+    const { container } = renderArt()
+    await answerRequests()
+    await answerRequests()
+    await answerRequests()
+
+    expect(requestedIds()).toEqual([1, 2, 3])
+    await wait(7000)
+    expect(shownScreenshot(container)).toBe('hades.jpg')
+  })
+
+  it('stays on the same game once paused', async () => {
+    const { container } = renderArt()
+    await answerRequests()
+    await answerRequests()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause the screenshots' }))
+    await wait(20000)
+    expect(shownScreenshot(container)).toBe('valheim.jpg')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Play the screenshots' }))
+    await wait(7000)
+    expect(shownScreenshot(container)).toBe('palworld.jpg')
+  })
+
+  it('has no pause button with only one screenshot to show', async () => {
+    renderArt([valheim])
+    await answerRequests()
+
+    expect(screen.getByRole('link', { name: 'Valheim' })).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })
