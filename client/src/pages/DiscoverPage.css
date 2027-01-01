@@ -110,7 +110,7 @@
   border-radius: var(--radius-md);
 }
 
-/* The magnifier: a teal ring and handle, drawn in CSS and placed over the
+/* The magnifier: a coral ring and handle, drawn in CSS and placed over the
    input's left padding. Decorative, so it's on the wrapper, not in the HTML. */
 .search-box {
   position: relative;

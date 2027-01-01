@@ -77,7 +77,7 @@
 .discover-filters label:has(input[type='radio']:checked) {
   font-weight: 700;
   color: var(--text-strong);
-  background: rgb(79 217 199 / 0.12);
+  background: var(--action-tint);
 }
 
 /* Phones: folded away until the Filters button opens it. display: none also

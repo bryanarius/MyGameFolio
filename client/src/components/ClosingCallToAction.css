@@ -6,7 +6,7 @@
   gap: 40px;
   margin-top: 80px;
   padding: 48px 56px 48px 72px;
-  background: linear-gradient(120deg, #24274a, #1c1f3a 60%, #2a2d52);
+  background: var(--surface);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
   /* The covers lean out a little; keep them inside the rounded panel. */
@@ -44,7 +44,7 @@
 }
 
 /* The rule above has the same specificity as the shared hover rule and comes
-   later, so it would hide the shared teal hover border: repeat it here. */
+   later, so it would hide the shared coral hover border: repeat it here. */
 .closing-cta .button-secondary:hover {
   background: rgb(255 255 255 / 0.14);
   border-color: var(--accent);
@@ -73,9 +73,8 @@
   left: 50%;
   width: calc(var(--cover) * 2);
   aspect-ratio: 1;
-  border: 1px solid rgb(79 217 199 / 0.15);
+  border: 1px solid var(--surface-border);
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(79 217 199 / 0.08), transparent 70%);
   transform: translate(-50%, -50%);
 }
 
@@ -112,8 +111,8 @@
   font-size: 13px;
   white-space: nowrap;
   color: var(--text-strong);
-  background: rgb(16 18 37 / 0.92);
-  border: 1px solid rgb(79 217 199 / 0.3);
+  background: var(--scrim);
+  border: 1px solid var(--surface-border);
   border-radius: var(--radius-pill);
   transform: translateX(-35%);
 }

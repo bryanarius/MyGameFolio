@@ -14,7 +14,7 @@
 
 /* The page behind, dimmed. */
 .edit-game::backdrop {
-  background: rgb(8 9 20 / 0.75);
+  background: var(--scrim);
 }
 
 /* Header and buttons stay put; only the middle scrolls on a short screen, so
@@ -157,7 +157,7 @@
 .edit-game-choices label:has(input:checked) {
   font-weight: 700;
   color: var(--text-strong);
-  background: rgb(79 217 199 / 0.15);
+  background: var(--action-tint);
   border-color: var(--accent);
 }
 
