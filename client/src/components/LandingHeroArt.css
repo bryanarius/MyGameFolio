@@ -143,13 +143,17 @@
   color: var(--muted);
 }
 
-/* On phones it sits under the buttons instead of beside them. */
-@media (max-width: 600px) {
+/* Below 800px the buttons and the card no longer fit side by side, so the
+   card stops being pinned to the corner and takes its own row under the
+   buttons (it comes after them in the page). */
+@media (max-width: 800px) {
   .landing-hero-credit {
-    padding-bottom: 20px;
+    position: static;
+    justify-content: flex-start;
+    padding-bottom: 32px;
   }
 
-  /* Smaller on phones, and no genres, so it fits under the buttons. */
+  /* Smaller on phones, and no genres. */
   .now-showing-cover {
     flex-basis: 32px;
   }

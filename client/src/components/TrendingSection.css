@@ -7,7 +7,9 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
+  /* If both don't fit on one line, the link goes underneath. */
+  flex-wrap: wrap;
+  gap: 8px 24px;
   margin-bottom: 28px;
 }
 
@@ -16,7 +18,9 @@
   font-size: clamp(30px, 3.5vw, 44px);
   font-stretch: 125%;
   font-weight: 800;
+  line-height: 1.1;
   letter-spacing: -1px;
+  white-space: nowrap;
 }
 
 .trending-all {
@@ -120,6 +124,10 @@
 
   .trending-grid {
     grid-auto-columns: 42%;
+  }
+
+  .trending-header h2 {
+    font-size: 28px;
   }
 
   .trending-grid h3 {

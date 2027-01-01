@@ -61,11 +61,15 @@
 }
 
 /* ---------- Phones ---------- */
-@media (max-width: 600px) {
-  /* Room under the buttons for "On screen: …". */
+/* The "now showing" card goes under the buttons here (see LandingHeroArt.css),
+   so the text needs less room below it. */
+@media (max-width: 800px) {
   .landing-hero-inner {
-    padding-bottom: 64px;
+    padding-bottom: 24px;
   }
+}
+
+@media (max-width: 600px) {
 
   .landing-hero h1 {
     letter-spacing: -1px;
