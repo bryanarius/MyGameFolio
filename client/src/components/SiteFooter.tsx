@@ -5,7 +5,7 @@ import './SiteFooter.css'
 
 const FOOTER_LINKS = [
   { label: 'Discover', to: '/discover' },
-  { label: 'My Collection', to: '/collection' },
+  { label: 'My collection', to: '/collection' },
   { label: 'Gaming DNA', to: '/gaming-dna' },
 ]
 
@@ -17,12 +17,9 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
-        <div className="footer-brand">
-          <Link className="footer-logo" to="/">
-            <img src={logo} alt="MyGameFolio" width={278} height={58} />
-          </Link>
-          <p>Your games. Your story.</p>
-        </div>
+        <Link className="footer-logo" to="/">
+          <img src={logo} alt="MyGameFolio" width={278} height={58} />
+        </Link>
 
         <nav aria-label="Footer">
           <ul className="footer-links">
@@ -40,7 +37,13 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <p className="footer-credit">© MyGameFolio · Made for players.</p>
+        {/* IGDB's terms ask apps that use its data to say so. */}
+        <p className="footer-credit">
+          Game data from{' '}
+          <a href="https://www.igdb.com" target="_blank" rel="noreferrer">
+            IGDB
+          </a>
+        </p>
       </div>
     </footer>
   )

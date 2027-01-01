@@ -1,0 +1,37 @@
+/* position: relative lets the rating sit on the art. The bottom edge is left
+   square for the status strip that goes under it. */
+.rated-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.rated-cover .cover {
+  border: 0;
+  border-radius: 0;
+}
+
+/* A dark fade at the bottom of the art, so the rating reads on any cover. */
+.rated-cover::after {
+  content: '';
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.6));
+  pointer-events: none;
+}
+
+/* The rating in the corner of the art, in the wide heading font. */
+.rated-cover-rating {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 4px;
+  font-family: var(--display);
+  font-size: clamp(28px, 3vw, 40px);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+}

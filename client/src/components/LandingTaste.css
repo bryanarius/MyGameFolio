@@ -1,0 +1,146 @@
+/* A full-width band, a shade lighter than the page, so the section reads as a
+   break between Trending now and the ending. */
+.landing-taste {
+  margin-top: 88px;
+  background: #23262e;
+}
+
+/* Text, the three cards, and the genres panel, in one row on wide screens. */
+.landing-taste-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 0.65fr);
+  align-items: start;
+  gap: 48px 32px;
+  box-sizing: border-box;
+  max-width: 1230px;
+  margin: 0 auto;
+  padding: 96px 24px;
+}
+
+.landing-taste-text h2 {
+  font-family: var(--display);
+  font-size: clamp(32px, 4vw, 52px);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.landing-taste-text p {
+  max-width: 460px;
+  margin-top: 28px;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.landing-taste-link {
+  display: inline-block;
+  margin-top: 20px;
+  font-weight: 600;
+  color: var(--action);
+  text-decoration: none;
+}
+
+.landing-taste-link:hover {
+  color: var(--action-light);
+  text-decoration: underline;
+}
+
+/* ---------- The sample cards ---------- */
+.landing-taste-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-taste-strip {
+  display: block;
+  height: 4px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.landing-taste-card h3 {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.landing-taste-status {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* ---------- Top genres ---------- */
+.landing-taste-genres {
+  padding: 24px;
+  background: var(--bg);
+  border-radius: var(--radius-md);
+}
+
+.landing-taste-genres h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.landing-taste-genres .bar-list {
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.landing-taste-genres .bar-list li {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.landing-taste-genres .bar-value {
+  color: var(--muted);
+}
+
+.landing-taste-genres .bar-track {
+  height: 6px;
+}
+
+/* White bars, as in the design, instead of BarList's colour cycle. The
+   :nth-child(n) matches every row; it's only there so this rule is at least as
+   specific as BarList's :nth-child colours and wins over them. */
+.landing-taste-genres .bar-list li:nth-child(n) .bar-fill {
+  background: var(--text-strong);
+}
+
+.landing-taste-note {
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Narrower screens ---------- */
+/* The text goes on top, with the cards and the panel side by side below it. */
+@media (max-width: 1100px) {
+  .landing-taste-inner {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .landing-taste-text {
+    grid-column: 1 / -1;
+  }
+}
+
+/* One column on phones: text, cards, then the panel. */
+@media (max-width: 700px) {
+  .landing-taste {
+    margin-top: 56px;
+  }
+
+  .landing-taste-inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 56px 24px;
+  }
+
+  .landing-taste-cards {
+    gap: 12px;
+  }
+}

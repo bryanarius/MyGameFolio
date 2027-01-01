@@ -2,9 +2,9 @@ import { useId, useState } from 'react'
 import type { CollectionEntry } from '../types/collection'
 import { STATUS_LABELS } from '../lib/playStatus'
 import type { EntryEdits } from '../lib/updateCollection'
-import { CoverArt } from './CoverArt'
 import { EditGameModal } from './EditGameModal'
 import { TitleLink } from './GameLinks'
+import { RatedCover } from './RatedCover'
 import './CollectionCard.css'
 
 interface CollectionCardProps {
@@ -29,14 +29,8 @@ export function CollectionCard({ entry, onEdit, onRemove }: CollectionCardProps)
   return (
     <article className="collection-card" aria-labelledby={titleId}>
       <button type="button" className="card-cover" onClick={() => setEditing(true)} aria-label={`Edit ${game.title}`}>
-        <CoverArt game={game} />
-        {/* The rating on the art, as in the design. Hidden from screen readers,
-            who hear it in the status line below instead. */}
-        {rating !== null && (
-          <span className="card-rating" aria-hidden="true">
-            {rating}
-          </span>
-        )}
+        {/* Screen readers hear the rating in the status line below instead. */}
+        <RatedCover game={game} rating={rating} />
         <span className="card-edit-hint" aria-hidden="true">
           Edit
         </span>

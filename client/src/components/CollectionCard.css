@@ -5,7 +5,7 @@
 }
 
 /* The cover is a button that opens the Edit modal. position: relative lets the
-   rating and the Edit hint sit on top of the art. */
+   Edit hint sit on top of the art (the rating is RatedCover's). */
 .card-cover {
   position: relative;
   display: block;
@@ -15,37 +15,6 @@
   border: 0;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   cursor: pointer;
-}
-
-/* The strip below replaces the cover's own bottom edge, so no border there. */
-.card-cover .cover {
-  border: 0;
-  border-radius: 0;
-  transition: filter 150ms ease;
-}
-
-/* A dark fade at the bottom of the art, so the rating reads on any cover. */
-.card-cover::after {
-  content: '';
-  position: absolute;
-  inset: 55% 0 0;
-  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.6));
-  pointer-events: none;
-}
-
-/* The rating in the corner of the art, in the wide heading font. */
-.card-rating {
-  position: absolute;
-  z-index: 1;
-  right: 10px;
-  bottom: 4px;
-  font-family: var(--display);
-  font-size: clamp(28px, 3vw, 40px);
-  font-stretch: 125%;
-  font-weight: 800;
-  line-height: 1;
-  color: #fff;
-  text-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
 }
 
 /* Hover or keyboard focus shows that the cover edits, rather than opening
@@ -68,6 +37,10 @@
 .card-cover:hover .card-edit-hint,
 .card-cover:focus-visible .card-edit-hint {
   opacity: 1;
+}
+
+.card-cover .cover {
+  transition: filter 150ms ease;
 }
 
 .card-cover:hover .cover {

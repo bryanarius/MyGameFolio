@@ -2,91 +2,74 @@
   margin-top: 80px;
 }
 
-/* The same width as the page content. The line on top spans only that width, as
-   in the design, so it sits on the inner box, not the footer itself.
-   Brand on the left; links, then the credit, on the right. */
+/* One row, the same width as the page content: the logo on the left, then the
+   links and the IGDB credit on the right. The line on top spans only that
+   width, as in the design, so it sits on the inner box, not the footer. */
 .site-footer-inner {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas:
-    'brand links'
-    'brand credit';
-  gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
   box-sizing: border-box;
   width: min(1230px, 100% - 48px);
   margin: 0 auto;
-  padding: 40px 0 48px;
+  padding: 32px 0 40px;
   border-top: 1px solid var(--surface-border);
 }
 
-.footer-brand {
-  grid-area: brand;
-}
-
 .footer-logo {
-  display: inline-block;
+  /* Pushes everything after it to the right. */
+  margin-right: auto;
 }
 
 .footer-logo img {
   display: block;
   width: auto;
-  height: 40px;
-}
-
-.footer-brand p {
-  margin-top: 14px;
-  font-size: 14px;
+  height: 32px;
 }
 
 .footer-links {
-  grid-area: links;
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 56px;
+  gap: 12px 32px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .footer-links a {
+  font-size: 15px;
   color: var(--text-strong);
   text-decoration: none;
   transition: color 150ms ease;
 }
 
 .footer-links a:hover {
-  color: var(--accent);
+  color: var(--action);
 }
 
 .footer-credit {
-  grid-area: credit;
-  align-self: end;
-  justify-self: end;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 
-/* One column on phones: brand, links, credit, all on the left. */
+.footer-credit a {
+  color: inherit;
+}
+
+.footer-credit a:hover {
+  color: var(--text-strong);
+}
+
+/* Stacked on phones: logo, links, credit, all on the left. */
 @media (max-width: 760px) {
   .site-footer {
     margin-top: 56px;
   }
 
   .site-footer-inner {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      'brand'
-      'links'
-      'credit';
-    gap: 28px;
-    padding: 32px 0 40px;
-  }
-
-  .footer-links {
-    gap: 14px 32px;
-  }
-
-  .footer-credit {
-    justify-self: start;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
   }
 }

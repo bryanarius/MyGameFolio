@@ -290,7 +290,7 @@ describe('App navigation', () => {
     renderApp('/nope')
 
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
-    await user.click(screen.getByRole('link', { name: 'Go to My Collection' }))
+    await user.click(screen.getByRole('link', { name: 'Go to My collection' }))
     expect(visibleTitles()).toHaveLength(4)
   })
 })
@@ -300,7 +300,7 @@ describe('App landing page', () => {
     const user = userEvent.setup()
     renderApp('/')
 
-    // The closing panel repeats these links, so look inside the hero.
+    // The closing panel links to sign-up too, so look inside the hero.
     const hero = within(screen.getByRole('region', { name: 'Play more of what you love.' }))
     expect(hero.getByRole('link', { name: 'Start your collection' })).toHaveAttribute('href', '/signup')
 
@@ -311,11 +311,8 @@ describe('App landing page', () => {
   it('ends with one more invitation to sign up', () => {
     renderApp('/')
 
-    const panel = within(screen.getByRole('region', { name: 'Make every game part of your story.' }))
-    expect(panel.getByRole('link', { name: 'Get Started' })).toHaveAttribute('href', '/signup')
-    expect(panel.getByRole('link', { name: 'Explore Games' })).toHaveAttribute('href', '/discover')
-    // The fanned covers are decoration, hidden from screen readers.
-    expect(panel.queryByRole('img')).not.toBeInTheDocument()
+    const panel = within(screen.getByRole('region', { name: 'Start with the games you already love.' }))
+    expect(panel.getByRole('link', { name: 'Create your account' })).toHaveAttribute('href', '/signup')
   })
 
   it('takes the logo back to the landing page', async () => {

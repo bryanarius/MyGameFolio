@@ -53,8 +53,11 @@
 }
 
 /* ---------- The sections below ---------- */
-.landing-sections {
-  padding-top: 24px;
+/* .page adds room at the top and bottom of every page; here the sections set
+   their own spacing instead, so nothing doubles up around the ratings band. */
+.landing-sections.page {
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 /* ---------- Phones ---------- */

@@ -2,25 +2,11 @@ import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { ClosingCallToAction } from '../components/ClosingCallToAction'
 import { LandingHeroArt } from '../components/LandingHeroArt'
+import { LandingTaste } from '../components/LandingTaste'
 import { TrendingSection } from '../components/TrendingSection'
-import { sampleCollection } from '../data/sampleCollection'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useTrending } from '../hooks/useTrending'
-import type { Game } from '../types/collection'
 import './LandingPage.css'
-
-// The landing page's pictures come from the sample collection, which already
-// has their covers. A game missing from the sample is skipped instead of
-// breaking the page.
-function sampleGames(ids: number[]): Game[] {
-  return ids.flatMap((id) => {
-    const entry = sampleCollection.find(({ game }) => game.igdbId === id)
-    return entry ? [entry.game] : []
-  })
-}
-
-// The closing panel's fanned covers, left to right: Zelda, Resident Evil Requiem, GTA VI.
-const closingGames = sampleGames([1029, 347668, 52189])
 
 // The home page for visitors who aren't signed in. Signed-in users have no use
 // for it, so they go straight to their collection.
@@ -62,9 +48,14 @@ export function LandingPage() {
         {heroGame && <LandingHeroArt key={heroGame.igdbId} game={heroGame} />}
       </section>
 
+      {/* Trending now and the ending sit in the page's usual width; the
+          ratings band between them runs the full width, like the hero. */}
       <div className="page landing-sections">
         <TrendingSection state={trending.state} retry={trending.retry} />
-        <ClosingCallToAction games={closingGames} />
+      </div>
+      <LandingTaste />
+      <div className="page landing-sections">
+        <ClosingCallToAction />
       </div>
     </main>
   )
