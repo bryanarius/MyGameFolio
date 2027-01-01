@@ -21,6 +21,15 @@ export function averageRating(entries: CollectionEntry[]): number | null {
   return ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
 }
 
+// The line under the My collection heading: "8 games, average rating 7.5".
+// One decimal place, but no ".0" on a whole number ("average rating 8"), and no
+// average at all until something is rated.
+export function collectionSummary(entries: CollectionEntry[]): string {
+  const games = `${entries.length} ${entries.length === 1 ? 'game' : 'games'}`
+  const average = averageRating(entries)
+  return average === null ? games : `${games}, average rating ${Number(average.toFixed(1))}`
+}
+
 // Of the games you've finished with, the share you saw to the end: completed
 // out of completed plus dropped, from 0 to 1. Games still being played, not
 // started yet, or retired (no ending to reach) don't count either way, so a

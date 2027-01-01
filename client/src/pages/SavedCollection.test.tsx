@@ -92,7 +92,7 @@ describe('a logged-in collection', () => {
     fakeServer()
     renderAt('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'My Collection' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'My collection' })).toBeInTheDocument()
     expect(screen.queryByText('Play more of what you love.')).not.toBeInTheDocument()
   })
 

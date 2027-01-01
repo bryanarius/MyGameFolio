@@ -1,15 +1,85 @@
-/* The toolbar above the cards: filters, sort, and the results count. */
-/* ---------- Toolbar ---------- */
-.toolbar {
+/* ---------- Heading ---------- */
+/* The title on the left, the summary on the right, sharing a baseline. */
+.collection-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  margin: 24px 0 28px;
+  gap: 8px 24px;
 }
 
-.toolbar-controls,
+.collection-page h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(40px, 5vw, 72px);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.collection-summary {
+  font-size: 17px;
+}
+
+/* ---------- Toolbar ---------- */
+/* Status chips on the left; Filters and Sort on the right. */
+.collection-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.collection-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.filters-button {
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+  background: transparent;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.filters-button:hover,
+.filters-button[aria-expanded='true'] {
+  border-color: var(--muted);
+}
+
+/* "Sort" beside its select, on one line, as in the design. */
+.collection-sort label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.collection-sort select,
+.filters select {
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Genre and Platform (behind Filters) ---------- */
+.collection-filters {
+  margin-top: 16px;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -26,35 +96,41 @@
 
 .filters select {
   min-width: 220px;
-  padding: 14px 16px;
-  font: inherit;
-  font-weight: 400;
-  color: var(--text-strong);
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
 }
 
 .results-count {
+  margin: 20px 0 16px;
   font-size: 14px;
+  color: var(--muted);
 }
 
-/* On phones the toolbar is a two-column grid: Genre and Platform on the first
-   row, then Sort with the results count beside it. display: contents removes
-   .toolbar-controls' own box, so the groups inside it become grid items of the
-   toolbar, next to the count. (It's a plain div with no role, so taking its box
-   away doesn't change what screen readers hear.) */
-@media (max-width: 480px) {
-  .toolbar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: end;
-    gap: 12px;
-    margin: 20px 0 24px;
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+  .collection-heading {
+    flex-direction: column;
+    gap: 4px;
   }
 
-  .toolbar-controls {
-    display: contents;
+  .collection-summary {
+    font-size: 15px;
+  }
+
+  /* Chips scroll sideways on their own row; Filters and Sort share the next. */
+  .collection-toolbar {
+    margin-top: 24px;
+  }
+
+  .collection-controls {
+    width: 100%;
+  }
+
+  .collection-sort {
+    flex: 1;
+  }
+
+  .collection-sort select {
+    flex: 1;
+    min-width: 0;
   }
 
   .filters {
@@ -63,30 +139,8 @@
     gap: 12px;
   }
 
-  .filters[role='group'] {
-    grid-column: 1 / -1;
-  }
-
-  /* The Sort group has one select, so it fills its own column. */
-  .filters:not([role='group']) {
-    grid-template-columns: 1fr;
-  }
-
-  .filters label {
-    gap: 4px;
-    font-size: 12px;
-  }
-
   .filters select {
     width: 100%;
     min-width: 0;
-    padding: 10px 12px;
-    font-size: 14px;
-  }
-
-  .results-count {
-    padding-bottom: 10px;
-    font-size: 13px;
-    text-align: right;
   }
 }

@@ -69,7 +69,7 @@ describe('signing in', () => {
     await user.type(screen.getByLabelText('Password'), 'correct horse')
     await user.click(screen.getByRole('button', { name: 'Sign In' }))
 
-    expect(await screen.findByRole('heading', { name: 'My Collection' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My collection' })).toBeInTheDocument()
     expect(screen.getByText('Sam')).toBeInTheDocument()
     expect(sentBody('/api/auth/login')).toEqual({ email: 'sam@example.com', password: 'correct horse' })
   })
@@ -102,7 +102,7 @@ describe('signing in', () => {
     fakeServer({ currentUser: sam })
     renderAt('/login')
 
-    expect(await screen.findByRole('heading', { name: 'My Collection' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My collection' })).toBeInTheDocument()
   })
 })
 
@@ -116,7 +116,7 @@ describe('creating an account', () => {
     await user.type(screen.getByLabelText('Password'), 'correct horse')
     await user.click(screen.getByRole('button', { name: 'Create Account' }))
 
-    expect(await screen.findByRole('heading', { name: 'My Collection' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'My collection' })).toBeInTheDocument()
     expect(screen.getByText('Sam')).toBeInTheDocument()
     expect(sentBody('/api/auth/signup')).toEqual({
       displayName: 'Sam',

@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { StatTiles } from '../components/StatTiles'
-import { StatusTabs } from '../components/StatusTabs'
+import { StatusChips } from '../components/StatusChips'
 import { CollectionFiltersBar } from '../components/CollectionFiltersBar'
 import { SortSelect } from '../components/SortSelect'
 import { CollectionList } from '../components/CollectionList'
@@ -14,10 +13,9 @@ import {
   type CollectionFilters,
 } from '../lib/filterCollection'
 import { sortCollection, type SortOption } from '../lib/sortCollection'
-import { countByStatus } from '../lib/collectionStats'
-import { STATUS_LABELS } from '../lib/playStatus'
+import { collectionSummary, countByStatus } from '../lib/collectionStats'
 import type { EntryEdits } from '../lib/updateCollection'
-import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
+import type { CollectionEntry, PlayStatus } from '../types/collection'
 import './CollectionPage.css'
 
 interface CollectionPageProps {
@@ -29,15 +27,19 @@ interface CollectionPageProps {
 }
 
 export function CollectionPage({ collection, onRatingChange, onStatusChange, onEdit, onRemove }: CollectionPageProps) {
-  usePageTitle('My Collection')
+  usePageTitle('My collection')
   const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
   const [sort, setSort] = useState<SortOption>('added')
+  // Genre and Platform live behind the Filters button, as most people only use status.
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const resultsCountRef = useRef<HTMLParagraphElement>(null)
 
   // Derived during render, not stored in state, so they can never get out of sync.
   const { genres, platforms } = getFilterOptions(collection)
   const statusCounts = countByStatus(collection)
   const visibleEntries = sortCollection(filterCollection(collection, filters), sort)
+  // How many of the hidden filters are set, shown on the button so they're never forgotten.
+  const hiddenFilterCount = [filters.genre, filters.platform].filter(Boolean).length
 
   // When the control someone just used is about to disappear, the browser would
   // drop keyboard focus back to the top of the page. The results count is always
@@ -72,37 +74,45 @@ export function CollectionPage({ collection, onRatingChange, onStatusChange, onE
   }
 
   return (
-    <main className="page">
-      <p className="breadcrumb">Your space / My collection</p>
-      <h1>My Collection</h1>
-      <p className="page-description">
-        Your games, in one place. Keep playing, revisit favorites, or plan what’s next.
-      </p>
+    <main className="page collection-page">
+      <div className="collection-heading">
+        <h1>My collection</h1>
+        <p className="collection-summary">{collectionSummary(collection)}</p>
+      </div>
 
-      <StatTiles
-        stats={[
-          { label: 'Games saved', value: collection.length },
-          ...PLAY_STATUSES.map((status) => ({ label: STATUS_LABELS[status], value: statusCounts[status] })),
-        ]}
-      />
-
-      <StatusTabs
-        selected={filters.status}
-        total={collection.length}
-        counts={statusCounts}
-        onSelect={(status) => setFilters({ ...filters, status })}
-      />
-
-      <div className="toolbar">
-        <div className="toolbar-controls">
-          <CollectionFiltersBar filters={filters} genres={genres} platforms={platforms} onChange={setFilters} />
+      <div className="collection-toolbar">
+        <StatusChips
+          selected={filters.status}
+          total={collection.length}
+          counts={statusCounts}
+          onSelect={(status) => setFilters({ ...filters, status })}
+        />
+        <div className="collection-controls">
+          {/* A disclosure, like the header's menus: aria-expanded says whether
+              the panel it controls is open. */}
+          <button
+            type="button"
+            className="filters-button"
+            aria-expanded={filtersOpen}
+            aria-controls="collection-filters"
+            onClick={() => setFiltersOpen(!filtersOpen)}
+          >
+            Filters{hiddenFilterCount > 0 && ` · ${hiddenFilterCount}`}
+          </button>
           <SortSelect value={sort} onChange={setSort} />
         </div>
-        {/* role="status" makes screen readers announce the new count after filtering. */}
-        <p className="results-count" role="status" tabIndex={-1} ref={resultsCountRef}>
-          Showing {visibleEntries.length} of {collection.length} games
-        </p>
       </div>
+
+      {/* hidden, not left out: the button's aria-controls always points at
+          something, and the selects keep their place when it opens again. */}
+      <div id="collection-filters" className="collection-filters" hidden={!filtersOpen}>
+        <CollectionFiltersBar filters={filters} genres={genres} platforms={platforms} onChange={setFilters} />
+      </div>
+
+      {/* role="status" makes screen readers announce the new count after filtering. */}
+      <p className="results-count" role="status" tabIndex={-1} ref={resultsCountRef}>
+        Showing {visibleEntries.length} of {collection.length} games
+      </p>
 
       {collection.length === 0 ? (
         <div className="empty-state">

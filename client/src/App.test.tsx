@@ -12,7 +12,7 @@ vi.mock('./data/sampleCollection', async () => ({
   sampleCollection: (await import('./test/fixtures')).testCollection,
 }))
 
-type TabLabel = 'All Games' | 'Playing' | 'Completed' | 'Backlog' | 'Dropped'
+type TabLabel = 'All' | 'Playing' | 'Completed' | 'Backlog' | 'Dropped'
 
 // MemoryRouter keeps the URL in memory, so each test can start on any page.
 function renderApp(path = '/collection') {
@@ -31,7 +31,7 @@ function visibleTitles() {
     .map((heading) => heading.textContent)
 }
 
-// Each card has its own dropdowns too, so look for filters only inside the filter bar.
+// Each card has its own dropdowns too, so look for filters only inside the filter group.
 function filter(name: 'Genre' | 'Platform') {
   return within(screen.getByRole('group', { name: 'Filter collection' })).getByLabelText(name)
 }
@@ -51,27 +51,48 @@ function statusTab(label: TabLabel) {
 }
 
 // Reads a stat tile's number by its label: <dt>Playing</dt><dd>2</dd>.
+// The Gaming DNA page still has stat tiles.
 function statValue(label: string) {
   const term = screen.getAllByRole('term').find((element) => element.textContent === label)
   return term?.nextElementSibling?.textContent
 }
 
+// Genre and Platform are behind the Filters button, as they are for a real user.
+async function openFilters(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: /^Filters/ }))
+}
+
 describe('App layout', () => {
-  it('shows the page heading with All Games selected', () => {
+  it('shows the page heading with All selected', () => {
     renderApp()
 
-    expect(screen.getByRole('heading', { level: 1, name: 'My Collection' })).toBeInTheDocument()
-    expect(statusTab('All Games')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { level: 1, name: 'My collection' })).toBeInTheDocument()
+    expect(statusTab('All')).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('shows the right number on every stat tile', () => {
+  it('shows the count on every status chip, and the summary under the heading', () => {
     renderApp()
 
-    expect(statValue('Games saved')).toBe('4')
-    expect(statValue('Playing')).toBe('1')
-    expect(statValue('Completed')).toBe('1')
-    expect(statValue('Backlog')).toBe('1')
-    expect(statValue('Dropped')).toBe('1')
+    expect(statusTab('All')).toHaveAccessibleName('All 4')
+    expect(statusTab('Playing')).toHaveAccessibleName('Playing 1')
+    expect(statusTab('Completed')).toHaveAccessibleName('Completed 1')
+    expect(statusTab('Backlog')).toHaveAccessibleName('Backlog 1')
+    expect(statusTab('Dropped')).toHaveAccessibleName('Dropped 1')
+    expect(screen.getByText(/^4 games/)).toBeInTheDocument()
+  })
+
+  it('hides Genre and Platform behind Filters, which counts the ones that are set', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    const button = screen.getByRole('button', { name: 'Filters' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('group', { name: 'Filter collection' })).not.toBeInTheDocument()
+
+    await user.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    await user.selectOptions(filter('Genre'), 'RPG')
+    expect(button).toHaveAccessibleName('Filters · 1')
   })
 })
 
@@ -104,6 +125,7 @@ describe('App filtering', () => {
   it('keeps the other filters when one changes', async () => {
     const user = userEvent.setup()
     renderApp()
+    await openFilters(user)
 
     await user.click(statusTab('Playing'))
     await user.selectOptions(filter('Platform'), 'PC')
@@ -119,10 +141,11 @@ describe('App filtering', () => {
   it('shows every game again when each filter goes back to "All"', async () => {
     const user = userEvent.setup()
     renderApp()
+    await openFilters(user)
 
     await user.click(statusTab('Dropped'))
     expect(visibleTitles()).toHaveLength(1)
-    await user.click(statusTab('All Games'))
+    await user.click(statusTab('All'))
     expect(visibleTitles()).toHaveLength(4)
 
     await user.selectOptions(filter('Genre'), 'RPG')
@@ -139,6 +162,7 @@ describe('App filtering', () => {
   it('shows a message and a Clear filters button when nothing matches', async () => {
     const user = userEvent.setup()
     renderApp()
+    await openFilters(user)
 
     await user.selectOptions(filter('Genre'), 'RPG')
     await user.click(statusTab('Dropped'))
@@ -149,7 +173,7 @@ describe('App filtering', () => {
 
     expect(visibleTitles()).toHaveLength(4)
     expect(filter('Genre')).toHaveValue('')
-    expect(statusTab('All Games')).toHaveAttribute('aria-pressed', 'true')
+    expect(statusTab('All')).toHaveAttribute('aria-pressed', 'true')
   })
 })
 
@@ -188,9 +212,6 @@ describe('App rating and status', () => {
     expect(statusTab('Playing')).toHaveAccessibleName('Playing 1')
     expect(statusTab('Completed')).toHaveAccessibleName('Completed 2')
     expect(statusTab('Backlog')).toHaveAccessibleName('Backlog 0')
-    expect(statValue('Playing')).toBe('1')
-    expect(statValue('Completed')).toBe('2')
-    expect(statValue('Games saved')).toBe('4')
 
     await user.click(statusTab('Completed'))
     expect(visibleTitles()).toContain('Sky Raiders')
@@ -220,6 +241,7 @@ describe('App keyboard focus', () => {
   it('moves focus to the results count after clearing filters', async () => {
     const user = userEvent.setup()
     renderApp()
+    await openFilters(user)
 
     await user.selectOptions(filter('Genre'), 'RPG')
     await user.click(statusTab('Dropped'))
@@ -257,7 +279,7 @@ describe('App navigation', () => {
   it('sets the browser tab title for each page', async () => {
     const user = userEvent.setup()
     renderApp()
-    expect(document.title).toBe('My Collection | MyGameFolio')
+    expect(document.title).toBe('My collection | MyGameFolio')
 
     await user.click(header().getByRole('link', { name: 'Gaming DNA' }))
     expect(document.title).toBe('Gaming DNA | MyGameFolio')
@@ -309,22 +331,23 @@ describe('App sorting', () => {
   it('shows the most recently added games first by default', () => {
     renderApp()
 
-    expect(screen.getByLabelText('Sort by')).toHaveValue('added')
+    expect(screen.getByLabelText('Sort')).toHaveValue('added')
     expect(visibleTitles()).toEqual(['Cozy Farm', 'Sky Raiders', 'Dragon Saga', 'Night Run'])
   })
 
   it('sorts the filtered games, and keeps the sort when filters are cleared', async () => {
     const user = userEvent.setup()
     renderApp()
+    await openFilters(user)
 
     await user.selectOptions(filter('Platform'), 'Switch')
-    await user.selectOptions(screen.getByLabelText('Sort by'), 'Highest rated')
+    await user.selectOptions(screen.getByLabelText('Sort'), 'Highest rated')
     // Unrated games go last.
     expect(visibleTitles()).toEqual(['Dragon Saga', 'Cozy Farm'])
 
     await user.click(statusTab('Dropped'))
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
-    expect(screen.getByLabelText('Sort by')).toHaveValue('rating')
+    expect(screen.getByLabelText('Sort')).toHaveValue('rating')
     expect(visibleTitles()).toEqual(['Dragon Saga', 'Sky Raiders', 'Night Run', 'Cozy Farm'])
   })
 
@@ -332,7 +355,7 @@ describe('App sorting', () => {
     const user = userEvent.setup()
     renderApp()
 
-    await user.selectOptions(screen.getByLabelText('Sort by'), 'Highest rated')
+    await user.selectOptions(screen.getByLabelText('Sort'), 'Highest rated')
     expect(visibleTitles().at(-1)).toBe('Cozy Farm')
 
     // A 10 ties with Dragon Saga, and ties go in title order, so Cozy Farm is first.

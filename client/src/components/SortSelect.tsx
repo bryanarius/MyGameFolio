@@ -7,9 +7,9 @@ interface SortSelectProps {
 
 export function SortSelect({ value, onChange }: SortSelectProps) {
   return (
-    <div className="filters">
+    <div className="collection-sort">
       <label>
-        Sort by
+        Sort
         <select
           value={value}
           onChange={(event) => {

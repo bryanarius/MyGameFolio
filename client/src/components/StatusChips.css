@@ -1,0 +1,70 @@
+.status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* A pill with a coloured dot, the name, and a quieter count. */
+.status-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+  background: transparent;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.status-chip:hover {
+  border-color: var(--muted);
+}
+
+/* The one that's on gets a filled background, so it reads as selected even
+   without colour. */
+.status-chip[aria-pressed='true'] {
+  background: var(--surface);
+  border-color: var(--muted);
+}
+
+.status-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-chip-count {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* On phones the chips stay on one row, and the row scrolls sideways instead of
+   wrapping onto three. The last chip is cut off at the edge, which shows
+   there's more to scroll to. The negative margin and padding let the row run
+   to the screen edges while the first chip still lines up with the page text. */
+@media (max-width: 600px) {
+  .status-chips {
+    flex-wrap: nowrap;
+    margin: 0 -24px;
+    padding: 0 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .status-chip {
+    flex-shrink: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-chip {
+    transition: none;
+  }
+}

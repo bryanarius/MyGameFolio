@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   averageRating,
+  collectionSummary,
   completionRate,
   countByGenre,
   countByPlatform,
@@ -45,6 +46,24 @@ describe('averageRating', () => {
   it('is null when nothing is rated', () => {
     expect(averageRating([entry({ rating: null })])).toBeNull()
     expect(averageRating([])).toBeNull()
+  })
+})
+
+describe('collectionSummary', () => {
+  const rated = (id: string, rating: number | null) => makeEntry({ id, rating })
+
+  it('gives the count and the average rounded to one decimal place', () => {
+    // 7, 8 and 8 average 7.666…, shown as 7.7.
+    expect(collectionSummary([rated('a', 7), rated('b', 8), rated('c', 8)])).toBe('3 games, average rating 7.7')
+  })
+
+  it('drops the .0 from a whole-number average', () => {
+    expect(collectionSummary([rated('a', 7), rated('b', 9)])).toBe('2 games, average rating 8')
+  })
+
+  it('says "game" for one, and leaves out the average when nothing is rated', () => {
+    expect(collectionSummary([rated('a', null)])).toBe('1 game')
+    expect(collectionSummary([])).toBe('0 games')
   })
 })
 
