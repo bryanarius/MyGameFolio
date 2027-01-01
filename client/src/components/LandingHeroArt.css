@@ -1,0 +1,60 @@
+/* Behind everything in the hero (see .landing-hero in LandingPage.css), dimmed
+   so the white headline reads on any screenshot. It fades in, because it
+   arrives a moment after the text. */
+.landing-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55);
+  animation: landing-hero-fade-in 600ms ease;
+}
+
+@keyframes landing-hero-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* "On screen: Valheim" in the hero's bottom-right corner, lined up with the
+   page content (up to 1230px wide, 24px in). The box covers the whole hero, so
+   it lets clicks through to the buttons; only the link itself takes them. */
+.landing-hero-credit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  max-width: 1230px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+  font-size: 13px;
+  color: var(--text-strong);
+  pointer-events: none;
+}
+
+.landing-hero-credit a {
+  font-weight: 600;
+  color: inherit;
+  pointer-events: auto;
+}
+
+.landing-hero-credit a:hover {
+  color: var(--action);
+}
+
+/* On phones it sits under the buttons instead of beside them. */
+@media (max-width: 600px) {
+  .landing-hero-credit {
+    padding-bottom: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero-backdrop {
+    animation: none;
+  }
+}

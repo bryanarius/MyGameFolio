@@ -302,9 +302,9 @@ describe('App landing page', () => {
 
     // The closing panel repeats these links, so look inside the hero.
     const hero = within(screen.getByRole('region', { name: 'Play more of what you love.' }))
-    expect(hero.getByRole('link', { name: 'Get Started' })).toHaveAttribute('href', '/signup')
+    expect(hero.getByRole('link', { name: 'Start your collection' })).toHaveAttribute('href', '/signup')
 
-    await user.click(hero.getByRole('link', { name: 'Explore Games' }))
+    await user.click(hero.getByRole('link', { name: 'Browse games' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Discover Games' })).toBeInTheDocument()
   })
 

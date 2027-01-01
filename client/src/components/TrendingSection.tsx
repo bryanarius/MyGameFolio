@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useTrending } from '../hooks/useTrending'
+import type { TrendingState } from '../hooks/useTrending'
 import type { Game } from '../types/collection'
 import { CoverLink, TitleLink } from './GameLinks'
 import './TrendingSection.css'
@@ -14,9 +14,15 @@ function describe(game: Game): string {
   return game.releaseYear ? String(game.releaseYear) : ''
 }
 
-// The landing page's "Trending Right Now": real games from IGDB, picked by the server.
-export function TrendingSection() {
-  const { state, retry } = useTrending()
+interface TrendingSectionProps {
+  state: TrendingState
+  retry: () => void
+}
+
+// The landing page's "Trending Right Now": real games from IGDB, picked by the
+// server. The page loads them (useTrending) and passes them in, because the
+// hero uses the same list.
+export function TrendingSection({ state, retry }: TrendingSectionProps) {
 
   return (
     <section className="trending" aria-labelledby="trending-title">

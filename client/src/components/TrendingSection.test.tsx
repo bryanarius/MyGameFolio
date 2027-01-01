@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import type { Game } from '../types/collection'
+import { useTrending } from '../hooks/useTrending'
 import { TrendingSection } from './TrendingSection'
 
 const celeste: Game = {
@@ -34,10 +35,16 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+// The landing page loads the games and passes them in; this does the same.
+function LoadedSection() {
+  const { state, retry } = useTrending()
+  return <TrendingSection state={state} retry={retry} />
+}
+
 function renderSection() {
   render(
     <MemoryRouter>
-      <TrendingSection />
+      <LoadedSection />
     </MemoryRouter>,
   )
   return userEvent.setup()

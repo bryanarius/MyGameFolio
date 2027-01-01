@@ -1,31 +1,48 @@
-/* ---------- Landing page ---------- */
-/* Text on the left, featured games on the right; one column on narrow screens. */
+/* ---------- Hero ---------- */
+/* Full width, with the art (LandingHeroArt) behind it. isolation: isolate
+   starts a new stacking context, so the backdrop's negative z-index puts it
+   behind the hero's content but not behind the page itself. */
 .landing-hero {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 48px;
-  padding: 40px 0 56px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Fades the art into the page colour at the bottom, so there's no hard edge
+   where Trending now begins. Drawn even before the art arrives: on plain
+   graphite it's invisible. */
+.landing-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent 45%, var(--bg));
+}
+
+/* The text sits low in the hero, lined up with the page content below. */
+.landing-hero-inner {
+  box-sizing: border-box;
+  max-width: 1230px;
+  margin: 0 auto;
+  padding: clamp(120px, 16vw, 240px) 24px 48px;
 }
 
 .landing-hero h1 {
-  font-size: 64px;
+  max-width: 11ch;
+  font-family: var(--display);
+  font-size: clamp(48px, 7vw, 100px);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -2px;
 }
 
-.landing-hero .page-description {
-  max-width: 460px;
+.landing-hero-text {
+  max-width: 560px;
   margin-top: 24px;
-  font-size: 18px;
-}
-
-@media (max-width: 900px) {
-  .landing-hero {
-    grid-template-columns: 1fr;
-  }
-
-  .landing-hero h1 {
-    font-size: 44px;
-  }
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--text-strong);
 }
 
 .landing-actions {
@@ -33,4 +50,30 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 32px;
+}
+
+/* ---------- The sections below ---------- */
+.landing-sections {
+  padding-top: 24px;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+  /* Room under the buttons for "On screen: …". */
+  .landing-hero-inner {
+    padding-bottom: 64px;
+  }
+
+  .landing-hero h1 {
+    letter-spacing: -1px;
+  }
+
+  .landing-hero-text {
+    font-size: 17px;
+  }
+
+  .landing-actions a {
+    flex: 1 1 100%;
+    text-align: center;
+  }
 }
