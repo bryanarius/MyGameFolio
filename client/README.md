@@ -1,75 +1,28 @@
-# React + TypeScript + Vite
+# MyGameFolio Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React front end: React, TypeScript, React Router and Vite, tested with Vitest and Testing Library. For what the app does, how to install it and how it's deployed, see the [main README](../README.md#installation).
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Run these inside `client/`. From the repo root, `npm run dev` starts the client and server together, and `npm test` runs both test suites once.
 
-## React Compiler
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts Vite. Requests to `/api` go to the Express server (see `vite.config.ts`) |
+| `npm test` | Runs Vitest and reruns tests as you edit |
+| `npm run lint` | Runs ESLint |
+| `npm run build` | Type-checks with `tsc -b`, then builds into `dist/` |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Where things live
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+| Folder | Contents |
+| --- | --- |
+| `src/pages/` | One component per route, with its page tests |
+| `src/components/` | Shared components, each beside its own CSS and tests |
+| `src/hooks/` | Data hooks: the collection, game search, trending games, auth forms |
+| `src/lib/` | Plain functions with no React (filtering, sorting, stats, image URLs), each with its own tests |
+| `src/api/` | `fetch` calls to the Express server |
+| `src/auth/` | The signed-in user, shared through React context |
+| `src/styles/shared.css` | Styles many pages use: page layout, buttons, focus |
+| `src/index.css` | Design tokens: the Backlit colours, status colours, corner radii and fonts |
+| `src/test/` | Test setup and shared fixtures |
