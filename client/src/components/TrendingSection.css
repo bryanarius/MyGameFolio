@@ -2,54 +2,54 @@
   padding: 56px 0 24px;
 }
 
-/* Title and description on the left, "View all games" on the right. */
+/* The heading on the left, "Browse all games" on the right, on one baseline. */
 .trending-header {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 40px;
+  margin-bottom: 28px;
 }
 
 .trending-header h2 {
-  font-size: 40px;
-  line-height: 1.15;
-}
-
-.trending-header .page-description {
-  margin-top: 12px;
+  font-family: var(--display);
+  font-size: clamp(30px, 3.5vw, 44px);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -1px;
 }
 
 .trending-all {
   flex-shrink: 0;
-  margin-top: 12px;
   font-weight: 600;
-  color: var(--accent);
-  text-decoration: none;
+  color: var(--action);
+  text-underline-offset: 3px;
 }
 
 .trending-all:hover {
-  text-decoration: underline;
+  color: var(--action-light);
 }
 
+/* Six covers in one row. */
 .trending-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 48px 40px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .trending-grid h3 {
-  margin-top: 16px;
-  font-size: 17px;
+  margin-top: 12px;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.3;
 }
 
 .trending-meta {
-  margin-top: 6px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -58,7 +58,7 @@
 .trending-placeholder-cover {
   aspect-ratio: 3 / 4;
   background: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 
 .trending-placeholder-line {
@@ -90,10 +90,26 @@
 }
 
 /* ---------- Narrower screens ---------- */
+/* Six no longer fit, so the row scrolls sideways instead of wrapping, with the
+   next cover peeking in to show there's more. scroll-snap stops each swipe on
+   a cover's edge. The negative margin and padding let the row run to the
+   screen edges while the first cover still lines up with the page text. */
 @media (max-width: 900px) {
   .trending-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 20px;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 28%;
+    gap: 16px;
+    margin: 0 -24px;
+    /* 4px above: a scrolling box clips what's outside it, like a hovered cover's lift. */
+    padding: 4px 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 24px;
+  }
+
+  .trending-grid li {
+    scroll-snap-align: start;
   }
 }
 
@@ -102,22 +118,11 @@
     padding-top: 32px;
   }
 
-  .trending-header {
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 28px;
-  }
-
-  .trending-header h2 {
-    font-size: 30px;
-  }
-
-  .trending-all {
-    margin-top: 0;
+  .trending-grid {
+    grid-auto-columns: 42%;
   }
 
   .trending-grid h3 {
-    margin-top: 12px;
     font-size: 15px;
   }
 }

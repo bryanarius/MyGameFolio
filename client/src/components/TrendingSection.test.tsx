@@ -57,7 +57,7 @@ describe('TrendingSection', () => {
     renderSection()
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading trending games…')
-    expect(screen.getByRole('heading', { level: 2, name: 'Trending Right Now' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Trending now' })).toBeInTheDocument()
   })
 
   it('shows each game with its first two genres, or its year when it has none', async () => {
@@ -67,7 +67,7 @@ describe('TrendingSection', () => {
     const items = await screen.findAllByRole('listitem')
     expect(items).toHaveLength(2)
     expect(within(items[0]).getByRole('heading', { name: 'Celeste' })).toBeInTheDocument()
-    expect(within(items[0]).getByText('Platform · Indie')).toBeInTheDocument()
+    expect(within(items[0]).getByText('Platform, Indie')).toBeInTheDocument()
     expect(within(items[1]).getByText('2020')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
@@ -79,11 +79,20 @@ describe('TrendingSection', () => {
     expect(await screen.findByRole('link', { name: 'Celeste' })).toHaveAttribute('href', '/games/26226')
   })
 
+  it('shows one row of six, leaving the rest to Discover', async () => {
+    const eight = Array.from({ length: 8 }, (_, index) => ({ ...celeste, igdbId: index + 1, title: `Game ${index + 1}` }))
+    fetchMock.mockResolvedValue(Response.json({ games: eight }))
+    renderSection()
+
+    expect(await screen.findAllByRole('listitem')).toHaveLength(6)
+    expect(screen.queryByRole('heading', { name: 'Game 7' })).not.toBeInTheDocument()
+  })
+
   it('links to Discover for more games', () => {
     fetchMock.mockReturnValue(new Promise<Response>(() => {}))
     renderSection()
 
-    expect(screen.getByRole('link', { name: 'View all games' })).toHaveAttribute('href', '/discover')
+    expect(screen.getByRole('link', { name: 'Browse all games' })).toHaveAttribute('href', '/discover')
   })
 
   it('shows the error, then loads again on Try again', async () => {

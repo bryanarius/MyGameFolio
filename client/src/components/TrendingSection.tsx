@@ -4,13 +4,14 @@ import type { Game } from '../types/collection'
 import { CoverLink, TitleLink } from './GameLinks'
 import './TrendingSection.css'
 
-// As many placeholders as the server sends games, so the page doesn't jump
-// when the real covers arrive.
-const PLACEHOLDER_COUNT = 8
+// One row of six covers, as in the design. The server sends a few more; the
+// rest are on Discover, behind "Browse all games". The placeholders match, so
+// the page doesn't jump when the real covers arrive.
+const SHOWN = 6
 
-// "Survival horror · Adventure": the first two genres, or the year if IGDB has none.
+// "Shooter, Racing": the first two genres, or the year if IGDB has none.
 function describe(game: Game): string {
-  if (game.genres.length > 0) return game.genres.slice(0, 2).join(' · ')
+  if (game.genres.length > 0) return game.genres.slice(0, 2).join(', ')
   return game.releaseYear ? String(game.releaseYear) : ''
 }
 
@@ -19,7 +20,7 @@ interface TrendingSectionProps {
   retry: () => void
 }
 
-// The landing page's "Trending Right Now": real games from IGDB, picked by the
+// The landing page's "Trending now": real games from IGDB, picked by the
 // server. The page loads them (useTrending) and passes them in, because the
 // hero uses the same list.
 export function TrendingSection({ state, retry }: TrendingSectionProps) {
@@ -27,12 +28,9 @@ export function TrendingSection({ state, retry }: TrendingSectionProps) {
   return (
     <section className="trending" aria-labelledby="trending-title">
       <div className="trending-header">
-        <div>
-          <h2 id="trending-title">Trending Right Now</h2>
-          <p className="page-description">Explore games worth adding to your collection.</p>
-        </div>
+        <h2 id="trending-title">Trending now</h2>
         <Link className="trending-all" to="/discover">
-          View all games <span aria-hidden="true">↗</span>
+          Browse all games
         </Link>
       </div>
 
@@ -43,7 +41,7 @@ export function TrendingSection({ state, retry }: TrendingSectionProps) {
             Loading trending games…
           </p>
           <ul className="trending-grid" aria-hidden="true">
-            {Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (
+            {Array.from({ length: SHOWN }, (_, index) => (
               <li key={index} className="trending-placeholder">
                 <div className="trending-placeholder-cover" />
                 <div className="trending-placeholder-line" />
@@ -66,7 +64,7 @@ export function TrendingSection({ state, retry }: TrendingSectionProps) {
       {state.status === 'success' &&
         (state.games.length > 0 ? (
           <ul className="trending-grid">
-            {state.games.map((game) => (
+            {state.games.slice(0, SHOWN).map((game) => (
               <li key={game.igdbId} className="game-card">
                 <CoverLink game={game} />
                 <h3>
