@@ -100,14 +100,14 @@ Screens from the Figma high-fidelity designs that aren't built yet, chosen for w
 - [x] Header (folds into a menu), My Collection, and Discover laid out for phones ([design](../design/high-fi/26-discover-mobile.png))
 - [x] Check the remaining pages at phone width (390 px): Gaming DNA and sign-in and sign-up (the landing and game details pages were checked as they were built). Form fields are at least 16px on touch screens, so iPhone Safari doesn't zoom in when one is tapped
 
-## Backlit Groundwork (next)
+## Backlit Groundwork
 
 The shared pieces every Backlit page uses. The designs, palette, and reasons are in [docs/design/v2](../design/v2/README.md); the editable source is the V2 · Backlit page in Figma.
 
 - [x] The Archivo font and a `--display` token, and the Backlit colour tokens including the five status colours
 - [x] Four corner radius tokens instead of 10 different values
 - [x] Header restyled: nav beside the logo, sentence case, no "coming soon" item, Sign in as plain text
-- [ ] Header account button: the avatar opens a small menu with the display name and Log out (Profile joins it later), replacing the name-and-Log-out pill
+- [x] Header account button: the avatar opens a small menu with the display name and Log out (Profile joins it later), replacing the name-and-Log-out pill
 
 ---
 
@@ -115,7 +115,7 @@ The shared pieces every Backlit page uses. The designs, palette, and reasons are
 
 **Order changed (the user's decision, 31 Dec 2026):** M4 comes straight after the groundwork, before the rest of the Backlit pages. The project is described as AI-powered, and the jobs it's for ask about LLM features, so a first working recommendation matters more than polishing pages that already work. The Backlit pages, Profile, emails and Google sign-in follow, then M5 and M6.
 
-## M4: LLM Recommendations (after the groundwork)
+## M4: LLM Recommendations (next, after the groundwork)
 
 Recommendations grounded in the signed-in user's collection, built in the Backlit style from the start with the shared tokens. No streaming yet: that's M5.
 

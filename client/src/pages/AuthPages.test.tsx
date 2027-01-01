@@ -155,12 +155,44 @@ describe('the header', () => {
     fakeServer({ currentUser: sam })
     const user = renderAt('/')
 
-    await user.click(await screen.findByRole('button', { name: 'Log out' }))
+    const account = await screen.findByRole('button', { name: 'Account' })
+    await user.click(account)
+    expect(account).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Sam')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Log out' }))
 
     // The sample banner has its own "Sign in" link too, so look only inside the header.
     const header = within(screen.getByRole('banner'))
     expect(await header.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
     expect(screen.queryByText('Sam')).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' })
+  })
+
+  // jsdom doesn't apply the CSS, so these check aria-expanded, the state the
+  // CSS reads, not whether the panel is visible.
+  it('closes the account menu on Escape and puts focus back on the avatar', async () => {
+    fakeServer({ currentUser: sam })
+    const user = renderAt('/')
+
+    const account = await screen.findByRole('button', { name: 'Account' })
+    await user.click(account)
+    screen.getByRole('button', { name: 'Log out' }).focus()
+    await user.keyboard('{Escape}')
+
+    expect(account).toHaveAttribute('aria-expanded', 'false')
+    expect(account).toHaveFocus()
+  })
+
+  it('closes the account menu on a click outside it, but not inside it', async () => {
+    fakeServer({ currentUser: sam })
+    const user = renderAt('/')
+
+    const account = await screen.findByRole('button', { name: 'Account' })
+    await user.click(account)
+    await user.click(screen.getByText('Sam'))
+    expect(account).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(document.body)
+    expect(account).toHaveAttribute('aria-expanded', 'false')
   })
 })

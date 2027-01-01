@@ -84,10 +84,9 @@ export function SiteHeader() {
   )
 }
 
-// Sign in and Sign up when logged out; your name and Log out when logged in.
+// Sign in and Sign up when logged out; the account menu when logged in.
 function AccountArea() {
-  const { user, checking, setUser } = useAuth()
-  const [loggingOut, setLoggingOut] = useState(false)
+  const { user, checking } = useAuth()
 
   // Shows nothing until the server has answered, rather than flashing "Sign in"
   // at someone who is logged in.
@@ -106,6 +105,43 @@ function AccountArea() {
     )
   }
 
+  return <AccountMenu displayName={user.displayName} />
+}
+
+// The avatar button opens a small panel with your name and Log out (Profile
+// joins it later). It's a disclosure, like the phone menu: a button with
+// aria-expanded that shows and hides a panel. Not role="menu", which promises
+// arrow-key navigation that a two-item panel doesn't need.
+//
+// On phones the panel is inside the Menu already, so the CSS hides the avatar
+// button there and always shows the panel.
+function AccountMenu({ displayName }: { displayName: string }) {
+  const { setUser } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  // While it's open: Escape closes it and puts focus back on the avatar, and a
+  // click anywhere outside it closes it. Both listeners go when it closes.
+  useEffect(() => {
+    if (!open) return
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+    function handlePointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !menuRef.current?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [open])
+
   async function handleLogOut() {
     setLoggingOut(true)
     try {
@@ -119,14 +155,27 @@ function AccountArea() {
   }
 
   return (
-    <div className="account-area profile-pill">
-      <span className="avatar" aria-hidden="true">
-        {user.displayName.charAt(0).toUpperCase()}
-      </span>
-      <span className="profile-name">{user.displayName}</span>
-      <button className="log-out-button" type="button" onClick={handleLogOut} disabled={loggingOut}>
-        {loggingOut ? 'Logging out…' : 'Log out'}
+    <div ref={menuRef} className="account-area account-menu">
+      <button
+        ref={buttonRef}
+        type="button"
+        className="avatar-button"
+        aria-expanded={open}
+        aria-controls="account-panel"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="avatar" aria-hidden="true">
+          {displayName.charAt(0).toUpperCase()}
+        </span>
+        <span className="visually-hidden">Account</span>
       </button>
+
+      <div id="account-panel" className="account-panel" data-open={open}>
+        <p className="account-name">{displayName}</p>
+        <button className="log-out-button" type="button" onClick={handleLogOut} disabled={loggingOut}>
+          {loggingOut ? 'Logging out…' : 'Log out'}
+        </button>
+      </div>
     </div>
   )
 }
