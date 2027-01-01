@@ -37,6 +37,10 @@
   /* Backlit headings: Archivo has a width axis, so one font gives both the
      wide display style (font-stretch: 125%) and normal-width text. */
   --display: Archivo, var(--sans);
+  /* How wide Backlit headings are. 125% looks bold on big screens but breaks
+     headings into blocky lines on phones, so phones use the normal width
+     (set below). Headings use var(--display-stretch), never 125% directly. */
+  --display-stretch: 125%;
 
   font: 16px/1.5 var(--sans);
   color-scheme: dark;
@@ -44,6 +48,12 @@
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --display-stretch: 100%;
+  }
 }
 
 body {

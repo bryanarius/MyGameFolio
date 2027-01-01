@@ -8,21 +8,32 @@
   overflow: hidden;
 }
 
-/* Fades the art into the page colour at the bottom, so there's no hard edge
-   where Trending now begins. Drawn even before the art arrives: on plain
-   graphite it's invisible. */
+/* Darkens the art behind the text (so the art itself can stay vivid), and
+   fades it into the page colour at the bottom, so there's no hard edge where
+   Trending now begins. Drawn even before the art arrives: on plain graphite
+   it's invisible. */
 .landing-hero::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to bottom, transparent 45%, var(--bg));
+  /* A little dark at the very top, so the header reads; clear through the
+     middle; then darker behind the text and solid at the bottom. */
+  background: linear-gradient(
+    to bottom,
+    rgb(28 31 38 / 0.5),
+    transparent 25%,
+    rgb(28 31 38 / 0.55) 60%,
+    var(--bg)
+  );
 }
 
 /* The text sits low in the hero, lined up with the page content below. */
 .landing-hero-inner {
   box-sizing: border-box;
-  max-width: 1230px;
+  /* 1230px of content plus 24px padding each side, the same as .page (which
+     adds its padding outside its 1230px), so the left edges line up. */
+  max-width: 1278px;
   margin: 0 auto;
   padding: clamp(120px, 16vw, 240px) 24px 48px;
 }
@@ -31,7 +42,7 @@
   max-width: 11ch;
   font-family: var(--display);
   font-size: clamp(48px, 7vw, 100px);
-  font-stretch: 125%;
+  font-stretch: var(--display-stretch);
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -2px;
@@ -70,13 +81,24 @@
 }
 
 @media (max-width: 600px) {
+  /* The art gets the top of the screen to itself before the headline. */
+  .landing-hero-inner {
+    padding: 44vh 24px 20px;
+  }
 
   .landing-hero h1 {
+    font-size: 44px;
     letter-spacing: -1px;
   }
 
   .landing-hero-text {
-    font-size: 17px;
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .landing-actions {
+    margin-top: 24px;
   }
 
   .landing-actions a {

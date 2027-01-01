@@ -12,7 +12,7 @@
   margin: 0;
   font-family: var(--display);
   font-size: clamp(40px, 5vw, 72px);
-  font-stretch: 125%;
+  font-stretch: var(--display-stretch);
   font-weight: 800;
   letter-spacing: -1px;
 }

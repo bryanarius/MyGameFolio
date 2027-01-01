@@ -12,7 +12,9 @@
   align-items: start;
   gap: 48px 32px;
   box-sizing: border-box;
-  max-width: 1230px;
+  /* 1230px of content plus 24px padding each side, the same as .page (which
+     adds its padding outside its 1230px), so the left edges line up. */
+  max-width: 1278px;
   margin: 0 auto;
   padding: 96px 24px;
 }
@@ -20,7 +22,7 @@
 .landing-taste-text h2 {
   font-family: var(--display);
   font-size: clamp(32px, 4vw, 52px);
-  font-stretch: 125%;
+  font-stretch: var(--display-stretch);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -1px;

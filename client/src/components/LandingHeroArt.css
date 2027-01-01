@@ -1,5 +1,6 @@
-/* Behind everything in the hero (see .landing-hero in LandingPage.css), dimmed
-   so the white headline reads on any screenshot. All the loaded screenshots
+/* Behind everything in the hero (see .landing-hero in LandingPage.css), only
+   slightly dimmed: the gradient over it (.landing-hero::after) darkens the
+   part behind the text, so the rest of the art stays vivid. All the loaded screenshots
    are stacked here; only the current one (data-active) is visible.
 
    Two transitions make the motion:
@@ -16,7 +17,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.55);
+  filter: brightness(0.8);
   opacity: 0;
   transform: scale(1);
   transition:
@@ -52,7 +53,9 @@
   align-items: flex-end;
   justify-content: flex-end;
   box-sizing: border-box;
-  max-width: 1230px;
+  /* 1230px of content plus 24px padding each side, the same as .page (which
+     adds its padding outside its 1230px), so the left edges line up. */
+  max-width: 1278px;
   margin: 0 auto;
   padding: 0 24px 48px;
   font-size: 13px;
@@ -153,13 +156,64 @@
     padding-bottom: 32px;
   }
 
-  /* Smaller on phones, and no genres. */
+  /* Smaller, with no genres. */
   .now-showing-cover {
     flex-basis: 32px;
   }
 
   .now-showing-genres {
     display: none;
+  }
+}
+
+/* On phones the card is too much under two big buttons, so it becomes one
+   quiet line of text, "On screen: Valheim", as in the phone design. */
+@media (max-width: 600px) {
+  .now-showing {
+    padding: 0;
+    background: none;
+    border: 0;
+    backdrop-filter: none;
+  }
+
+  .now-showing:hover {
+    background: none;
+  }
+
+  .now-showing-cover {
+    display: none;
+  }
+
+  .now-showing-text {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .now-showing-label {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--text-strong);
+  }
+
+  .now-showing-label::after {
+    content: ':';
+  }
+
+  .now-showing-title {
+    margin-top: 0;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .landing-hero-pause {
+    width: 24px;
+    height: 24px;
+    margin-right: 10px;
   }
 }
 
