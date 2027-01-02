@@ -51,8 +51,7 @@ function statusTab(label: TabLabel) {
   return statusTabs().getByRole('button', { name: new RegExp(`^${label} \\d+$`) })
 }
 
-// Reads a stat tile's number by its label: <dt>Playing</dt><dd>2</dd>.
-// The Gaming DNA page still has stat tiles.
+// Reads one of Gaming DNA's numbers by its label: <dt>average rating</dt><dd>7.5</dd>.
 function statValue(label: string) {
   const term = screen.getAllByRole('term').find((element) => element.textContent === label)
   return term?.nextElementSibling?.textContent
@@ -260,9 +259,11 @@ describe('App navigation', () => {
     await editGame(user, 'Cozy Farm', { status: 'Completed', rating: 10 })
     await user.click(header().getByRole('link', { name: 'Gaming DNA' }))
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Your Gaming DNA' })).toBeInTheDocument()
-    expect(statValue('Completed')).toBe('2')
-    expect(statValue('Average rating')).toBe('8.0') // (8 + 10 + 10 + 4) / 4 rated games
+    expect(screen.getByRole('heading', { level: 1, name: 'Gaming DNA' })).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Games by status' })).getByText(/^Completed/)).toHaveTextContent(
+      'Completed 2',
+    )
+    expect(statValue('average rating')).toBe('8.0') // (8 + 10 + 10 + 4) / 4 rated games
   })
 
   it('keeps changes after going to another page and back', async () => {

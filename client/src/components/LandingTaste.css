@@ -58,24 +58,6 @@
   list-style: none;
 }
 
-.landing-taste-strip {
-  display: block;
-  height: 4px;
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-}
-
-.landing-taste-card h3 {
-  margin-top: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.landing-taste-status {
-  margin-top: 4px;
-  font-size: 13px;
-}
-
 /* ---------- Top genres ---------- */
 .landing-taste-genres {
   padding: 24px;
@@ -104,13 +86,8 @@
 
 .landing-taste-genres .bar-track {
   height: 6px;
-}
-
-/* White bars, as in the design, instead of BarList's colour cycle. The
-   :nth-child(n) matches every row; it's only there so this rule is at least as
-   specific as BarList's :nth-child colours and wins over them. */
-.landing-taste-genres .bar-list li:nth-child(n) .bar-fill {
-  background: var(--text-strong);
+  /* The panel is the page colour, so the track is a shade lighter here. */
+  background: var(--surface-border);
 }
 
 .landing-taste-note {

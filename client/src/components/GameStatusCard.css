@@ -1,0 +1,17 @@
+.game-status-card-strip {
+  display: block;
+  height: 4px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.game-status-card h3 {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.game-status-card-status {
+  margin-top: 4px;
+  font-size: 13px;
+}

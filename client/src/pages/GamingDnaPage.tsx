@@ -1,6 +1,6 @@
 import { BarList } from '../components/BarList'
-import { CoverLink, TitleLink } from '../components/GameLinks'
-import { StatTiles } from '../components/StatTiles'
+import { GameStatusCard } from '../components/GameStatusCard'
+import { StatusBar } from '../components/StatusBar'
 import { usePageTitle } from '../hooks/usePageTitle'
 import {
   averageRating,
@@ -10,11 +10,14 @@ import {
   countByStatus,
   topRated,
 } from '../lib/collectionStats'
+import { tasteSummary } from '../lib/tasteSummary'
 import type { CollectionEntry } from '../types/collection'
 import './GamingDnaPage.css'
 
 const formatPercent = (share: number) => `${Math.round(share * 100)}%`
 const formatGames = (count: number) => `${count} ${count === 1 ? 'game' : 'games'}`
+// The design shows the top five of each; the rest are small slivers.
+const BARS_SHOWN = 5
 
 interface GamingDnaPageProps {
   collection: CollectionEntry[]
@@ -28,84 +31,101 @@ export function GamingDnaPage({ collection, isSample }: GamingDnaPageProps) {
   const average = averageRating(collection)
   const completion = completionRate(collection)
   const favorites = topRated(collection, 4)
+  const summary = tasteSummary(collection)
+  // The hero's backdrop: the favourite game's cover, blurred into colour.
+  const backdrop = favorites[0]?.game.coverUrl ?? null
 
   return (
-    <main className="page">
-      <p className="breadcrumb">Your space / Player insights</p>
-      <h1>Your Gaming DNA</h1>
-      <p className="page-description">
-        Discover the genres, platforms, and experiences that shape your gaming identity.
-      </p>
-
-      {total === 0 ? (
-        <div className="empty-state dna-empty">
-          <p>Add games to see your stats.</p>
+    <main className="dna-page">
+      <section className="dna-hero" aria-labelledby="dna-title">
+        {/* Decoration only: the cover is shown properly further down. */}
+        {backdrop && <img className="dna-hero-backdrop" src={backdrop} alt="" />}
+        <div className="dna-hero-inner">
+          <h1 id="dna-title">Gaming DNA</h1>
+          {summary && <p className="dna-summary">{summary}</p>}
+          {total > 0 && (
+            // Each pair is term then value, as a <dl> should be; the CSS shows
+            // the number on top.
+            <dl className="dna-stats">
+              <div>
+                <dt>games tracked</dt>
+                <dd>{total}</dd>
+              </div>
+              <div>
+                <dt>average rating</dt>
+                <dd>{average === null ? '—' : average.toFixed(1)}</dd>
+              </div>
+              <div>
+                <dt>completion rate</dt>
+                <dd>{completion === null ? '—' : formatPercent(completion)}</dd>
+              </div>
+            </dl>
+          )}
         </div>
-      ) : (
-        <>
-          <StatTiles
-            stats={[
-              { label: 'Games tracked', value: total },
-              { label: 'Completed', value: countByStatus(collection).completed },
-              { label: 'Completion rate', value: completion === null ? '—' : formatPercent(completion) },
-              { label: 'Average rating', value: average === null ? '—' : average.toFixed(1) },
-            ]}
-          />
+      </section>
 
-          <div className="dna-panels">
-            <section className="panel">
-              <h2>Favorite genres</h2>
-              <p>Share of your games that include each genre</p>
-              <BarList
-                label="Favorite genres"
-                items={countByGenre(collection)}
-                total={total}
-                formatValue={(count) => formatPercent(count / total)}
-              />
-              <p className="panel-note">A game can have several genres, so these can add up to more than 100%.</p>
-            </section>
-
-            <section className="panel">
-              <h2>Your platforms</h2>
-              <p>Games in your library, by system</p>
-              <BarList
-                label="Your platforms"
-                items={countByPlatform(collection)}
-                total={total}
-                formatValue={formatGames}
-              />
-              <p className="panel-note">A game can appear on multiple platforms.</p>
-            </section>
+      <div className="page dna-sections">
+        {total === 0 ? (
+          <div className="empty-state">
+            <p>Add games to see your stats.</p>
           </div>
+        ) : (
+          <>
+            <section aria-labelledby="dna-status-title">
+              <h2 id="dna-status-title">Where your games stand</h2>
+              <StatusBar counts={countByStatus(collection)} />
+              <p className="dna-note">
+                Completion rate is completed games out of completed plus dropped. Playing, backlog and retired games
+                don’t count either way.
+              </p>
+            </section>
 
-          <section className="panel">
-            <h2>The games behind the numbers</h2>
-            <p>Your highest-rated games</p>
-            {favorites.length > 0 ? (
-              <ol className="top-games" aria-label="Top-rated games">
-                {favorites.map(({ id, game, rating }) => (
-                  <li key={id} className="top-game game-card">
-                    <CoverLink game={game} />
-                    <div>
-                      <h3>
-                        <TitleLink game={game} />
-                      </h3>
-                      <p className="top-game-rating">{rating}/10</p>
-                      <p className="top-game-genres">{game.genres.join(', ')}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="panel-note">Rate a few games to see your favorites here.</p>
-            )}
-          </section>
-        </>
-      )}
+            <div className="dna-columns">
+              <section aria-labelledby="dna-genres-title">
+                <h2 id="dna-genres-title">Favorite genres</h2>
+                <p className="dna-subtitle">Share of your games that include each genre</p>
+                <BarList
+                  label="Favorite genres"
+                  items={countByGenre(collection).slice(0, BARS_SHOWN)}
+                  total={total}
+                  formatValue={(count) => formatPercent(count / total)}
+                />
+                <p className="dna-note">A game can have several genres, so these can add up to more than 100%.</p>
+              </section>
 
-      {isSample && (
-        <p className="sample-note">Calculated from the sample collection, including any changes you’ve made to it.</p>
-      )}
+              <section aria-labelledby="dna-platforms-title">
+                <h2 id="dna-platforms-title">Your platforms</h2>
+                <p className="dna-subtitle">Games in your collection, by system</p>
+                <BarList
+                  label="Your platforms"
+                  items={countByPlatform(collection).slice(0, BARS_SHOWN)}
+                  total={total}
+                  formatValue={formatGames}
+                />
+                <p className="dna-note">A game can be on more than one platform.</p>
+              </section>
+            </div>
+
+            <section aria-labelledby="dna-top-title">
+              <h2 id="dna-top-title">The games behind the numbers</h2>
+              <p className="dna-subtitle">Your highest-rated games</p>
+              {favorites.length > 0 ? (
+                <ol className="dna-top-games" aria-label="Top-rated games">
+                  {favorites.map((entry) => (
+                    <GameStatusCard key={entry.id} entry={entry} />
+                  ))}
+                </ol>
+              ) : (
+                <p className="dna-note">Rate a few games to see your favorites here.</p>
+              )}
+            </section>
+          </>
+        )}
+
+        {isSample && (
+          <p className="dna-note">Calculated from the sample collection, including any changes you’ve made to it.</p>
+        )}
+      </div>
     </main>
   )
 }

@@ -1,11 +1,8 @@
 import { Link } from 'react-router'
 import { sampleCollection } from '../data/sampleCollection'
 import { countByGenre } from '../lib/collectionStats'
-import { STATUS_LABELS } from '../lib/playStatus'
-import type { CollectionEntry } from '../types/collection'
 import { BarList } from './BarList'
-import { TitleLink } from './GameLinks'
-import { RatedCover } from './RatedCover'
+import { GameStatusCard } from './GameStatusCard'
 import './LandingTaste.css'
 
 // The design's three cards, highest rating first: Zelda (10), Marvel Rivals (9)
@@ -40,7 +37,7 @@ export function LandingTaste() {
 
         <ul className="landing-taste-cards" aria-label="Sample games">
           {shownEntries.map((entry) => (
-            <SampleCard key={entry.id} entry={entry} />
+            <GameStatusCard key={entry.id} entry={entry} />
           ))}
         </ul>
 
@@ -51,24 +48,5 @@ export function LandingTaste() {
         </div>
       </div>
     </section>
-  )
-}
-
-// Looks like a card on the cover wall, but it's only for show: no Edit modal.
-// The rating on the art is hidden from screen readers, who hear it in words.
-function SampleCard({ entry: { game, status, rating } }: { entry: CollectionEntry }) {
-  const statusColour = `var(--status-${status})`
-  return (
-    <li className="landing-taste-card">
-      <RatedCover game={game} rating={rating} />
-      <span className="landing-taste-strip" style={{ background: statusColour }} aria-hidden="true" />
-      <h3>
-        <TitleLink game={game} />
-      </h3>
-      <p className="landing-taste-status" style={{ color: statusColour }}>
-        {STATUS_LABELS[status]}
-        <span className="visually-hidden">{rating === null ? ', not rated' : `, rated ${rating} out of 10`}</span>
-      </p>
-    </li>
   )
 }

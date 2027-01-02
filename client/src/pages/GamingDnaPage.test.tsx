@@ -10,19 +10,27 @@ const itemTexts = (listName: string) =>
     .map((item) => item.textContent)
 
 describe('GamingDnaPage', () => {
-  it('shows the summary numbers', () => {
+  it('sums up the collection in a sentence and three numbers', () => {
     render(<GamingDnaPage collection={testCollection} isSample />, { wrapper: MemoryRouter })
 
+    // The sentence comes from tasteSummary (tested on its own); this checks it's shown.
+    expect(screen.getByText(/^You mostly play shooter games/)).toBeInTheDocument()
     const summary = screen.getAllByRole('term').map((term) => [term.textContent, term.nextElementSibling?.textContent])
     expect(summary).toEqual([
-      ['Games tracked', '4'],
-      ['Completed', '1'],
+      ['games tracked', '4'],
+      // (8 + 10 + 4) / 3 rated games = 7.33…, shown to one decimal place
+      ['average rating', '7.3'],
       // 1 completed out of 2 finished with (1 completed, 1 dropped). Playing and
       // backlog games don't count.
-      ['Completion rate', '50%'],
-      // (8 + 10 + 4) / 3 rated games = 7.33…, shown to one decimal place
-      ['Average rating', '7.3'],
+      ['completion rate', '50%'],
     ])
+  })
+
+  it('shows where the games stand, by status', () => {
+    render(<GamingDnaPage collection={testCollection} isSample />, { wrapper: MemoryRouter })
+
+    // One game in each of four statuses; Retired has none, so it's left out.
+    expect(itemTexts('Games by status')).toEqual(['Playing 1', 'Completed 1', 'Backlog 1', 'Dropped 1'])
   })
 
   it('shows genres as a share of games and platforms as a count', () => {
@@ -37,6 +45,16 @@ describe('GamingDnaPage', () => {
       'Simulation 25%',
     ])
     expect(itemTexts('Your platforms')).toEqual(['PC 2 games', 'PS5 2 games', 'Switch 2 games'])
+  })
+
+  it('shows only the top five genres', () => {
+    const collection = [
+      ...testCollection,
+      makeEntry({ id: 'entry-5', game: { igdbId: 105, title: 'Puzzle Box', genres: ['Puzzle'] } }),
+    ]
+    render(<GamingDnaPage collection={collection} isSample />, { wrapper: MemoryRouter })
+
+    expect(itemTexts('Favorite genres')).toHaveLength(5)
   })
 
   it('lists the four highest-rated games in order', () => {
