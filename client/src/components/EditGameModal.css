@@ -152,9 +152,9 @@
   gap: 6px;
 }
 
-/* Each choice is a label that looks like a pill. The radio inside is hidden
-   from view but still there, so keyboards, screen readers, and the arrow keys
-   work as with any radio group. */
+/* Each choice is a label that looks like a pill. The radio or checkbox inside
+   is hidden from view but still there, so keyboards and screen readers work
+   as with any radio group (arrow keys) or checkbox (Space). */
 .edit-game-choices label {
   position: relative;
   display: flex;
@@ -183,7 +183,15 @@
   border-color: var(--muted);
 }
 
-/* The radio is invisible, so its keyboard focus ring goes on the label. */
+/* Platforms are checkboxes (several can be chosen), so a ticked one shows a
+   tick, to tell them apart from the one-choice pills. The "/ ''" gives it
+   empty alt text: screen readers already hear "checked". */
+.edit-game-platforms label:has(input:checked)::before {
+  content: '✓' / '';
+  font-weight: 700;
+}
+
+/* The input is invisible, so its keyboard focus ring goes on the label. */
 .edit-game-choices label:has(input:focus-visible) {
   outline: 2px solid var(--action-light);
   outline-offset: 2px;

@@ -62,7 +62,7 @@ export function useCollection() {
       .catch(() => {}) // Still unreachable: the banner already says so.
   }
 
-  // The Edit Game modal saves status, rating, and notes together, in one
+  // The Edit Game modal saves status, rating, notes and platforms together, in one
   // request. It's "optimistic": the screen updates straight away, and the
   // request goes out in the background. If it fails, handleSaveError puts
   // things back. Waiting for the server first would make every save feel slow.

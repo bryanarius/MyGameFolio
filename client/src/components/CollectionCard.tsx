@@ -9,6 +9,7 @@ import './CollectionCard.css'
 
 interface CollectionCardProps {
   entry: CollectionEntry
+  collection: CollectionEntry[]
   onEdit: (id: string, edits: EntryEdits) => void
   onRemove: (id: string) => void
 }
@@ -17,7 +18,7 @@ interface CollectionCardProps {
 // strip in the status's colour, then the title and status. No dropdowns: the
 // cover opens the Edit modal, where status, rating, notes and Remove live. The
 // title still goes to the game's page.
-export function CollectionCard({ entry, onEdit, onRemove }: CollectionCardProps) {
+export function CollectionCard({ entry, collection, onEdit, onRemove }: CollectionCardProps) {
   const { game, status, rating } = entry
   // The modal is only on the page while it's open (see EditGameModal).
   const [editing, setEditing] = useState(false)
@@ -46,7 +47,7 @@ export function CollectionCard({ entry, onEdit, onRemove }: CollectionCardProps)
       </p>
 
       {editing && (
-        <EditGameModal entry={entry} onSave={onEdit} onRemove={onRemove} onClose={() => setEditing(false)} />
+        <EditGameModal entry={entry} collection={collection} onSave={onEdit} onRemove={onRemove} onClose={() => setEditing(false)} />
       )}
     </article>
   )

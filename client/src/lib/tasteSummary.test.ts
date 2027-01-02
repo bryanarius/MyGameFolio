@@ -6,7 +6,7 @@ const game = (igdbId: number, genres: string[], platforms: string[]) => ({ igdbI
 // An entry played on the given platform (null for none chosen yet). Every game
 // is also on PC, so the tests show PC isn't counted unless it's the choice.
 const played = (id: string, rating: number | null, genres: string[], platform: string | null) =>
-  makeEntry({ id, rating, platform, game: game(id.charCodeAt(0), genres, platform ? [platform, 'PC'] : ['PC']) })
+  makeEntry({ id, rating, playedOn: platform ? [platform] : [], game: game(id.charCodeAt(0), genres, platform ? [platform, 'PC'] : ['PC']) })
 
 describe('tasteSummary', () => {
   it('names the top genre and platform, and the average rating', () => {

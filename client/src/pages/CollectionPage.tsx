@@ -114,7 +114,7 @@ export function CollectionPage({ collection, onEdit, onRemove }: CollectionPageP
           </Link>
         </div>
       ) : visibleEntries.length > 0 ? (
-        <CollectionList entries={visibleEntries} onEdit={handleEdit} onRemove={handleRemove} />
+        <CollectionList entries={visibleEntries} collection={collection} onEdit={handleEdit} onRemove={handleRemove} />
       ) : (
         <div className="empty-state">
           <p>No games match these filters.</p>

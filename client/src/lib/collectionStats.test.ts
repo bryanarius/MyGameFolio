@@ -106,20 +106,31 @@ describe('countByGenre and countByPlatform', () => {
 
   it('breaks ties alphabetically', () => {
     const entries = [
-      entry({ title: 'A', platforms: ['Xbox', 'PC'], platform: 'Xbox' }),
-      entry({ title: 'B', platforms: ['Xbox', 'PC'], platform: 'PC' }),
+      entry({ title: 'A', platforms: ['Xbox', 'PC'], playedOn: ['Xbox'] }),
+      entry({ title: 'B', platforms: ['Xbox', 'PC'], playedOn: ['PC'] }),
     ]
     expect(countByPlatform(entries).map((p) => p.name)).toEqual(['PC', 'Xbox'])
   })
 
-  it('counts the platform chosen for each game, not every platform the game is on', () => {
+  it('counts the platforms chosen for each game, not every platform the game is on', () => {
     const entries = [
-      entry({ title: 'A', platforms: ['PS5', 'PC'], platform: 'PS5' }),
-      entry({ title: 'B', platforms: ['PS5', 'PC'], platform: 'PS5' }),
+      entry({ title: 'A', platforms: ['PS5', 'PC'], playedOn: ['PS5'] }),
+      entry({ title: 'B', platforms: ['PS5', 'PC'], playedOn: ['PS5'] }),
       // No platform chosen: left out, rather than counted on PS5 and PC.
-      entry({ title: 'C', platforms: ['PS5', 'PC'], platform: null }),
+      entry({ title: 'C', platforms: ['PS5', 'PC'], playedOn: [] }),
     ]
     expect(countByPlatform(entries)).toEqual([{ name: 'PS5', count: 2 }])
+  })
+
+  it('counts a game played on two platforms for both', () => {
+    const entries = [
+      entry({ title: 'A', platforms: ['PS5', 'Switch'], playedOn: ['PS5', 'Switch'] }),
+      entry({ title: 'B', platforms: ['PS5'], playedOn: ['PS5'] }),
+    ]
+    expect(countByPlatform(entries)).toEqual([
+      { name: 'PS5', count: 2 },
+      { name: 'Switch', count: 1 },
+    ])
   })
 
   it('returns an empty list for an empty collection or games with no genres', () => {

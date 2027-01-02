@@ -26,7 +26,24 @@ export interface EntryEdits {
   status: PlayStatus
   rating: number | null
   notes: string | null
-  platform: string | null
+  playedOn: string[]
+}
+
+// The platforms a game starts on, before you choose: of the platforms it's on,
+// the one you play the most games on (ties alphabetical, as in Gaming DNA). If
+// you play none of them yet, its only platform when it has just one. Otherwise
+// none: there's nothing sensible to guess. The server uses the same rule when
+// a signed-in user adds a game (defaultPlatformId in collection/router.ts).
+export function defaultPlayedOn(entries: CollectionEntry[], game: Game): string[] {
+  const gameCounts = new Map<string, number>()
+  for (const entry of entries) {
+    for (const name of entry.playedOn) gameCounts.set(name, (gameCounts.get(name) ?? 0) + 1)
+  }
+  const [favourite] = game.platforms
+    .filter((name) => gameCounts.has(name))
+    .toSorted((a, b) => gameCounts.get(b)! - gameCounts.get(a)! || a.localeCompare(b))
+  if (favourite) return [favourite]
+  return game.platforms.length === 1 ? [game.platforms[0]] : []
 }
 
 // Changes them all at once, as one save from the Edit Game modal.
@@ -37,16 +54,16 @@ export function editEntry(entries: CollectionEntry[], id: string, edits: EntryEd
   const notes = normalizeNotes(edits.notes)
   return entries.map((entry) => {
     if (entry.id !== id) return entry
-    // Only one of the game's own platforms, as the server insists.
-    if (edits.platform !== null && !entry.game.platforms.includes(edits.platform)) {
-      throw new RangeError(`${entry.game.title} isn’t on ${edits.platform}`)
-    }
-    return { ...entry, ...edits, notes }
+    // Only the game's own platforms, as the server insists.
+    const missing = edits.playedOn.find((name) => !entry.game.platforms.includes(name))
+    if (missing !== undefined) throw new RangeError(`${entry.game.title} isn’t on ${missing}`)
+    // Each once, sorted, as the server sends them back.
+    const playedOn = [...new Set(edits.playedOn)].sort((a, b) => a.localeCompare(b))
+    return { ...entry, ...edits, notes, playedOn }
   })
 }
 
-// Adds a game as Backlog and unrated, with its platform chosen only if it's on
-// just one (as the server does). A game can only be in a collection once, so
+// Adds a game as Backlog and unrated, on its default platform (as the server does). A game can only be in a collection once, so
 // adding it again changes nothing. The id and date come from the caller, which
 // keeps this function pure: the same input always gives the same result.
 export function addGame(
@@ -55,8 +72,8 @@ export function addGame(
   { id, addedAt }: { id: string; addedAt: string },
 ): CollectionEntry[] {
   if (entries.some((entry) => entry.game.igdbId === game.igdbId)) return entries
-  const platform = game.platforms.length === 1 ? game.platforms[0] : null
-  return [...entries, { id, game, status: 'backlog', rating: null, notes: null, platform, addedAt }]
+  const playedOn = defaultPlayedOn(entries, game)
+  return [...entries, { id, game, status: 'backlog', rating: null, notes: null, playedOn, addedAt }]
 }
 
 // Leaves out the entry with this id. Like the others, it returns a new array

@@ -22,7 +22,7 @@ export const sampleCollection: CollectionEntry[] = [
     status: 'playing',
     rating: 8,
     notes: 'The atmosphere and story have been great so far.',
-    platform: 'PS5',
+    playedOn: ['PS5'],
     addedAt: '2026-12-10',
   },
   {
@@ -38,7 +38,7 @@ export const sampleCollection: CollectionEntry[] = [
     status: 'backlog',
     rating: null,
     notes: null,
-    platform: 'PS5',
+    playedOn: ['PS5'],
     addedAt: '2026-12-08',
   },
   {
@@ -54,7 +54,7 @@ export const sampleCollection: CollectionEntry[] = [
     status: 'playing',
     rating: 7,
     notes: null,
-    platform: 'Switch',
+    playedOn: ['Switch'],
     addedAt: '2026-11-30',
   },
   {
@@ -70,7 +70,7 @@ export const sampleCollection: CollectionEntry[] = [
     status: 'retired',
     rating: 9,
     notes: null,
-    platform: 'PC',
+    playedOn: ['PC'],
     addedAt: '2026-11-21',
   },
   {
@@ -86,7 +86,7 @@ export const sampleCollection: CollectionEntry[] = [
     status: 'dropped',
     rating: 5,
     notes: null,
-    platform: 'PS5',
+    playedOn: ['PS5'],
     addedAt: '2026-11-15',
   },
   {
@@ -102,7 +102,7 @@ export const sampleCollection: CollectionEntry[] = [
     status: 'dropped',
     rating: 6,
     notes: null,
-    platform: 'Xbox Series X|S',
+    playedOn: ['Xbox Series X|S'],
     addedAt: '2026-11-02',
   },
   {
@@ -118,7 +118,7 @@ export const sampleCollection: CollectionEntry[] = [
     status: 'completed',
     rating: 10,
     notes: null,
-    platform: 'Switch',
+    playedOn: ['Switch'],
     addedAt: '2026-10-20',
   },
   {
@@ -134,7 +134,7 @@ export const sampleCollection: CollectionEntry[] = [
     status: 'backlog',
     rating: null,
     notes: null,
-    platform: 'PS5',
+    playedOn: ['PS5'],
     addedAt: '2026-10-05',
   },
 ]

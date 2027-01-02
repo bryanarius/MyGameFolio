@@ -34,7 +34,7 @@ export function GamingDnaPage({ collection, isSample }: GamingDnaPageProps) {
   const summary = tasteSummary(collection)
   const platforms = countByPlatform(collection)
   // Games still waiting for a platform: they aren't in the platform bars.
-  const withoutPlatform = collection.filter((entry) => entry.platform === null).length
+  const withoutPlatform = collection.filter((entry) => entry.playedOn.length === 0).length
   // The hero's backdrop: the favourite game's cover, blurred into colour.
   const backdrop = favorites[0]?.game.coverUrl ?? null
 

@@ -65,11 +65,12 @@ export function countByGenre(entries: CollectionEntry[]): CountedValue[] {
   return countValues(entries, (entry) => entry.game.genres)
 }
 
-// The platform each game is played on, as the player chose it. Not the game's
-// own list from IGDB: most games are also on PC, so that made PC look like
-// everyone's main platform. Games with no platform chosen aren't counted.
+// The platforms each game is played on, as the player chose them. Not the
+// game's own list from IGDB: most games are also on PC, so that made PC look
+// like everyone's main platform. A game played on two platforms counts for
+// both; games with none chosen aren't counted.
 export function countByPlatform(entries: CollectionEntry[]): CountedValue[] {
-  return countValues(entries, (entry) => (entry.platform === null ? [] : [entry.platform]))
+  return countValues(entries, (entry) => entry.playedOn)
 }
 
 // Highest-rated games first; ties go alphabetically. Unrated games are left out.

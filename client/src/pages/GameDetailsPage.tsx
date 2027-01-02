@@ -153,7 +153,7 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
         </div>
       </section>
 
-      {entry && editing && <EditGameModal entry={entry} onSave={onEditEntry} onClose={() => setEditing(false)} />}
+      {entry && editing && <EditGameModal entry={entry} collection={collection} onSave={onEditEntry} onClose={() => setEditing(false)} />}
       {watching !== null && (
         <TrailerDialog videos={game.videos} title={game.title} startAt={watching} onClose={() => setWatching(null)} />
       )}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { STATUS_LABELS } from '../lib/playStatus'
-import { MAX_NOTES_LENGTH, MAX_RATING, MIN_RATING, type EntryEdits } from '../lib/updateCollection'
+import { defaultPlayedOn, MAX_NOTES_LENGTH, MAX_RATING, MIN_RATING, type EntryEdits } from '../lib/updateCollection'
 import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
 import { CoverArt } from './CoverArt'
 import './EditGameModal.css'
@@ -9,6 +9,8 @@ const RATINGS = Array.from({ length: MAX_RATING - MIN_RATING + 1 }, (_, i) => MI
 
 interface EditGameModalProps {
   entry: CollectionEntry
+  /** The whole collection, to pick a default platform from. */
+  collection: CollectionEntry[]
   onSave: (id: string, edits: EntryEdits) => void
   /** Called once the dialog has closed, whether saved, cancelled, or Escaped. */
   onClose: () => void
@@ -21,13 +23,18 @@ interface EditGameModalProps {
 // The card renders this only while it's open. That means every opening starts
 // fresh: the draft below is set from the entry when the modal appears, so
 // cancelled changes never linger until the next time.
-export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModalProps) {
+export function EditGameModal({ entry, collection, onSave, onClose, onRemove }: EditGameModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   // A draft: nothing changes in the collection until Save.
   const [status, setStatus] = useState<PlayStatus>(entry.status)
   const [rating, setRating] = useState<number | null>(entry.rating)
   const [notes, setNotes] = useState(entry.notes ?? '')
-  const [platform, setPlatform] = useState<string | null>(entry.platform)
+  // With none chosen yet, your usual platform starts ticked. It's only a
+  // suggestion: nothing is saved until Save. The function form runs once, when
+  // the modal opens, instead of on every render.
+  const [playedOn, setPlayedOn] = useState<string[]>(() =>
+    entry.playedOn.length > 0 ? entry.playedOn : defaultPlayedOn(collection, entry.game),
+  )
   // Removing takes two clicks, because it also deletes the rating, status and
   // notes, and there's no undo.
   const [confirmingRemove, setConfirmingRemove] = useState(false)
@@ -59,10 +66,15 @@ export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModa
     // Close first: closing puts focus back on the Edit button. Saving second
     // lets the page move focus elsewhere if the save takes the card out of view.
     dialogRef.current?.close()
-    onSave(entry.id, { status, rating, notes, platform })
+    onSave(entry.id, { status, rating, notes, playedOn })
   }
 
   const close = () => dialogRef.current?.close()
+
+  // A new array each time, never a changed one, so React sees the update.
+  function togglePlatform(name: string) {
+    setPlayedOn((current) => (current.includes(name) ? current.filter((n) => n !== name) : [...current, name]))
+  }
 
   // Close first, as with Save: focus goes back to the card's cover, then the
   // page moves it on when the card disappears.
@@ -119,20 +131,18 @@ export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModa
             </div>
           </fieldset>
 
-          {/* The game's own platforms from IGDB; hidden when it lists none. */}
+          {/* The game's own platforms from IGDB; hidden when it lists none.
+              Checkboxes, not radios: you can play a game on several. Leaving
+              them all unticked means none chosen. */}
           {game.platforms.length > 0 && (
             <fieldset className="edit-game-choices">
               <legend>
-                Played on <span className="edit-game-optional">Optional</span>
+                Played on <span className="edit-game-optional">Choose any</span>
               </legend>
               <div className="edit-game-platforms">
-                <label>
-                  <input type="radio" name="platform" checked={platform === null} onChange={() => setPlatform(null)} />
-                  Not set
-                </label>
                 {game.platforms.map((name) => (
                   <label key={name}>
-                    <input type="radio" name="platform" checked={platform === name} onChange={() => setPlatform(name)} />
+                    <input type="checkbox" checked={playedOn.includes(name)} onChange={() => togglePlatform(name)} />
                     {name}
                   </label>
                 ))}

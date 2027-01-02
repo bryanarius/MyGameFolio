@@ -50,7 +50,7 @@ describe('GamingDnaPage', () => {
   })
 
   it('asks for platforms when no game has one yet', () => {
-    const collection = testCollection.map((entry) => ({ ...entry, platform: null }))
+    const collection = testCollection.map((entry) => ({ ...entry, playedOn: [] }))
     render(<GamingDnaPage collection={collection} isSample />, { wrapper: MemoryRouter })
 
     expect(screen.queryByRole('list', { name: 'Your platforms' })).not.toBeInTheDocument()
@@ -90,7 +90,7 @@ describe('GamingDnaPage', () => {
 
   it('handles a collection with no ratings', () => {
     // Completed, so the completion rate has a value and the only "—" is the rating.
-    const entry = makeEntry({ rating: null, status: 'completed', platform: 'PC' })
+    const entry = makeEntry({ rating: null, status: 'completed', playedOn: ['PC'] })
     render(<GamingDnaPage collection={[entry]} isSample />, { wrapper: MemoryRouter })
 
     expect(screen.getByText('—')).toBeInTheDocument()

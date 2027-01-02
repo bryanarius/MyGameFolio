@@ -10,7 +10,7 @@ function renderList(entries = testCollection) {
   const onEdit = vi.fn()
   const onRemove = vi.fn()
   render(
-    <CollectionList entries={entries} onEdit={onEdit} onRemove={onRemove} />,
+    <CollectionList entries={entries} collection={entries} onEdit={onEdit} onRemove={onRemove} />,
     // The cards link to each game's page, and links need a router.
     { wrapper: MemoryRouter },
   )
@@ -57,7 +57,7 @@ describe('CollectionList', () => {
 
     await editGame(user, 'Cozy Farm', { status: 'Playing', rating: 6 })
 
-    expect(onEdit).toHaveBeenCalledWith('entry-2', { status: 'playing', rating: 6, notes: '', platform: 'Switch' })
+    expect(onEdit).toHaveBeenCalledWith('entry-2', { status: 'playing', rating: 6, notes: '', playedOn: ['Switch'] })
   })
 
   it('renders an empty list without crashing', () => {

@@ -13,11 +13,11 @@ const entry = makeEntry({
   game: { platforms: ['PC', 'PS5'] },
 })
 
-function renderModal() {
+function renderModal(modalEntry = entry, collection = [modalEntry]) {
   const user = userEvent.setup()
   const onSave = vi.fn()
   const onClose = vi.fn()
-  render(<EditGameModal entry={entry} onSave={onSave} onClose={onClose} />)
+  render(<EditGameModal entry={modalEntry} collection={collection} onSave={onSave} onClose={onClose} />)
   return { user, onSave, onClose, dialog: screen.getByRole('dialog', { name: 'Edit game' }) as HTMLDialogElement }
 }
 
@@ -37,7 +37,8 @@ describe('EditGameModal', () => {
     const { user, onSave, onClose, dialog } = renderModal()
 
     await user.click(screen.getByRole('radio', { name: 'Completed' }))
-    await user.click(screen.getByRole('radio', { name: 'PS5' }))
+    await user.click(screen.getByRole('checkbox', { name: 'PS5' }))
+    await user.click(screen.getByRole('checkbox', { name: 'PC' }))
     await user.click(screen.getByRole('radio', { name: 'None' }))
     await user.clear(screen.getByLabelText(/Personal notes/))
     await user.type(screen.getByLabelText(/Personal notes/), 'Done!')
@@ -47,26 +48,43 @@ describe('EditGameModal', () => {
       status: 'completed',
       rating: null,
       notes: 'Done!',
-      platform: 'PS5',
+      playedOn: ['PS5', 'PC'],
     })
     expect(dialog.open).toBe(false)
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('offers the game’s own platforms, starting with none chosen', () => {
+  it('offers the game’s own platforms, with none ticked when there’s nothing to go on', () => {
     renderModal()
 
-    const platforms = screen.getByRole('group', { name: /Played on/ })
-    expect(within(platforms).getAllByRole('radio').map((radio) => radio.closest('label')?.textContent)).toEqual([
-      'Not set',
-      'PC',
-      'PS5',
-    ])
-    expect(within(platforms).getByRole('radio', { name: 'Not set' })).toBeChecked()
+    const platforms = within(screen.getByRole('group', { name: /Played on/ })).getAllByRole('checkbox')
+    expect(platforms.map((box) => box.closest('label')?.textContent)).toEqual(['PC', 'PS5'])
+    expect(platforms.filter((box) => (box as HTMLInputElement).checked)).toHaveLength(0)
+  })
+
+  it('ticks the platforms already chosen', () => {
+    renderModal(makeEntry({ game: { platforms: ['PC', 'PS5', 'Switch'] }, playedOn: ['PC', 'Switch'] }))
+
+    expect(screen.getByRole('checkbox', { name: 'PC' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'PS5' })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Switch' })).toBeChecked()
+  })
+
+  it('ticks your usual platform when none is chosen, as a suggestion until Save', async () => {
+    const elsewhere = makeEntry({ id: 'entry-2', game: { igdbId: 2, platforms: ['PS5'] }, playedOn: ['PS5'] })
+    const { user, onSave } = renderModal(entry, [entry, elsewhere])
+
+    expect(screen.getByRole('checkbox', { name: 'PS5' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'PC' })).not.toBeChecked()
+
+    // Unticking it saves none.
+    await user.click(screen.getByRole('checkbox', { name: 'PS5' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(onSave.mock.calls[0][1].playedOn).toEqual([])
   })
 
   it('has no platform choice for a game that lists none', () => {
-    render(<EditGameModal entry={makeEntry({ game: { platforms: [] } })} onSave={vi.fn()} onClose={vi.fn()} />)
+    renderModal(makeEntry({ game: { platforms: [] } }))
     expect(screen.queryByRole('group', { name: /Played on/ })).not.toBeInTheDocument()
   })
 
