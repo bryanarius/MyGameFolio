@@ -83,6 +83,18 @@
 }
 
 @media (max-width: 600px) {
+  /* The art covers only the top 64% here (see LandingHeroArt.css), so the
+     fade to the page colour has to finish by then. */
+  .landing-hero::after {
+    background: linear-gradient(
+      to bottom,
+      rgb(28 31 38 / 0.5),
+      transparent 22%,
+      transparent 34%,
+      var(--bg) 64%
+    );
+  }
+
   /* The art gets the top of the screen to itself before the headline. */
   .landing-hero-inner {
     padding: calc(88px + 36vh) 24px 20px;

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { fetchGame } from '../api/games'
 import { useRotation } from '../hooks/useRotation'
+import { screenshotUrl } from '../lib/screenshotUrl'
 import type { Game } from '../types/collection'
 import { CoverArt } from './CoverArt'
 import './LandingHeroArt.css'
@@ -46,7 +47,11 @@ export function LandingHeroArt({ games }: { games: Game[] }) {
       if (!controller.signal.aborted) setScreenshots((known) => ({ ...known, [toLoad.igdbId]: url }))
     }
     fetchGame(toLoad.igdbId, controller.signal)
-      .then((game) => remember(game?.screenshots[0] ?? null))
+      // The 1080p size: the hero is far bigger than the gallery it was saved for.
+      .then((game) => {
+        const screenshot = game?.screenshots[0]
+        remember(screenshot ? screenshotUrl(screenshot, 't_1080p') : null)
+      })
       // A game that fails is skipped, like one with no screenshots: it's only decoration.
       .catch(() => remember(null))
     return () => controller.abort()

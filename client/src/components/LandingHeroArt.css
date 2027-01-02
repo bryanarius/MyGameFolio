@@ -146,6 +146,16 @@
   color: var(--muted);
 }
 
+/* Phones: a wide screenshot behind the whole (tall) hero would be stretched
+   far past its pixels and cropped to a thin slice. So the art fills only the
+   top of the hero, where more of the scene fits, and the hero's gradient
+   (LandingPage.css) fades it out behind the text. */
+@media (max-width: 600px) {
+  .landing-hero-backdrop {
+    height: 64%;
+  }
+}
+
 /* Below 800px the buttons and the card no longer fit side by side, so the
    card stops being pinned to the corner and takes its own row under the
    buttons (it comes after them in the page). */
