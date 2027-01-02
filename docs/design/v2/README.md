@@ -1,6 +1,6 @@
 # Version 2 Design: Backlit
 
-A redesign of every main page, made in Figma after Version 1 shipped. It isn't built yet; the pages will move to it one at a time.
+A redesign of every main page, made in Figma after Version 1 shipped. The pages move to it one at a time: the header, landing page, My collection and game details are built and live; Discover, Gaming DNA and the sign-in pages come next (see the [roadmap](../../planning/roadmap.md)).
 
 The editable source is the **V2 · Backlit** page of the [Figma file](https://www.figma.com/design/AoJqZqCnzEYoyzE4emaHYp/My-GameFolio?node-id=177-55). These images are snapshots of it, exported at 1× as JPEG to keep the repo small. If a design changes in Figma, export it again.
 
