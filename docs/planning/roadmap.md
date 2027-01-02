@@ -145,15 +145,26 @@ Recommendations grounded in the signed-in user's collection, built in the Backli
 - [ ] "Recommend games" on My collection: loading, error and empty-collection states, and results as cover cards that open the game details page. Signed-out visitors see a sign-up prompt instead, since the sample collection has no account to limit
 - [ ] Decide whether the Backlit landing page shows recommendations, as Version 1's "Personalized discovery" design did, and where. It isn't in the Backlit design yet, so it would be designed in Figma first
 
-## Shareable Gaming DNA Card (after M4)
+## Shareable Gaming DNA Card and Your Four (after M4)
 
 **The user's decision, 2 Jan 2027.** An image of your gaming taste, made to post on Instagram, TikTok and Discord, with MyGameFolio's name and address on it. Every share advertises the app for free, so this is the project's best chance to grow without paying for it, and it's small: a few sessions. It comes before the mobile app so the app launches with it.
 
-- [ ] Design the card in Figma first (V2 · Backlit page): a story size (1080×1920) and a post size (1080×1350), with the summary sentence, top genres and platform, games tracked and average rating, the top-rated covers, and mygamefolio.com. It has to read at a glance on a phone
+### Your Four (the user's decision, 2 Jan 2027)
+
+Four games you choose to define you, shown on the card and your public page. Inspired by Letterboxd's "Favourite Four", which its founders turned into red-carpet videos of stars naming theirs: a short, personal list people love to share and argue about. "Your Four" is a working name; pick MyGameFolio's own name, not Letterboxd's, before it ships.
+
+- [ ] A migration: a `favourite_games` table with the user, the collection entry, and a position from 1 to 4. Unique rules on (user, position) and (user, entry), so each slot holds one game and a game fills one slot; removing the game from the collection empties its slot (`ON DELETE CASCADE`)
+- [ ] `GET` and `PUT /api/favourites` behind `requireUser`: PUT takes up to four entry ids in order and replaces the list in one statement, refusing entries that aren't the user's (404, as elsewhere). Route tests for reordering, a duplicate, five games, and someone else's entry
+- [ ] Choose them on the Gaming DNA page: four cover slots, each opening a picker over your collection, with a way to reorder and clear. Until you choose, the slots suggest your top-rated games, so the section is never empty
+- [ ] Shown on the card, the optional public page, and later the Profile page and the mobile app
+
+### The Card
+
+- [ ] Design the card in Figma first (V2 · Backlit page): a story size (1080×1920) and a post size (1080×1350), with the summary sentence, top genres and platform, games tracked and average rating, your four, and mygamefolio.com. It has to read at a glance on a phone
 - [ ] Decide how the image is made and record why in [decisions.md](../architecture/decisions.md). Suggested: the server draws it as a PNG (Satori turns JSX-like layout into SVG, then resvg makes a PNG), because the same image then works for the website, link previews and the mobile app, and the server can fetch IGDB covers without the browser's cross-origin limits on canvas. The other option is drawing it in the browser on a `<canvas>`
 - [ ] `GET /api/dna/card` behind `requireUser`: builds the card from the collection in the database (using the same tested stats and `tasteSummary`, moved where the server can use them), cached until the collection changes. Tests for an empty collection, one game, and no ratings
 - [ ] "Share my Gaming DNA" on the Gaming DNA page: on phones the system share sheet (the Web Share API with the image as a file), elsewhere a Download button. Signed-out visitors see the card for the sample collection with a sign-up prompt
-- [ ] Optional public link (`/dna/:username`), off until the user turns it on and easy to turn off again, with an Open Graph image so the link shows the card when pasted into Discord or iMessage. It shows only what's on the card, never the email or notes
+- [ ] Optional public link (`/dna/:username`), off until the user turns it on and easy to turn off again, with an Open Graph image so the link shows the card when pasted into Discord or iMessage. It shows only what's on the card (your four included), never the email or notes
 - [ ] Count how often cards are shared (with the analytics in Version 3), to see whether it works
 
 ## Mobile App (after the Gaming DNA Card)
