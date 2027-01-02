@@ -73,12 +73,6 @@ function parseChanges(body: unknown): Changes {
     }
     // A name sent twice counts once.
     changes.playedOn = [...new Set(playedOn as string[])]
-  } else if ('platform' in fields) {
-    // Temporary: the client that's live while this deploys sends one platform.
-    // Remove with CollectionEntry.platform.
-    const { platform } = fields
-    if (platform !== null && typeof platform !== 'string') throw new AppError(400, 'Platform must be text, or null')
-    changes.playedOn = platform === null ? [] : [platform]
   }
   if (Object.keys(changes).length === 0) {
     throw new AppError(400, 'Send a status, rating, notes, or platforms to change')

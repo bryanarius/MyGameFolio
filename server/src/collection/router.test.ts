@@ -135,7 +135,6 @@ describe('GET /api/collection', () => {
           rating: 9,
           notes: null,
           playedOn: [],
-          platform: null,
           addedAt: expect.any(String),
         },
       ],
@@ -183,7 +182,6 @@ describe('POST /api/collection', () => {
       rating: null,
       notes: null,
       playedOn: ['PC'],
-      platform: 'PC',
       addedAt: expect.any(String),
     })
     expect(lookups).toEqual([17000])
@@ -339,13 +337,6 @@ describe('PATCH /api/collection/:id', () => {
     expect(response.body.entry.playedOn).toEqual(['PC'])
   })
 
-  // Temporary, for the client that's live while this deploys.
-  it('still accepts a single platform, and answers with the first as platform', async () => {
-    const response = await change(sam.cookie, celesteEntry, { platform: 'Switch' })
-    expect(response.body.entry).toMatchObject({ playedOn: ['Switch'], platform: 'Switch' })
-    expect((await change(sam.cookie, celesteEntry, { platform: null })).body.entry.playedOn).toEqual([])
-  })
-
   it('rejects a platform the game isn’t on, and changes nothing', async () => {
     await change(sam.cookie, celesteEntry, { playedOn: ['Switch'] })
     const response = await change(sam.cookie, celesteEntry, { playedOn: ['PC', 'PS5'], rating: 2 })
@@ -363,7 +354,6 @@ describe('PATCH /api/collection/:id', () => {
   it.each([
     ['playedOn that is not a list', { playedOn: 'PC' }],
     ['playedOn with something other than names', { playedOn: [6] }],
-    ['a platform that is not text', { platform: 6 }],
     ['notes that are too long', { notes: 'a'.repeat(MAX_NOTES_LENGTH + 1) }],
     ['notes that are not text', { notes: 42 }],
     ['an unknown status', { status: 'wishlist' }],

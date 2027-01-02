@@ -15,12 +15,6 @@ export interface CollectionEntry {
   notes: string | null
   /** The platforms you play it on, some of game.platforms, sorted; empty until you choose. */
   playedOn: string[]
-  /**
-   * The first of playedOn, or null. Temporary: only for the client that's live
-   * while this server deploys, which knows one platform per game. Remove it once
-   * the client that reads playedOn is out.
-   */
-  platform: string | null
   addedAt: string
 }
 
@@ -83,7 +77,6 @@ function toEntry(row: EntryRow): CollectionEntry {
     rating: row.rating,
     notes: row.notes,
     playedOn: row.played_on,
-    platform: row.played_on[0] ?? null,
     addedAt: row.created_at.toISOString(),
   }
 }

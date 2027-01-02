@@ -57,11 +57,13 @@ describe('the schema', () => {
   const addUser = (email: string) =>
     insertId('INSERT INTO users (display_name, email, password_hash) VALUES ($1, $2, $3)', ['Sam', email, 'hash'])
 
-  const addEntry = (values: { rating?: number; status?: string; platform?: number } = {}) =>
-    db.query(
-      'INSERT INTO collection_entries (user_id, game_id, rating, status, platform_id) VALUES ($1, $2, $3, $4, $5)',
-      [userId, gameId, values.rating ?? null, values.status ?? 'backlog', values.platform ?? null],
-    )
+  const addEntry = (values: { rating?: number; status?: string } = {}) =>
+    db.query('INSERT INTO collection_entries (user_id, game_id, rating, status) VALUES ($1, $2, $3, $4)', [
+      userId,
+      gameId,
+      values.rating ?? null,
+      values.status ?? 'backlog',
+    ])
 
   beforeAll(async () => {
     db = new PGlite()
@@ -105,14 +107,6 @@ describe('the schema', () => {
     await expect(addEntry()).rejects.toThrow('user_id_game_id_key')
   })
 
-  it('accepts a platform the game is on', async () => {
-    await expect(addEntry({ platform: 6 })).resolves.toBeDefined()
-  })
-
-  it('rejects a platform the game is not on', async () => {
-    await expect(addEntry({ platform: 167 })).rejects.toThrow('foreign key')
-  })
-
   // collection_entry_platforms (migration 004): the platforms an entry is played on.
   async function newEntry() {
     const { rows } = await db.query('INSERT INTO collection_entries (user_id, game_id) VALUES ($1, $2) RETURNING id', [
@@ -140,6 +134,13 @@ describe('the schema', () => {
     const otherGame = await insertId('INSERT INTO games (igdb_id, title) VALUES ($1, $2)', [1, 'Other'])
     await db.query('INSERT INTO game_platforms (game_id, platform_id) VALUES ($1, 167)', [otherGame])
     await expect(playOn(await newEntry(), otherGame, 167)).rejects.toThrow('foreign key')
+  })
+
+  it('keeps platforms only in collection_entry_platforms (migration 005 drops the old column)', async () => {
+    const { rows } = await db.query(
+      "SELECT 1 FROM information_schema.columns WHERE table_name = 'collection_entries' AND column_name = 'platform_id'",
+    )
+    expect(rows).toHaveLength(0)
   })
 
   it('removes an entry’s platforms with the entry', async () => {
