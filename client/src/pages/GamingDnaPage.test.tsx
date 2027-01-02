@@ -44,7 +44,19 @@ describe('GamingDnaPage', () => {
       'RPG 25%',
       'Simulation 25%',
     ])
-    expect(itemTexts('Your platforms')).toEqual(['PC 2 games', 'PS5 2 games', 'Switch 2 games'])
+    // The platforms chosen, not each game's full list: no PC, though two games are on it.
+    expect(itemTexts('Your platforms')).toEqual(['Switch 2 games', 'PS5 1 game'])
+    expect(screen.getByText('1 game has no platform chosen yet. Choose one in the game’s Edit window.')).toBeInTheDocument()
+  })
+
+  it('asks for platforms when no game has one yet', () => {
+    const collection = testCollection.map((entry) => ({ ...entry, platform: null }))
+    render(<GamingDnaPage collection={collection} isSample />, { wrapper: MemoryRouter })
+
+    expect(screen.queryByRole('list', { name: 'Your platforms' })).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Choose the platform you play each game on, in its Edit window, to see them here.'),
+    ).toBeInTheDocument()
   })
 
   it('shows only the top five genres', () => {
@@ -78,7 +90,8 @@ describe('GamingDnaPage', () => {
 
   it('handles a collection with no ratings', () => {
     // Completed, so the completion rate has a value and the only "—" is the rating.
-    render(<GamingDnaPage collection={[makeEntry({ rating: null, status: 'completed' })]} isSample />, { wrapper: MemoryRouter })
+    const entry = makeEntry({ rating: null, status: 'completed', platform: 'PC' })
+    render(<GamingDnaPage collection={[entry]} isSample />, { wrapper: MemoryRouter })
 
     expect(screen.getByText('—')).toBeInTheDocument()
     expect(screen.getByText('Rate a few games to see your favorites here.')).toBeInTheDocument()

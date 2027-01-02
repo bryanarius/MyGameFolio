@@ -38,11 +38,14 @@ export function makeEntry({ game, ...overrides }: EntryOverrides = {}): Collecti
 // matches something different:
 //   Shooter: Sky Raiders, Night Run    RPG: Dragon Saga only
 //   Switch: Cozy Farm, Dragon Saga     PS5: Sky Raiders, Night Run
+// Played on (the player's choice, which Gaming DNA counts): Sky Raiders on
+// PS5, Cozy Farm and Dragon Saga on Switch, Night Run not chosen yet.
 export const testCollection: CollectionEntry[] = [
   makeEntry({
     id: 'entry-1',
     status: 'playing',
     rating: 8,
+    platform: 'PS5',
     addedAt: '2026-03-01',
     game: { igdbId: 101, title: 'Sky Raiders', genres: ['Shooter', 'Action'], platforms: ['PC', 'PS5'] },
   }),
@@ -50,6 +53,7 @@ export const testCollection: CollectionEntry[] = [
     id: 'entry-2',
     status: 'backlog',
     rating: null,
+    platform: 'Switch',
     addedAt: '2026-04-01',
     game: { igdbId: 102, title: 'Cozy Farm', genres: ['Simulation'], platforms: ['Switch', 'PC'] },
   }),
@@ -57,6 +61,7 @@ export const testCollection: CollectionEntry[] = [
     id: 'entry-3',
     status: 'completed',
     rating: 10,
+    platform: 'Switch',
     addedAt: '2026-02-01',
     game: { igdbId: 103, title: 'Dragon Saga', genres: ['RPG', 'Adventure'], platforms: ['Switch'] },
   }),

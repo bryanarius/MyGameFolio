@@ -32,6 +32,9 @@ export function GamingDnaPage({ collection, isSample }: GamingDnaPageProps) {
   const completion = completionRate(collection)
   const favorites = topRated(collection, 4)
   const summary = tasteSummary(collection)
+  const platforms = countByPlatform(collection)
+  // Games still waiting for a platform: they aren't in the platform bars.
+  const withoutPlatform = collection.filter((entry) => entry.platform === null).length
   // The hero's backdrop: the favourite game's cover, blurred into colour.
   const backdrop = favorites[0]?.game.coverUrl ?? null
 
@@ -95,14 +98,22 @@ export function GamingDnaPage({ collection, isSample }: GamingDnaPageProps) {
 
               <section aria-labelledby="dna-platforms-title">
                 <h2 id="dna-platforms-title">Your platforms</h2>
-                <p className="dna-subtitle">Games in your collection, by system</p>
-                <BarList
-                  label="Your platforms"
-                  items={countByPlatform(collection).slice(0, BARS_SHOWN)}
-                  total={total}
-                  formatValue={formatGames}
-                />
-                <p className="dna-note">A game can be on more than one platform.</p>
+                <p className="dna-subtitle">The system you play each game on</p>
+                {platforms.length > 0 && (
+                  <BarList
+                    label="Your platforms"
+                    items={platforms.slice(0, BARS_SHOWN)}
+                    total={total}
+                    formatValue={formatGames}
+                  />
+                )}
+                {withoutPlatform > 0 && (
+                  <p className="dna-note">
+                    {withoutPlatform === total
+                      ? 'Choose the platform you play each game on, in its Edit window, to see them here.'
+                      : `${formatGames(withoutPlatform)} ${withoutPlatform === 1 ? 'has' : 'have'} no platform chosen yet. Choose one in the game’s Edit window.`}
+                  </p>
+                )}
               </section>
             </div>
 
