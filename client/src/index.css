@@ -9,9 +9,7 @@
   --muted: #9097a6;
   --action: #ff5e7a;
   --action-light: #ff8599;
-  /* Backlit has no teal: coral is the only accent besides the status colours.
-     --accent stays as an alias until each page is rebuilt, then it goes. */
-  --accent: var(--action);
+  /* Backlit has no teal: coral is the only accent besides the status colours. */
   /* A faint coral wash for selected choices and error messages. color-mix
      builds it from --action, so it follows if the coral ever changes. */
   --action-tint: color-mix(in srgb, var(--action) 14%, transparent);

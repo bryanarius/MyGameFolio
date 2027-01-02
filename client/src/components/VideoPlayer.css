@@ -115,7 +115,7 @@
 }
 
 .video-choices button[aria-pressed='true'] img {
-  border-color: var(--accent);
+  border-color: var(--action);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import logo from '../assets/logo.png'
 import { fetchTrendingPage } from '../api/games'
 import { useTrending } from '../hooks/useTrending'
-import { wallCovers } from '../lib/wallCovers'
+import { WALL_SIZE, wallCovers } from '../lib/wallCovers'
 import { PauseIcon, PlayIcon } from './PlayPauseIcons'
 import './AuthLayout.css'
 
@@ -12,7 +12,7 @@ import './AuthLayout.css'
 // once: if there are fewer covers than spots, the rest stay empty tiles rather
 // than repeating a game. Null (still loading) gives all empty tiles.
 const COLUMNS = 4
-const PER_COLUMN = 5
+const PER_COLUMN = WALL_SIZE / COLUMNS
 function layOut(covers: string[] | null): (string | null)[][] {
   return Array.from({ length: COLUMNS }, (_, column) =>
     Array.from({ length: PER_COLUMN }, (_, row) => covers?.[row * COLUMNS + column] ?? null),

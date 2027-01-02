@@ -147,7 +147,7 @@
 }
 
 .screenshot-viewer-bar button:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--action);
 }
 
 .screenshot-viewer-bar button:disabled {

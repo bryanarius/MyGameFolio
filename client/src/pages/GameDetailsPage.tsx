@@ -109,7 +109,9 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
           </div>
 
           <div className="game-hero-text">
-            <h1 id="game-title">{game.title}</h1>
+            <h1 id="game-title" data-length={titleLength(game.title)}>
+              {game.title}
+            </h1>
             <ul className="game-meta" aria-label="Year and genres">
               {game.releaseYear && <li>{game.releaseYear}</li>}
               {game.genres.map((genre) => (
@@ -207,6 +209,15 @@ function GameView({ game, collection, onAddGame, onEditEntry }: CollectionProps 
       </div>
     </main>
   )
+}
+
+// The title is huge, which suits "Celeste" but would put "The Legend of Zelda:
+// Ocarina of Time" on four lines, so longer titles get smaller (see the CSS).
+// The limits are in characters: rough, but fonts make anything exact costly.
+function titleLength(title: string): 'medium' | 'long' | undefined {
+  if (title.length > 32) return 'long'
+  if (title.length > 18) return 'medium'
+  return undefined
 }
 
 function GameNotFound() {

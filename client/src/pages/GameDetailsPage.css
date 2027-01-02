@@ -38,7 +38,9 @@
   align-items: end;
   gap: 40px;
   box-sizing: border-box;
-  max-width: 1230px;
+  /* 1230px of content plus the 24px padding each side, since this box is
+     border-box and .page is not: that lines the cover up with the sections below. */
+  max-width: 1278px;
   margin: 0 auto;
   padding: 160px 24px 40px;
 }
@@ -51,6 +53,18 @@
   line-height: 1;
   letter-spacing: -1px;
   overflow-wrap: anywhere;
+  /* Lines of even length instead of a long one and a short one. */
+  text-wrap: balance;
+}
+
+/* Longer titles in smaller type (titleLength in GameDetailsPage.tsx), so they
+   take two or three lines, not four. */
+.game-hero h1[data-length='medium'] {
+  font-size: clamp(38px, 5vw, 72px);
+}
+
+.game-hero h1[data-length='long'] {
+  font-size: clamp(32px, 3.8vw, 56px);
 }
 
 .game-meta {

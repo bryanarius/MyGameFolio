@@ -23,11 +23,11 @@
    :has() lets the card react to what's happening inside it. */
 .game-card:has(.cover-link:hover, .game-link:hover, .game-link:focus-visible) .cover {
   transform: translateY(-4px);
-  border-color: var(--accent);
+  border-color: var(--action);
 }
 
 .game-card:has(.cover-link:hover, .game-link:hover, .game-link:focus-visible) .game-link {
-  color: var(--accent);
+  color: var(--action);
   text-decoration: underline;
 }
 
