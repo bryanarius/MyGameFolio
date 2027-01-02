@@ -5,15 +5,31 @@
 
 // IGDB files some of what players call genres under "themes" instead: Action and
 // Horror are themes (ids 1 and 19), Shooter and RPG are genres. Each filter says
-// which field to look in. Ids checked against IGDB's /genres and /themes lists.
+// which field to look in. Ids checked against IGDB's /genres and /themes lists
+// (2 Jan 2027). Most-browsed first, the order Discover lists them in.
 export const GENRE_FILTERS = {
   action: { label: 'Action', field: 'themes', id: 1 },
   adventure: { label: 'Adventure', field: 'genres', id: 31 },
   rpg: { label: 'RPG', field: 'genres', id: 12 },
   shooter: { label: 'Shooter', field: 'genres', id: 5 },
+  fighting: { label: 'Fighting', field: 'genres', id: 4 },
+  racing: { label: 'Racing', field: 'genres', id: 10 },
+  sports: { label: 'Sports', field: 'genres', id: 14 },
   horror: { label: 'Horror', field: 'themes', id: 19 },
-  strategy: { label: 'Strategy', field: 'genres', id: 15 },
   platform: { label: 'Platformer', field: 'genres', id: 8 },
+  puzzle: { label: 'Puzzle', field: 'genres', id: 9 },
+  strategy: { label: 'Strategy', field: 'genres', id: 15 },
+  simulation: { label: 'Simulation', field: 'genres', id: 13 },
+  survival: { label: 'Survival', field: 'themes', id: 21 },
+  'open-world': { label: 'Open world', field: 'themes', id: 38 },
+  'hack-and-slash': { label: 'Hack and slash', field: 'genres', id: 25 },
+  stealth: { label: 'Stealth', field: 'themes', id: 23 },
+  'sci-fi': { label: 'Sci-fi', field: 'themes', id: 18 },
+  fantasy: { label: 'Fantasy', field: 'themes', id: 17 },
+  arcade: { label: 'Arcade', field: 'genres', id: 33 },
+  music: { label: 'Music', field: 'genres', id: 7 },
+  'card-and-board': { label: 'Card and board', field: 'genres', id: 35 },
+  'visual-novel': { label: 'Visual novel', field: 'genres', id: 34 },
   indie: { label: 'Indie', field: 'genres', id: 32 },
 } as const
 

@@ -23,6 +23,11 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const GENRE_ERROR =
+  'Genre must be one of: action, adventure, rpg, shooter, fighting, racing, sports, horror, platform, puzzle, ' +
+  'strategy, simulation, survival, open-world, hack-and-slash, stealth, sci-fi, fantasy, arcade, music, ' +
+  'card-and-board, visual-novel, indie'
+
 describe('GET /api/games/search', () => {
   it('returns the games found for the trimmed search', async () => {
     const { app, searchGames } = setup()
@@ -72,8 +77,8 @@ describe('GET /api/games/search', () => {
   })
 
   it.each([
-    ['an unknown genre', '?genre=jazz', 'Genre must be one of: action, adventure, rpg, shooter, horror, strategy, platform, indie'],
-    ['two genres', '?genre=rpg&genre=horror', 'Genre must be one of: action, adventure, rpg, shooter, horror, strategy, platform, indie'],
+    ['an unknown genre', '?genre=jazz', GENRE_ERROR],
+    ['two genres', '?genre=rpg&genre=horror', GENRE_ERROR],
     ['an unknown platform', '?platform=ps5,dreamcast', 'Platforms must be from: ps5, xbox, switch-2, switch, pc'],
     ['an empty platform', '?platform=', 'Platforms must be from: ps5, xbox, switch-2, switch, pc'],
     ['an unknown sort', '?sort=random', 'Sort must be one of: relevance, trending, popular, newest, rated'],
