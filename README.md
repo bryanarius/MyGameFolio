@@ -4,7 +4,7 @@
 
 An AI-powered game discovery and portfolio app built with **React**, **TypeScript**, **Node.js**, **Express**, **PostgreSQL**, the **IGDB API**, and an **LLM with tool calling and streaming**.
 
-**Live at [mygamefolio.com](https://mygamefolio.com).** Without an account you get a sample collection to try (changes reset on refresh); sign up to keep your own. The API runs on a free server that sleeps, so the first load after a quiet spell can take up to a minute, and the page says so while it waits.
+**Live at [mygamefolio.com](https://mygamefolio.com).** Without an account you get a sample collection to try (changes reset on refresh); sign up to keep your own.
 
 > **Status:** Version 1 (collection, analytics, accounts, IGDB search) is complete. The Version 2 "Backlit" redesign is live on the landing page, My collection, and game details. **Next: M4, LLM recommendations grounded in your collection.** See the [roadmap](#roadmap).
 
@@ -65,7 +65,7 @@ Every page, at desktop and phone widths, is in [docs/screenshots](docs/screensho
 | AI                 | LLM with tool calling and streaming (next)       |
 | Testing            | Vitest, React Testing Library, Supertest, PGlite |
 | Linting            | ESLint, typescript-eslint                        |
-| Hosting            | Render (static site and web service), GitHub Actions CI |
+| Hosting            | Render (static site, and an always-on web service for the API), GitHub Actions CI |
 
 ## Architecture
 
