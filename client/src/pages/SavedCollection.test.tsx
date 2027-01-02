@@ -210,7 +210,7 @@ describe('adding a game while logged in', () => {
     await user.click(await screen.findByRole('button', { name: 'Add Celeste to collection' }))
 
     expect(await screen.findByText('The game database is unavailable right now.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add Celeste to collection' })).toHaveTextContent('+ Add')
+    expect(screen.getByRole('button', { name: 'Add Celeste to collection' })).toHaveTextContent(/^Add$/)
   })
 })
 

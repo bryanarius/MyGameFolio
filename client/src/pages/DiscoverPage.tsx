@@ -99,20 +99,20 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
   const savedIds = new Set(collection.map((entry) => entry.game.igdbId))
 
   return (
-    <main className="page">
-      <p className="breadcrumb">Explore the universe of games</p>
-      <h1>Discover Games</h1>
-      <p className="page-description">Find your next favorite game and add it to your collection.</p>
+    <main className="page discover-page">
+      <h1>Discover</h1>
 
       <div className="discover-controls">
+        {/* The label is hidden: the magnifier and placeholder already say what
+            the box is for, but screen readers still need a name for it. */}
         <label className="search-field">
-          Search by title
+          <span className="visually-hidden">Search by title</span>
           <span className="search-box">
             <input
               type="search"
               value={text}
               onChange={(event) => handleTextChange(event.target.value)}
-              placeholder="Search games…"
+              placeholder="Search games by title"
               maxLength={100}
               autoComplete="off"
             />
@@ -132,7 +132,7 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
         </button>
 
         <label className="sort-field">
-          Sort by
+          Sort
           <select
             value={sort}
             onChange={(event) => {
@@ -150,14 +150,15 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
         </label>
       </div>
 
-      <p className="search-status" role="status" tabIndex={-1} ref={statusRef}>
-        {statusText(state, hasText)}
-      </p>
-
       <div className="discover-layout">
         <DiscoverFiltersPanel filters={choices} onChange={handleChoicesChange} open={filtersOpen} />
 
         <div className="discover-results">
+          {/* Above the games it describes, in the results column. */}
+          <p className="search-status" role="status" tabIndex={-1} ref={statusRef}>
+            {statusText(state, hasText)}
+          </p>
+
           {state.status === 'error' && (
             <div className="empty-state" role="alert">
               <p>{state.message}</p>
@@ -193,10 +194,6 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
               </button>
             </nav>
           )}
-
-          <p className="sample-note">
-            Game data from <a href="https://www.igdb.com">IGDB</a>.
-          </p>
         </div>
       </div>
     </main>

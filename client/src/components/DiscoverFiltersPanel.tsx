@@ -29,6 +29,8 @@ export function DiscoverFiltersPanel({ filters, onChange, open }: DiscoverFilter
       className={open ? 'discover-filters is-open' : 'discover-filters'}
       aria-labelledby="filters-title"
     >
+      {/* On wide screens the "Filters" heading is hidden (the sidebar is plainly
+          filters), but it still names the panel for screen readers. */}
       <div className="discover-filters-header">
         <h2 id="filters-title">Filters</h2>
         {/* Only there when there's something to reset. The sort is left alone:
@@ -60,7 +62,7 @@ export function DiscoverFiltersPanel({ filters, onChange, open }: DiscoverFilter
       </fieldset>
 
       <fieldset>
-        <legend>Platforms</legend>
+        <legend>Platform</legend>
         {PLATFORM_OPTIONS.map(({ value, label }) => (
           <label key={value}>
             <input type="checkbox" checked={platforms.includes(value)} onChange={() => togglePlatform(value)} />

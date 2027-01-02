@@ -305,7 +305,7 @@ describe('App landing page', () => {
     expect(hero.getByRole('link', { name: 'Start your collection' })).toHaveAttribute('href', '/signup')
 
     await user.click(hero.getByRole('link', { name: 'Browse games' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Discover Games' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Discover' })).toBeInTheDocument()
   })
 
   it('ends with one more invitation to sign up', () => {

@@ -1,30 +1,33 @@
+/* A plain sidebar, as in the design: no box around it, just the two groups. */
 .discover-filters {
   align-self: start;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
 }
 
+/* On wide screens this row holds only Reset (when there's something to
+   reset); the "Filters" heading is hidden, as the design has none. */
 .discover-filters-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 32px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--surface-border);
 }
 
+/* Hidden the same way as .visually-hidden: still read by screen readers. */
 .discover-filters-header h2 {
-  font-size: 20px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .discover-filters-header button {
+  margin: 0 0 12px -8px;
   padding: 4px 8px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--action);
   background: none;
   border: 0;
   border-radius: var(--radius-sm);
@@ -37,52 +40,61 @@
 
 .discover-filters fieldset {
   display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 18px 0 16px;
+  gap: 4px;
+  margin: 0 0 28px;
+  padding: 0;
   border: 0;
-}
-
-.discover-filters fieldset + fieldset {
-  border-top: 1px solid var(--surface-border);
 }
 
 .discover-filters legend {
   float: left; /* lets the legend sit inside the grid like a normal row */
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   padding: 0;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-strong);
 }
 
 .discover-filters label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 36px;
-  padding: 0 10px;
-  font-size: 14px;
-  border-radius: var(--radius-sm);
+  font-size: 15px;
   cursor: pointer;
+  transition: color 150ms ease;
 }
 
 .discover-filters label:hover {
-  background: rgb(255 255 255 / 0.04);
-}
-
-/* The chosen genre gets the mockup's highlighted row. */
-.discover-filters label:has(input[type='radio']:checked) {
-  font-weight: 700;
   color: var(--text-strong);
-  background: var(--action-tint);
 }
 
-/* Phones: folded away until the Filters button opens it. display: none also
-   hides it from screen readers and the keyboard, as a closed panel should be. */
+/* The chosen genre, and ticked platforms, in bright text. */
+.discover-filters label:has(input:checked) {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* Native radios and checkboxes, coloured to match: they keep working with the
+   keyboard and screen readers without any extra code. */
+.discover-filters input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--action);
+}
+
+/* Phones: folded away until the Filters button opens it, then shown in a box
+   above the games. display: none also hides it from screen readers and the
+   keyboard, as a closed panel should be. */
 @media (max-width: 860px) {
+  .discover-filters {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+  }
+
   .discover-filters:not(.is-open) {
     display: none;
   }
@@ -92,16 +104,11 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  .discover-filters fieldset:last-child {
+    margin-bottom: 0;
+  }
+
   .discover-filters legend {
     grid-column: 1 / -1;
   }
-}
-
-/* Native radios and checkboxes, coloured to match: they keep working with the
-   keyboard and screen readers without any extra code. */
-.discover-filters input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--accent);
 }

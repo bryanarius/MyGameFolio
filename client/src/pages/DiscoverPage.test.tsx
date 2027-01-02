@@ -65,7 +65,7 @@ describe('DiscoverPage', () => {
     const { user, input } = setup()
 
     expect(await resultTitles()).toEqual(['Hades'])
-    expect(screen.getByLabelText('Sort by')).toHaveDisplayValue('Trending')
+    expect(screen.getByLabelText('Sort')).toHaveDisplayValue('Trending')
 
     await user.type(input, 'celeste')
     expect(await resultTitles()).toEqual(['Celeste'])
@@ -77,7 +77,7 @@ describe('DiscoverPage', () => {
   it('sorts a search by best match, and only offers Best match while something is typed', async () => {
     fetchMock.mockResolvedValue(found(celeste))
     const { user, input } = setup()
-    const sort = screen.getByLabelText('Sort by')
+    const sort = screen.getByLabelText('Sort')
     expect(within(sort).queryByRole('option', { name: 'Best match' })).not.toBeInTheDocument()
 
     await user.type(input, 'celeste')
@@ -91,7 +91,7 @@ describe('DiscoverPage', () => {
     fetchMock.mockResolvedValue(found(celeste))
     const { user, input } = setup()
 
-    await user.selectOptions(screen.getByLabelText('Sort by'), 'Most popular')
+    await user.selectOptions(screen.getByLabelText('Sort'), 'Most popular')
     await resultTitles()
     expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?page=1&sort=popular')
 
@@ -140,7 +140,7 @@ describe('DiscoverPage', () => {
 
     await user.click(within(filters).getByRole('checkbox', { name: 'PlayStation 5' }))
     await user.click(within(filters).getByRole('checkbox', { name: 'PC' }))
-    await user.selectOptions(screen.getByLabelText('Sort by'), 'Newest')
+    await user.selectOptions(screen.getByLabelText('Sort'), 'Newest')
     await user.type(input, 'celeste')
     await resultTitles()
 

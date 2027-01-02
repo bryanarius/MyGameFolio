@@ -1,19 +1,37 @@
 /* ---------- Discover ---------- */
-/* Search box and Sort side by side; the search takes the spare room. */
+.discover-page h1 {
+  margin-top: 8px;
+  font-family: var(--display);
+  font-size: clamp(40px, 5vw, 64px);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+/* Search box and Sort on one row; the search takes the spare room. */
 .discover-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: 'search sort';
+  align-items: center;
   gap: 16px;
-  margin-top: 40px;
+  margin: 36px 0 32px;
 }
 
 .search-field {
   grid-area: search;
+  display: block;
 }
 
+/* "Sort" sits beside its dropdown, not above it. */
 .sort-field {
   grid-area: sort;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 /* Only on phones; wider screens show the panel itself. */
@@ -21,24 +39,13 @@
   display: none;
 }
 
-.search-field,
-.sort-field {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 .sort-field select {
-  display: block;
   box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  max-height: 58px;
-  margin-top: 6px;
+  min-width: 160px;
+  height: 56px;
   padding: 0 16px;
   font: inherit;
-  font-size: 15px;
-  font-weight: 400;
+  font-size: 16px;
   color: var(--text-strong);
   background: var(--surface);
   border: 1px solid var(--surface-border);
@@ -49,8 +56,8 @@
 /* The filters sidebar on the left, the games on the right. */
 .discover-layout {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 40px;
   align-items: start;
 }
 
@@ -58,6 +65,7 @@
    mobile design. The panel opens above the games. */
 @media (max-width: 860px) {
   .discover-controls {
+    margin-bottom: 20px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'search search'
@@ -81,11 +89,20 @@
   }
 
   .filters-toggle[aria-expanded='true'] {
-    border-color: var(--accent);
+    border-color: var(--action);
+  }
+
+  /* On phones the dropdown fills its half of the row, with "Sort" above it. */
+  .sort-field {
+    display: block;
   }
 
   .sort-field select {
+    display: block;
+    width: 100%;
+    min-width: 0;
     height: 52px;
+    margin-top: 6px;
   }
 
   .discover-layout {
@@ -98,20 +115,20 @@
   display: block;
   box-sizing: border-box;
   width: 100%;
-  margin-top: 6px;
+  height: 56px;
   /* Room on the left for the magnifier icon. */
-  padding: 16px 18px 16px 52px;
+  padding: 0 18px 0 52px;
   font: inherit;
   font-size: 17px;
-  font-weight: 400;
   color: var(--text-strong);
   background: var(--surface);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-md);
 }
 
-/* The magnifier: a coral ring and handle, drawn in CSS and placed over the
-   input's left padding. Decorative, so it's on the wrapper, not in the HTML. */
+/* The magnifier: a ring and handle, drawn in CSS and placed over the input's
+   left padding. Decorative, so it's on the wrapper, not in the HTML. Quiet
+   grey, as in the design: coral is for actions. */
 .search-box {
   position: relative;
   display: block;
@@ -129,7 +146,7 @@
   left: 20px;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--muted);
   border-radius: 50%;
   transform: translateY(-60%);
 }
@@ -139,7 +156,7 @@
   left: 33px;
   width: 2px;
   height: 7px;
-  background: var(--accent);
+  background: var(--muted);
   border-radius: var(--radius-sm);
   transform: translateY(10%) rotate(-45deg);
 }
@@ -151,14 +168,15 @@
 
 .search-status {
   min-height: 24px;
-  margin: 12px 0 24px;
+  margin: 0 0 20px;
   font-size: 14px;
+  color: var(--muted);
 }
 
 .search-results {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 36px 24px;
+  gap: 40px 20px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -180,11 +198,12 @@
 /* ---------- Search result pages ---------- */
 .pagination {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  gap: 20px;
-  margin-top: 32px;
+  gap: 16px;
+  margin-top: 48px;
   font-size: 15px;
+  color: var(--muted);
 }
 
 .pagination button {
@@ -192,7 +211,7 @@
   font: inherit;
   font-weight: 600;
   color: var(--text-strong);
-  background: var(--surface);
+  background: none;
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -200,7 +219,7 @@
 }
 
 .pagination button:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--text);
 }
 
 /* disabled is fine here (unlike the Add button): there's nothing to do on the
