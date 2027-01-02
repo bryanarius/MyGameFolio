@@ -4,7 +4,7 @@ Small steps, each about one 30–60 minute session. The phases are an order, not
 Check off a box when its commit is done.
 
 - **Version 1, the foundation (Phase 0 + M1–M3):** a game collection with ratings and play status, stats about your taste, user accounts with collections saved in PostgreSQL, and search across a real game database through an Express API, deployed with a live link.
-- **Version 2, Backlit and the AI layer (M4–M6):** the Backlit redesign, LLM recommendations grounded in your collection, tool calling, streamed responses, and deployment. M4 comes first, straight after the Backlit groundwork.
+- **Version 2, Backlit and the AI layer (M4–M6):** the Backlit redesign, LLM recommendations grounded in your collection, tool calling, streamed responses, and deployment. The Backlit pages are done; M4 is next.
 
 Version 1 comes first because the AI depends on it: the LLM API key has to stay on a server, and M3 is where the server gets built.
 
@@ -113,9 +113,26 @@ The shared pieces every Backlit page uses. The designs, palette, and reasons are
 
 # Version 2: Backlit and the AI Layer
 
-**Order changed (the user's decision, 31 Dec 2026):** M4 comes straight after the groundwork, before the rest of the Backlit pages. The project is described as AI-powered, and the jobs it's for ask about LLM features, so a first working recommendation matters more than polishing pages that already work. The Backlit pages, Profile, emails and Google sign-in follow, then M5 and M6.
+**Order changed again (the user's decision, 1 Jan 2027): the Backlit pages before M4.** On 31 Dec 2026 M4 was put first, because the project is sold as AI-powered. Once the landing page was rebuilt, the rest of the site looked unfinished beside it, so the user chose to finish the redesign and ship it in one push. M4 is next, then Profile, emails, Google sign-in, M5 and M6.
 
-## M4: LLM Recommendations (next, after the groundwork)
+## Backlit Pages (done, 1 Jan 2027)
+
+Build the rest of the Backlit design one page at a time, each a small step with its tests updated.
+
+- [x] Game details: full-width blurred screenshot backdrop behind the cover and title, "Not rated" instead of a dash, details stacked as label over value on phones. `GameDetailsPage.test.tsx` expects the old meta text ('Platform · Indie') and must change with it. Also built: screenshots as one large and two narrow, Play trailer in a dialog, a Videos row for games with two or more videos (not in Figma yet), and editing through the Edit modal instead of the "Your game" panel
+- [x] My collection: the cover wall (status strip on each cover, rating on the art), status chips with counts replacing both the stat tiles and the tabs, and the dropdowns moved off the cards into the Edit modal. Genre and Platform stayed, behind a Filters button (not in Figma yet); the cover opens the Edit modal, which now holds Remove
+- [x] Landing: trending games' screenshots as the hero (crossfading every 7 seconds, with a pause button) and an "On screen: …" link to the game showing, Trending now as cover tiles, a section showing collection cards and genre bars, and one closing call to action. The carousel is gone, and the footer is one row with an IGDB credit
+- [x] Discover: an Add / In collection button on every result, and on phones a filters sheet whose button says how many games it will show ("Show 68 games"). Platform allows several choices, as in the design
+- [x] Gaming DNA: a summary sentence built from the stats ("You mostly play action and adventure games on PS5…") in a small tested function that handles one game, no ratings, and ties; a status bar in the status colours; one-colour genre and platform bars; the top-rated games as cover cards
+- [x] Sign up and sign in: the cover-wall panel, and a shared text field matching the Figma component. The wall shows 20 different trending games (never the same one twice) rolling like film, with a pause button and a still wall for reduced motion
+- [x] Edit Game modal restyled to match (it has no V2 design; follow the text field and buttons): status chips in their status colours, rating chips, and a bottom sheet on phones
+- [x] Cleanup: the `--accent` alias removed, long game titles sized down on the details page
+- [ ] Line the header logo up with the page content: the logo sits at x=80 on a 1440px screen and pages start at x=105, where the designs have both at 80
+- [ ] Bring Figma up to date with what was built but isn't designed yet: the Videos row, the Filters button on My collection, "Browse all games", the now-showing card, the Discover filters sheet, the rolling cover wall and the Edit modal
+- [ ] Retake the v2 screenshots in `docs/screenshots/v2` once the finished redesign is live
+- [ ] Before using game art in marketing for a paid product, check IGDB's terms and publishers' rules
+
+## M4: LLM Recommendations (next)
 
 Recommendations grounded in the signed-in user's collection, built in the Backlit style from the start with the shared tokens. No streaming yet: that's M5.
 
@@ -126,19 +143,6 @@ Recommendations grounded in the signed-in user's collection, built in the Backli
 - [ ] A per-user limit on the route (a few requests an hour), so nobody can run up the API bill
 - [ ] "Recommend games" on My collection: loading, error and empty-collection states, and results as cover cards that open the game details page. Signed-out visitors see a sign-up prompt instead, since the sample collection has no account to limit
 - [ ] Decide whether the Backlit landing page shows recommendations, as Version 1's "Personalized discovery" design did, and where. It isn't in the Backlit design yet, so it would be designed in Figma first
-
-## Backlit Pages (after M4)
-
-Build the rest of the Backlit design one page at a time, each a small step with its tests updated.
-
-- [x] Game details: full-width blurred screenshot backdrop behind the cover and title, "Not rated" instead of a dash, details stacked as label over value on phones. `GameDetailsPage.test.tsx` expects the old meta text ('Platform · Indie') and must change with it. Also built: screenshots as one large and two narrow, Play trailer in a dialog, a Videos row for games with two or more videos (not in Figma yet), and editing through the Edit modal instead of the "Your game" panel
-- [x] My collection: the cover wall (status strip on each cover, rating on the art), status chips with counts replacing both the stat tiles and the tabs, and the dropdowns moved off the cards into the Edit modal. Genre and Platform stayed, behind a Filters button (not in Figma yet); the cover opens the Edit modal, which now holds Remove
-- [x] Landing: trending games' screenshots as the hero (crossfading every 7 seconds, with a pause button) and an "On screen: …" link to the game showing, Trending now as cover tiles, a section showing collection cards and genre bars, and one closing call to action. The carousel is gone, and the footer is one row with an IGDB credit
-- [ ] Discover: an Add / In collection button on every result, and on phones a filters sheet whose button says how many games it will show. Decide whether Platform allows several choices, since the design does and the server may take only one
-- [ ] Gaming DNA: a summary sentence built from the stats ("You mostly play action and adventure games on PS5…") in a small tested function that handles one game, no ratings, and ties; a status bar in the status colours; one-colour genre and platform bars
-- [ ] Sign up and sign in: the cover-wall panel, and a shared text field matching the Figma component
-- [ ] Edit Game modal restyled to match (it has no V2 design; follow the text field and buttons)
-- [ ] Before using game art in marketing for a paid product, check IGDB's terms and publishers' rules
 
 ## Profile Page (after the Backlit pages)
 
