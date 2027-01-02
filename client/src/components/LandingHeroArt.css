@@ -233,25 +233,10 @@
   align-items: center;
 }
 
-/* The pause button: small and round, so it doesn't compete with the hero's
-   own buttons. */
+/* The pause button (the round look is .pause-button, in shared.css). */
 .landing-hero-pause {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
   margin-right: 12px;
-  padding: 0;
-  color: var(--text-strong);
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.25);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
   pointer-events: auto;
-}
-
-.landing-hero-pause:hover {
-  background: rgb(255 255 255 / 0.2);
 }
 
 /* No zoom, and no fading in, for visitors who ask for less motion. (The

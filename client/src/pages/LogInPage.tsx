@@ -3,6 +3,7 @@ import { logIn } from '../api/auth'
 import { useAuth } from '../auth/AuthContext'
 import { AuthLayout } from '../components/AuthLayout'
 import { PasswordField } from '../components/PasswordField'
+import { TextField } from '../components/TextField'
 import { textField, useAuthForm } from '../hooks/useAuthForm'
 import { usePageTitle } from '../hooks/usePageTitle'
 
@@ -18,37 +19,24 @@ export function LogInPage() {
   if (user) return <Navigate to="/collection" replace />
 
   return (
-    <AuthLayout
-      kicker="Pick up where you left off"
-      headline={
-        <>
-          Every game.
-          <br />
-          Every memory.
-        </>
-      }
-      blurb="Your collection, your favorites, and the next adventure are all waiting for you."
-    >
-      <p className="auth-kicker">Welcome back</p>
-      <h1>Sign in to your account</h1>
-      <p className="auth-intro">Continue tracking your games and discovering new favorites.</p>
+    <AuthLayout headline="Your collection is right where you left it.">
+      <h1>Welcome back</h1>
+      <p className="auth-intro">Sign in to get back to your collection.</p>
 
       <form className="auth-form" onSubmit={handleSubmit}>
-        <div className="auth-field">
-          <label htmlFor="login-email">Email address</label>
-          <input id="login-email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
-        </div>
-        <PasswordField placeholder="Enter your password" autoComplete="current-password" />
-
-        {/* role="alert" makes screen readers announce the message as soon as it appears. */}
+        {/* At the top, where it's seen first. role="alert" makes screen readers
+            announce it as soon as it appears. */}
         {error && (
           <p className="auth-error" role="alert">
             {error}
           </p>
         )}
 
-        <button className="auth-submit" type="submit" disabled={submitting}>
-          {submitting ? 'Signing in…' : 'Sign In'}
+        <TextField label="Email address" name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
+        <PasswordField placeholder="Your password" autoComplete="current-password" />
+
+        <button className="button-primary auth-submit" type="submit" disabled={submitting}>
+          {submitting ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
 

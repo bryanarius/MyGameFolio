@@ -195,3 +195,22 @@ a:focus-visible {
   white-space: nowrap;
   border: 0;
 }
+
+/* A small round pause/play button over moving art (the landing hero, the
+   sign-in cover wall): small, so it doesn't compete with the page's own buttons. */
+.pause-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--text-strong);
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.pause-button:hover {
+  background: rgb(255 255 255 / 0.2);
+}

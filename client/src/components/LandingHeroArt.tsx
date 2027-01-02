@@ -6,6 +6,7 @@ import { screenshotUrl } from '../lib/screenshotUrl'
 import type { Game } from '../types/collection'
 import { CoverArt } from './CoverArt'
 import './LandingHeroArt.css'
+import { PauseIcon, PlayIcon } from './PlayPauseIcons'
 
 // How long each screenshot stays, in milliseconds.
 const SLIDE_MS = 7000
@@ -78,7 +79,7 @@ export function LandingHeroArt({ games }: { games: Game[] }) {
           {slides.length > 1 && rotation.canPlay && (
             <button
               type="button"
-              className="landing-hero-pause"
+              className="pause-button landing-hero-pause"
               onClick={rotation.toggle}
               aria-label={rotation.playing ? 'Pause the screenshots' : 'Play the screenshots'}
             >
@@ -115,22 +116,5 @@ function NowShowing({ game }: { game: Game }) {
         </span>
       </span>
     </Link>
-  )
-}
-
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-      <rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
-      <rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
-    </svg>
-  )
-}
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-      <path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5Z" fill="currentColor" />
-    </svg>
   )
 }

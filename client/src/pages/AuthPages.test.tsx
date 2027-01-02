@@ -27,6 +27,9 @@ function fakeServer({
         return signUp()
       case '/api/auth/logout':
         return new Response(null, { status: 204 })
+      // The cover wall behind the forms.
+      case '/api/games/search?page=1&sort=trending':
+        return Response.json({ games: [] })
       // A logged-in user's collection loads after signing in; these tests start with none.
       case '/api/collection':
         return Response.json({ entries: [] })
@@ -67,7 +70,7 @@ describe('signing in', () => {
 
     await user.type(screen.getByLabelText('Email address'), 'sam@example.com')
     await user.type(screen.getByLabelText('Password'), 'correct horse')
-    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
     expect(await screen.findByRole('heading', { name: 'My collection' })).toBeInTheDocument()
     expect(screen.getByText('Sam')).toBeInTheDocument()
@@ -80,10 +83,10 @@ describe('signing in', () => {
 
     await user.type(screen.getByLabelText('Email address'), 'sam@example.com')
     await user.type(screen.getByLabelText('Password'), 'wrong horse')
-    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is incorrect')
-    expect(screen.getByRole('button', { name: 'Sign In' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled()
   })
 
   it('shows and hides the password', async () => {
@@ -96,6 +99,17 @@ describe('signing in', () => {
     expect(password).toHaveAttribute('type', 'text')
     await user.click(screen.getByRole('button', { name: 'Hide password' }))
     expect(password).toHaveAttribute('type', 'password')
+  })
+
+  it('pauses and plays the rolling covers', async () => {
+    fakeServer()
+    const user = renderAt('/login')
+
+    // The roll itself is CSS; the button switches it with data-paused.
+    await user.click(screen.getByRole('button', { name: 'Pause the covers' }))
+    expect(screen.getByRole('button', { name: 'Play the covers' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Play the covers' }))
+    expect(screen.getByRole('button', { name: 'Pause the covers' })).toBeInTheDocument()
   })
 
   it('sends someone already logged in to the collection', async () => {
@@ -114,7 +128,7 @@ describe('creating an account', () => {
     await user.type(screen.getByLabelText('Display name'), 'Sam')
     await user.type(screen.getByLabelText('Email address'), 'sam@example.com')
     await user.type(screen.getByLabelText('Password'), 'correct horse')
-    await user.click(screen.getByRole('button', { name: 'Create Account' }))
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
 
     expect(await screen.findByRole('heading', { name: 'My collection' })).toBeInTheDocument()
     expect(screen.getByText('Sam')).toBeInTheDocument()
@@ -134,7 +148,7 @@ describe('creating an account', () => {
     await user.type(screen.getByLabelText('Display name'), 'Sam')
     await user.type(screen.getByLabelText('Email address'), 'sam@example.com')
     await user.type(screen.getByLabelText('Password'), 'correct horse')
-    await user.click(screen.getByRole('button', { name: 'Create Account' }))
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('An account with that email already exists')
   })

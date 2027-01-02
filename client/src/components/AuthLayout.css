@@ -1,181 +1,303 @@
 /* The sign-in and sign-up pages: the layout around them, and their forms. */
-/* ---------- Sign in and sign up ---------- */
 .auth-layout {
   display: grid;
-  grid-template-columns: 47fr 53fr;
+  grid-template-columns: 4fr 5fr;
   min-height: 100vh;
 }
 
-.auth-welcome {
+/* ---------- The cover wall ---------- */
+/* Stays in view while the form scrolls, on screens short enough to scroll. */
+.auth-art {
+  position: sticky;
+  top: 0;
+  /* border-box, so the padding is inside the 100vh and the headline isn't pushed off the bottom. */
+  box-sizing: border-box;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 48px;
-  padding: 40px 56px;
+  padding: 36px 56px 56px;
+}
+
+.auth-wall {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* The space between covers, across and down. */
+  --wall-gap: 14px;
+  gap: var(--wall-gap);
+  /* Dimmed, so the headline and logo read over it. */
+  filter: brightness(0.6);
+}
+
+/* A size container, so a cover can be sized from its column's width (cqw)
+   and height (cqh). */
+.auth-wall-column {
+  container-type: size;
+}
+
+/* ---------- The film-strip roll ----------
+   Each track holds its column's covers twice and slides by half its height,
+   forever: -50% is where the second copy starts, so the loop is seamless.
+   Columns 1 and 3 roll up, 2 and 4 roll down; each starts at a different point
+   (the negative delays) so they don't move in step. */
+.auth-wall-track {
+  animation: auth-roll-up 70s linear infinite;
+}
+
+.auth-wall-column:nth-child(even) .auth-wall-track {
+  animation-name: auth-roll-down;
+}
+
+.auth-wall-column:nth-child(2) .auth-wall-track {
+  animation-delay: -20s;
+}
+
+.auth-wall-column:nth-child(3) .auth-wall-track {
+  animation-delay: -45s;
+}
+
+.auth-wall-column:nth-child(4) .auth-wall-track {
+  animation-delay: -10s;
+}
+
+.auth-wall[data-paused] .auth-wall-track {
+  animation-play-state: paused;
+}
+
+@keyframes auth-roll-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes auth-roll-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* A still wall for visitors who ask for less motion, and nothing to pause. */
+@media (prefers-reduced-motion: reduce) {
+  .auth-wall-track {
+    animation: none;
+  }
+
+  .auth-wall-pause {
+    display: none;
+  }
+}
+
+/* The space under each cover is a margin, not a flex gap, so the two copies
+   are exactly the same height and -50% lands precisely on the second one.
+
+   The height makes sure a game is never on screen twice. A cover and its copy
+   are five covers apart (5 × (height + gap)); that has to be at least the
+   column's height plus one cover, or for a moment a cover leaving one edge
+   overlaps its copy arriving at the other. Solved for the height:
+   (column height − 5 gaps) ÷ 4. Usually the cover's own 3:4 shape is taller
+   already; on a tall, narrow window the second value wins and object-fit
+   trims the cover's sides a little. */
+.auth-wall img,
+.auth-wall-tile {
+  display: block;
+  width: 100%;
+  height: max(100cqw * 4 / 3, (100cqh - 5 * var(--wall-gap)) / 4);
+  margin-bottom: var(--wall-gap);
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+/* A cover's place while the trending games load; also what shows behind a
+   cover that's still downloading. */
+.auth-wall-tile,
+.auth-wall img {
   background: var(--surface);
 }
 
-.auth-welcome-top {
+/* Darkens the bottom, under the headline. */
+.auth-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 55%, transparent),
+    transparent 22%,
+    transparent 45%,
+    color-mix(in srgb, var(--bg) 90%, transparent)
+  );
+}
+
+.auth-art-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
 }
 
-.auth-back {
-  font-size: 14px;
-  color: var(--text);
-  text-decoration: none;
+.auth-art .logo img {
+  display: block;
+  width: 176px;
+  height: auto;
 }
 
-.auth-kicker {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--accent);
+.auth-art-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.auth-back {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+  text-underline-offset: 4px;
 }
 
 .auth-headline {
-  margin: 36px 0 40px;
-  font-size: 56px;
-  font-weight: 700;
-  line-height: 1.15;
+  font-family: var(--display);
+  font-size: clamp(34px, 3.3vw, 48px);
+  /* Lines of even length, so a word like "it." is never left on its own. */
+  text-wrap: balance;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
   color: var(--text-strong);
 }
 
-.auth-blurb {
-  max-width: 500px;
-  font-size: 18px;
-}
-
-.auth-tagline {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
+/* ---------- The form side ---------- */
+/* The headings here use Archivo at its normal width, as in the design: the
+   wide setting other pages use makes lines too long for these narrow columns. */
 .auth-main {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   align-items: center;
-  padding: 120px 48px 32px;
+  justify-content: center;
+  padding: 64px 48px;
 }
 
 .auth-card {
   width: 100%;
-  max-width: 456px;
+  max-width: 420px;
 }
 
 .auth-card h1 {
-  margin: 20px 0 24px;
-  font-size: 36px;
+  font-family: var(--display);
+  font-size: clamp(34px, 3.2vw, 46px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+}
+
+.auth-intro {
+  margin-top: 14px;
+  font-size: 17px;
+  line-height: 1.5;
 }
 
 .auth-form {
   display: grid;
-  gap: 24px;
-  margin-top: 56px;
+  gap: 22px;
+  margin-top: 32px;
 }
-
-.auth-field label {
-  display: block;
-  margin-bottom: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-strong);
-}
-
-.auth-field input {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 15px 16px;
-  font: inherit;
-  color: var(--text-strong);
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-}
-
-.auth-field input::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
 
 .auth-error {
-  padding: 10px 14px;
-  font-size: 14px;
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--text-strong);
   background: var(--action-tint);
   border: 1px solid var(--action);
   border-radius: var(--radius-md);
 }
 
+/* A full-width .button-primary (see shared.css). */
 .auth-submit {
-  padding: 15px;
-  font: inherit;
+  width: 100%;
+  margin-top: 4px;
   font-size: 17px;
-  font-weight: 700;
-  color: var(--bg);
-  background: var(--action);
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
 }
 
 .auth-submit:disabled {
   opacity: 0.6;
   cursor: progress;
+  transform: none;
 }
 
 .auth-switch {
   margin-top: 28px;
-  font-size: 15px;
-}
-
-.auth-switch a {
-  margin-left: 8px;
-  font-weight: 700;
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.auth-footer {
-  width: 100%;
-  max-width: 560px;
-  margin-top: 64px;
-  padding-top: 24px;
-  border-top: 1px solid var(--surface-border);
-  font-size: 13px;
+  font-size: 16px;
   text-align: center;
 }
 
-/* On narrower screens the welcome panel becomes a short band above the form. */
+.auth-switch a {
+  margin-left: 2px;
+  font-weight: 600;
+  color: var(--action-light);
+  text-underline-offset: 4px;
+}
+
+/* ---------- Phones and narrow windows ---------- */
+/* The wall becomes a short band above the form, fading into the page. */
 @media (max-width: 960px) {
+  /* The band keeps its height and the form's row takes the rest of the screen.
+     Without auto 1fr, the spare height is shared by both rows, and the form
+     slides down. */
   .auth-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
-  .auth-welcome {
-    padding: 24px;
-    gap: 24px;
+  .auth-art {
+    position: relative;
+    height: 210px;
+    padding: 24px 20px;
   }
 
-  .auth-welcome-text,
-  .auth-tagline {
+  .auth-wall {
+    --wall-gap: 10px;
+  }
+
+  .auth-art::after {
+    background: linear-gradient(to bottom, transparent 30%, var(--bg));
+  }
+
+  .auth-art .logo img {
+    width: 136px;
+  }
+
+  .auth-headline {
     display: none;
   }
 
   .auth-main {
-    padding: 40px 24px 24px;
+    display: block;
+    padding: 0 20px 40px;
+  }
+
+  /* Up into the band's fade, as in the design, instead of under it. */
+  .auth-card {
+    position: relative;
+    margin: -28px auto 0;
   }
 
   .auth-form {
-    margin-top: 32px;
+    gap: 18px;
+    margin-top: 24px;
+  }
+
+  .auth-switch {
+    font-size: 15px;
   }
 }

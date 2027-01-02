@@ -1,0 +1,63 @@
+.text-field label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* Holds the input, and anything placed on its right. */
+.text-field-box {
+  position: relative;
+}
+
+.text-field input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 16px;
+  font: inherit;
+  /* 16px at least, so iPhone Safari doesn't zoom in when the field is tapped. */
+  font-size: 16px;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  transition: border-color 150ms ease;
+}
+
+.text-field input:hover {
+  border-color: var(--muted);
+}
+
+.text-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Room for the button on the right, so typing never runs under it. */
+.text-field-box.has-trailing input {
+  padding-right: 76px;
+}
+
+/* A text button inside the box, such as Show. */
+.text-field-action {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.text-field-hint {
+  margin-top: 8px;
+  font-size: 13px;
+}

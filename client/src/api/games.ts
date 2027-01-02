@@ -67,6 +67,18 @@ export async function fetchTrending(signal?: AbortSignal): Promise<Game[]> {
   return body.games
 }
 
+// A longer trending list: the first page of Discover's trending browse, the
+// same order (most rated, out in the past year) but 20 games instead of 8.
+// The sign-in cover wall uses it, so it can show 20 different games.
+export async function fetchTrendingPage(signal?: AbortSignal): Promise<Game[]> {
+  const { games } = await searchGames('', 1, signal ?? new AbortController().signal, {
+    genre: null,
+    platforms: [],
+    sort: 'trending',
+  })
+  return games
+}
+
 // One game, for its details page; null when IGDB has no game with that id.
 // "Not found" isn't a failure the visitor can retry, so it isn't thrown.
 export async function fetchGame(igdbId: number, signal?: AbortSignal): Promise<GameInfo | null> {
