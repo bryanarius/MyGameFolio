@@ -63,53 +63,72 @@
 
 /* Phones: search on its own row, then Filters and Sort side by side, as in the
    mobile design. The panel opens above the games. */
+/* Phones: search on its own row, then Filters (which opens the sheet) and
+   Sort side by side, as in the phone design. */
 @media (max-width: 860px) {
   .discover-controls {
-    margin-bottom: 20px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
       'search search'
       'toggle sort';
-    align-items: end;
     gap: 12px;
+    margin: 28px 0 20px;
   }
 
   .filters-toggle {
-    display: block;
+    display: inline-flex;
     grid-area: toggle;
-    height: 52px;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 16px;
     font: inherit;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-strong);
-    background: var(--surface);
+    background: none;
     border: 1px solid var(--surface-border);
     border-radius: var(--radius-md);
     cursor: pointer;
   }
 
-  .filters-toggle[aria-expanded='true'] {
-    border-color: var(--action);
+  /* "Sort" moves inside the dropdown, reading "Sort: Trending". It's still
+     the select's label, so screen readers hear "Sort"; pointer-events: none
+     lets a tap on the words open the dropdown underneath. */
+  .sort-field {
+    position: relative;
+    display: block;
   }
 
-  /* On phones the dropdown fills its half of the row, with "Sort" above it. */
-  .sort-field {
-    display: block;
+  .sort-label {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .sort-label::after {
+    content: ':';
   }
 
   .sort-field select {
-    display: block;
     width: 100%;
     min-width: 0;
-    height: 52px;
-    margin-top: 6px;
+    height: 48px;
+    padding-left: 54px;
   }
 
   .discover-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+  }
+
+  /* Previous on the left, Next on the right, the page between. */
+  .pagination {
+    justify-content: space-between;
   }
 }
+
 
 .search-field input {
   display: block;

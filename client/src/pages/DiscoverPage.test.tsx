@@ -176,21 +176,42 @@ describe('DiscoverPage', () => {
     )
   })
 
-  it('has a Filters button for phones that opens the panel and counts the choices', async () => {
+  it('opens the filters in a sheet on phones, which applies each choice and counts the games', async () => {
     fetchMock.mockResolvedValue(found(celeste))
     const { user } = setup()
     const toggle = screen.getByRole('button', { name: 'Filters' })
-    const panel = screen.getByRole('complementary', { name: 'Filters' })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(toggle).toHaveAttribute('aria-controls', panel.id)
+    expect(toggle).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     await user.click(toggle)
+    const sheet = screen.getByRole('dialog', { name: 'Filters' })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(panel).toHaveClass('is-open')
 
-    await user.click(within(panel).getByRole('radio', { name: 'RPG' }))
-    await user.click(within(panel).getByRole('checkbox', { name: 'PC' }))
+    await user.click(within(sheet).getByRole('radio', { name: 'RPG' }))
+    await user.click(within(sheet).getByRole('checkbox', { name: 'PC' }))
+    // Applied at once: the games behind the sheet are already filtered.
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?page=1&genre=rpg&platform=pc&sort=trending'),
+    )
     expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeInTheDocument()
+
+    // The button counts what's showing, and closes the sheet.
+    await user.click(await within(sheet).findByRole('button', { name: 'Show 1 game' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filters (2)' })).toHaveFocus()
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('keeps the sidebar and the sheet in step, since both show the same choices', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user } = setup()
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('radio', { name: 'Horror' }))
+
+    const sidebar = screen.getByRole('complementary', { name: 'Filters' })
+    expect(within(sidebar).getByRole('radio', { name: 'Horror' })).toBeChecked()
+    expect(within(screen.getByRole('dialog')).getByRole('radio', { name: 'Horror' })).toBeChecked()
   })
 
   it('offers to try again when the first games fail to load', async () => {

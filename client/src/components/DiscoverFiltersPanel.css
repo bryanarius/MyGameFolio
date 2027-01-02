@@ -84,31 +84,84 @@
   accent-color: var(--action);
 }
 
-/* Phones: folded away until the Filters button opens it, then shown in a box
-   above the games. display: none also hides it from screen readers and the
-   keyboard, as a closed panel should be. */
+/* Phones: the sidebar is hidden; the Filters button opens the sheet instead.
+   display: none also hides it from screen readers and the keyboard. */
 @media (max-width: 860px) {
-  .discover-filters {
-    padding: 20px;
-    background: var(--surface);
-    border: 1px solid var(--surface-border);
-    border-radius: var(--radius-lg);
-  }
-
-  .discover-filters:not(.is-open) {
+  .discover-filters:not(.discover-filters-sheet) {
     display: none;
   }
+}
 
-  /* Genres in two columns, so the open panel doesn't push the games far down. */
-  .discover-filters fieldset {
-    grid-template-columns: 1fr 1fr;
-  }
+/* ---------- Inside the phone sheet: chips ---------- */
+/* The heading shows here: undo the hiding above. */
+.discover-filters-sheet .discover-filters-header h2 {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  font-family: var(--display);
+  font-size: 28px;
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  color: var(--text-strong);
+}
 
-  .discover-filters fieldset:last-child {
-    margin-bottom: 0;
-  }
+.discover-filters-sheet .discover-filters-header {
+  margin-bottom: 16px;
+}
 
-  .discover-filters legend {
-    grid-column: 1 / -1;
-  }
+.discover-filters-sheet .discover-filters-reset {
+  margin: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Chips wrap onto as many rows as they need. */
+.discover-filters-sheet fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.discover-filters-sheet fieldset:last-of-type {
+  margin-bottom: 0;
+}
+
+.discover-filters-sheet legend {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+/* Each label is the chip. The real radio or checkbox inside stays in the page
+   (so the keyboard and screen readers work exactly as before), just invisible. */
+.discover-filters-sheet label {
+  position: relative;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+  color: var(--text-strong);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-pill);
+}
+
+.discover-filters-sheet input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Chosen: filled coral. */
+.discover-filters-sheet label:has(input:checked) {
+  font-weight: 700;
+  color: #fff;
+  background: var(--action);
+  border-color: var(--action);
+}
+
+/* The input is invisible, so its chip shows the keyboard focus. */
+.discover-filters-sheet label:has(input:focus-visible) {
+  outline: 2px solid var(--action-light);
+  outline-offset: 2px;
 }

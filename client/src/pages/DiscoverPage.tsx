@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { DiscoverFiltersPanel } from '../components/DiscoverFiltersPanel'
+import { FiltersSheet } from '../components/FiltersSheet'
 import { SearchResult } from '../components/SearchResult'
 import { useGameSearch, type SearchState } from '../hooks/useGameSearch'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -45,6 +46,16 @@ function statusText(state: SearchState, isSearch: boolean): string {
   }
 }
 
+// The phone filters sheet's button. The filters apply as they're tapped, so
+// this is the count for what's showing right now, not a guess.
+function sheetDoneLabel(state: SearchState): string {
+  if (state.status === 'loading') return 'Searching…'
+  if (state.status !== 'success') return 'Show games'
+  if (state.totalResults === 0) return 'No games match'
+  const count = state.totalResults.toLocaleString('en-US')
+  return `Show ${count} ${state.totalResults === 1 ? 'game' : 'games'}`
+}
+
 interface DiscoverPageProps {
   collection: CollectionEntry[]
   /** Resolves once the game is added (or adding failed and the app showed why). */
@@ -56,8 +67,8 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
   const [text, setText] = useState('')
   const [page, setPage] = useState(1)
   const [choices, setChoices] = useState<FilterChoices>(NO_CHOICES)
-  // Phones only: whether the Filters panel is shown. On wider screens the panel
-  // is always there and the button is hidden (DiscoverPage.css).
+  // Phones only: whether the filters sheet is open. On wider screens the
+  // sidebar is always there and the button is hidden (DiscoverPage.css).
   const [filtersOpen, setFiltersOpen] = useState(false)
   // Shown on the button, so a closed panel still says filters are on.
   const choiceCount = (choices.genre ? 1 : 0) + choices.platforms.length
@@ -119,20 +130,25 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
           </span>
         </label>
 
-        {/* aria-expanded tells screen readers whether the panel it controls
-            (aria-controls) is open. */}
+        {/* aria-haspopup tells screen readers this opens a dialog. */}
         <button
           type="button"
           className="filters-toggle"
+          aria-haspopup="dialog"
           aria-expanded={filtersOpen}
-          aria-controls="discover-filters"
-          onClick={() => setFiltersOpen((open) => !open)}
+          onClick={() => setFiltersOpen(true)}
         >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M2 4h7M13 4h1M2 12h1M7 12h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <circle cx="11" cy="4" r="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="5" cy="12" r="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
           Filters{choiceCount > 0 && ` (${choiceCount})`}
         </button>
 
         <label className="sort-field">
-          Sort
+          {/* On phones this sits inside the dropdown ("Sort: Trending"). */}
+          <span className="sort-label">Sort</span>
           <select
             value={sort}
             onChange={(event) => {
@@ -151,7 +167,7 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
       </div>
 
       <div className="discover-layout">
-        <DiscoverFiltersPanel filters={choices} onChange={handleChoicesChange} open={filtersOpen} />
+        <DiscoverFiltersPanel filters={choices} onChange={handleChoicesChange} variant="sidebar" />
 
         <div className="discover-results">
           {/* Above the games it describes, in the results column. */}
@@ -196,6 +212,15 @@ export function DiscoverPage({ collection, onAddGame }: DiscoverPageProps) {
           )}
         </div>
       </div>
+
+      {filtersOpen && (
+        <FiltersSheet
+          filters={choices}
+          onChange={handleChoicesChange}
+          doneLabel={sheetDoneLabel(state)}
+          onClose={() => setFiltersOpen(false)}
+        />
+      )}
     </main>
   )
 }

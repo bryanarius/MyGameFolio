@@ -86,8 +86,11 @@
     font-size: 12px;
   }
 
+  /* Full width on phones, as in the design: an easy target for a thumb. */
   .add-button {
-    padding: 7px 12px;
-    font-size: 13px;
+    align-self: stretch;
+    justify-content: center;
+    padding: 10px 12px;
+    font-size: 14px;
   }
 }
