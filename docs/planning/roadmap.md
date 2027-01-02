@@ -129,7 +129,7 @@ Build the rest of the Backlit design one page at a time, each a small step with 
 - [x] Cleanup: the `--accent` alias removed, long game titles sized down on the details page
 - [ ] Line the header logo up with the page content: the logo sits at x=80 on a 1440px screen and pages start at x=105, where the designs have both at 80
 - [ ] Bring Figma up to date with what was built but isn't designed yet: the Videos row, the Filters button on My collection, "Browse all games", the now-showing card, the Discover filters sheet, the rolling cover wall and the Edit modal
-- [ ] Retake the v2 screenshots in `docs/screenshots/v2` once the finished redesign is live
+- [x] Retake the v2 screenshots in `docs/screenshots/v2` once the finished redesign is live
 - [ ] Before using game art in marketing for a paid product, check IGDB's terms and publishers' rules
 
 ## M4: LLM Recommendations (next)
