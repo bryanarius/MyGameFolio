@@ -33,7 +33,7 @@ export function CollectionPage({ collection, onEdit, onRemove }: CollectionPageP
   const resultsCountRef = useRef<HTMLParagraphElement>(null)
 
   // Derived during render, not stored in state, so they can never get out of sync.
-  const { genres, platforms } = getFilterOptions(collection)
+  const { genres, platforms } = getFilterOptions(collection, filters)
   const statusCounts = countByStatus(collection)
   const visibleEntries = sortCollection(filterCollection(collection, filters), sort)
   // How many of the hidden filters are set, shown on the button so they're never forgotten.

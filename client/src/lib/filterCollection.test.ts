@@ -14,9 +14,16 @@ describe('filterCollection', () => {
     expect(titles(result)).toEqual(['Dragon Saga'])
   })
 
-  it('filters by platform', () => {
+  it('filters by the platform each game is played on', () => {
     const result = filterCollection(testCollection, { ...NO_FILTERS, platform: 'Switch' })
     expect(titles(result)).toEqual(['Cozy Farm', 'Dragon Saga'])
+  })
+
+  it('leaves out games that are on the platform but played elsewhere, or not set', () => {
+    // Sky Raiders and Cozy Farm are on PC, but played on PS5 and Switch.
+    expect(filterCollection(testCollection, { ...NO_FILTERS, platform: 'PC' })).toEqual([])
+    // Night Run is on PS5, but no platform is chosen for it.
+    expect(titles(filterCollection(testCollection, { ...NO_FILTERS, platform: 'PS5' }))).toEqual(['Sky Raiders'])
   })
 
   it('filters by status', () => {
@@ -27,10 +34,10 @@ describe('filterCollection', () => {
   it('combines filters so every one must match', () => {
     const result = filterCollection(testCollection, {
       genre: 'Shooter',
-      platform: 'PC',
+      platform: 'PS5',
       status: 'playing',
     })
-    // Night Run is a Shooter too, but it's on PS5 and dropped.
+    // Night Run is a Shooter on PS5 too, but it's dropped (and its platform isn't chosen).
     expect(titles(result)).toEqual(['Sky Raiders'])
   })
 
@@ -47,10 +54,16 @@ describe('filterCollection', () => {
 })
 
 describe('getFilterOptions', () => {
-  it('lists each genre and platform once, sorted', () => {
+  it('lists each genre and chosen platform once, sorted', () => {
     const { genres, platforms } = getFilterOptions(testCollection)
     expect(genres).toEqual(['Action', 'Adventure', 'RPG', 'Shooter', 'Simulation'])
-    expect(platforms).toEqual(['PC', 'PS5', 'Switch'])
+    // Not PC: games are on it, but nobody plays them there.
+    expect(platforms).toEqual(['PS5', 'Switch'])
+  })
+
+  it('keeps a choice that is in use, even when nothing matches it any more', () => {
+    const { platforms } = getFilterOptions(testCollection, { ...NO_FILTERS, platform: 'Xbox' })
+    expect(platforms).toEqual(['PS5', 'Switch', 'Xbox'])
   })
 })
 

@@ -128,13 +128,12 @@ describe('App filtering', () => {
     await openFilters(user)
 
     await user.click(statusTab('Playing'))
-    await user.selectOptions(filter('Platform'), 'PC')
-    // Cozy Farm is on PC too, but it's in the backlog.
+    await user.selectOptions(filter('Platform'), 'PS5')
     expect(visibleTitles()).toEqual(['Sky Raiders'])
 
     await user.selectOptions(filter('Genre'), 'Shooter')
     expect(statusTab('Playing')).toHaveAttribute('aria-pressed', 'true')
-    expect(filter('Platform')).toHaveValue('PC')
+    expect(filter('Platform')).toHaveValue('PS5')
     expect(visibleTitles()).toEqual(['Sky Raiders'])
   })
 
