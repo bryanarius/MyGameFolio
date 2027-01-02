@@ -12,11 +12,10 @@
   align-items: start;
   gap: 48px 32px;
   box-sizing: border-box;
-  /* 1230px of content plus 24px padding each side, the same as .page (which
-     adds its padding outside its 1230px), so the left edges line up. */
-  max-width: 1278px;
+  /* The page's width and gutter, so the left edges line up with .page. */
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 96px 24px;
+  padding: 96px var(--page-gutter);
 }
 
 .landing-taste-text h2 {
@@ -116,7 +115,7 @@
 
   .landing-taste-inner {
     grid-template-columns: minmax(0, 1fr);
-    padding: 56px 24px;
+    padding: 56px var(--page-gutter);
   }
 
   .landing-taste-cards {

@@ -31,18 +31,17 @@
 }
 
 /* Cover, then title and buttons, then the rating on the far right. Lines up
-   with the page content below: up to 1230px wide, 24px in on narrow screens. */
+   with the page content below (the --page tokens). */
 .game-hero-inner {
   display: grid;
   grid-template-columns: 210px minmax(0, 1fr) auto;
   align-items: end;
   gap: 40px;
   box-sizing: border-box;
-  /* 1230px of content plus the 24px padding each side, since this box is
-     border-box and .page is not: that lines the cover up with the sections below. */
-  max-width: 1278px;
+  /* The page's width and gutter, so the cover lines up with the sections below. */
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 160px 24px 40px;
+  padding: 160px var(--page-gutter) 40px;
 }
 
 .game-hero h1 {

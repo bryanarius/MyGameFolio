@@ -139,12 +139,12 @@
     grid-auto-flow: column;
     grid-auto-columns: 28%;
     gap: 16px;
-    margin: 0 -24px;
+    margin: 0 calc(-1 * var(--page-gutter));
     /* 4px above: a scrolling box clips what's outside it, like a hovered cover's lift. */
-    padding: 4px 24px;
+    padding: 4px var(--page-gutter);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding: 0 24px;
+    scroll-padding: 0 var(--page-gutter);
   }
 
   .trending-grid li {

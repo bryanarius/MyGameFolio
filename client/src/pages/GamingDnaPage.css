@@ -27,12 +27,12 @@
   background: linear-gradient(to bottom, transparent 40%, var(--bg));
 }
 
-/* Lined up with the page content below (1230px plus 24px padding, like .page). */
+/* Lined up with the page content below (the --page tokens, like .page). */
 .dna-hero-inner {
   box-sizing: border-box;
-  max-width: 1278px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 72px 24px 56px;
+  padding: 72px var(--page-gutter) 56px;
 }
 
 .dna-hero h1 {
@@ -142,7 +142,7 @@
 
 @media (max-width: 600px) {
   .dna-hero-inner {
-    padding: 40px 24px 40px;
+    padding: 40px var(--page-gutter);
   }
 
   /* All three numbers still fit on one row. */

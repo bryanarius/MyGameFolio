@@ -30,6 +30,15 @@
   --radius-md: 8px; /* buttons, fields, cards */
   --radius-lg: 12px; /* panels and the modal */
   --radius-pill: 999px; /* chips and progress bars */
+  /* The page's width, shared by the header, every page, the full-width heroes
+     and the footer, so their left edges line up. --page-width is the content:
+     1280px, as in the 1440px design. --page-gutter is the space on each side:
+     80px on the design's 1440px screen, shrinking with the window (vw is 1% of
+     its width) to 24px on phones. --page-max is both together, for boxes that
+     are border-box (the padding counted inside the width). */
+  --page-width: 1280px;
+  --page-gutter: clamp(24px, 5.556vw, 80px);
+  --page-max: calc(var(--page-width) + 2 * var(--page-gutter));
 
   --sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
   /* Backlit headings: Archivo has a width axis, so one font gives both the

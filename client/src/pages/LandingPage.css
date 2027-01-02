@@ -31,13 +31,12 @@
 /* The text sits low in the hero, lined up with the page content below. */
 .landing-hero-inner {
   box-sizing: border-box;
-  /* 1230px of content plus 24px padding each side, the same as .page (which
-     adds its padding outside its 1230px), so the left edges line up. */
-  max-width: 1278px;
+  /* The page's width and gutter, so the left edges line up with .page. */
+  max-width: var(--page-max);
   margin: 0 auto;
   /* The header floats over the top of the hero, so its height (88px) is
      added to the space above the text. */
-  padding: calc(88px + clamp(120px, 16vw, 240px)) 24px 48px;
+  padding: calc(88px + clamp(120px, 16vw, 240px)) var(--page-gutter) 48px;
 }
 
 .landing-hero h1 {
@@ -97,7 +96,7 @@
 
   /* The art gets the top of the screen to itself before the headline. */
   .landing-hero-inner {
-    padding: calc(88px + 36vh) 24px 20px;
+    padding: calc(88px + 36vh) var(--page-gutter) 20px;
   }
 
   .landing-hero h1 {

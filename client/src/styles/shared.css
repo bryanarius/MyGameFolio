@@ -4,9 +4,10 @@
 
 /* ---------- Page header ---------- */
 .page {
-  max-width: 1230px;
+  box-sizing: border-box;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 36px 24px 48px;
+  padding: 36px var(--page-gutter) 48px;
 }
 
 .page h1 {

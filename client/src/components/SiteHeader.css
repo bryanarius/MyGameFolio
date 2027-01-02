@@ -22,17 +22,17 @@
   border-bottom-color: var(--surface-border);
 }
 
-/* Backlit: the header lines up with the page content, 80px from each edge of
-   the 1440px design. */
+/* Backlit: the header lines up with the page content (the --page tokens), 80px
+   from each edge of the 1440px design. */
 .site-header-inner {
-  max-width: 1440px;
+  max-width: var(--page-max);
   min-height: 88px;
   box-sizing: border-box;
   margin: 0 auto;
-  /* clamp(smallest, preferred, largest): the padding and gap shrink with the
-     window (vw is 1% of its width) instead of jumping at a breakpoint. At
-     1440px and wider they're the design's 80px and 40px. */
-  padding: 14px clamp(24px, 5.556vw, 80px);
+  /* clamp(smallest, preferred, largest): the gap shrinks with the window (vw
+     is 1% of its width) instead of jumping at a breakpoint. At 1440px and
+     wider it's the design's 40px. */
+  padding: 14px var(--page-gutter);
   display: flex;
   align-items: center;
   gap: clamp(24px, 2.778vw, 40px);

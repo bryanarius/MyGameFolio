@@ -1,12 +1,13 @@
 /* ---------- Cover wall ---------- */
-/* As many 160px-wide covers as fit, six across at 1440px, with every column
+/* As many 180px-wide covers as fit, six across at 1440px (7 would need
+   7 × 180 + 6 gaps = 1380px, more than the 1280px content), with every column
    stretched to share the row. */
 .collection-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 32px 20px;
 }
 
