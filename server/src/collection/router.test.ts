@@ -23,10 +23,20 @@ const stardew: GameDetails = {
   screenshots: [],
   videos: [],
 }
+// On two platforms, one of which (Switch) Sam already plays Celeste on.
+const hollowKnight: GameDetails = {
+  ...stardew,
+  igdbId: 14593,
+  title: 'Hollow Knight',
+  platforms: [
+    { id: 6, name: 'PC', slug: 'win' },
+    { id: 130, name: 'Switch', slug: 'switch' },
+  ],
+}
 let lookups: number[]
 const findGame: FindGame = async (igdbId) => {
   lookups.push(igdbId)
-  return igdbId === stardew.igdbId ? stardew : null
+  return [stardew, hollowKnight].find((game) => game.igdbId === igdbId) ?? null
 }
 
 const app = () => testApp({ db, findGame })
@@ -124,6 +134,7 @@ describe('GET /api/collection', () => {
           status: 'backlog',
           rating: 9,
           notes: null,
+          playedOn: [],
           platform: null,
           addedAt: expect.any(String),
         },
@@ -171,10 +182,24 @@ describe('POST /api/collection', () => {
       status: 'backlog',
       rating: null,
       notes: null,
+      playedOn: ['PC'],
       platform: 'PC',
       addedAt: expect.any(String),
     })
     expect(lookups).toEqual([17000])
+  })
+
+  it('starts a new game on the platform you play the most games on, if it’s on it', async () => {
+    await change(sam.cookie, celesteEntry, { playedOn: ['Switch'] })
+
+    const response = await add(sam.cookie, { igdbId: hollowKnight.igdbId })
+    expect(response.body.entry.playedOn).toEqual(['Switch'])
+  })
+
+  it('leaves a new game’s platform empty when there’s nothing to go on', async () => {
+    // Alex plays nothing on PC or Switch yet, and Hollow Knight is on both.
+    const response = await add(alex.cookie, { igdbId: hollowKnight.igdbId })
+    expect(response.body.entry.playedOn).toEqual([])
   })
 
   it('appears in the collection afterward, newest first', async () => {
@@ -289,32 +314,55 @@ describe('PATCH /api/collection/:id', () => {
     expect(response.status).toBe(200)
   })
 
-  it('sets the platform to one the game is on, and keeps the rest', async () => {
-    const response = await change(sam.cookie, celesteEntry, { platform: 'Switch' })
+  it('sets the platforms it’s played on, sorted, and keeps the rest', async () => {
+    const response = await change(sam.cookie, celesteEntry, { playedOn: ['Switch', 'PC'] })
 
     expect(response.status).toBe(200)
-    expect(response.body.entry).toMatchObject({ platform: 'Switch', status: 'backlog', rating: 9 })
+    expect(response.body.entry).toMatchObject({ playedOn: ['PC', 'Switch'], status: 'backlog', rating: 9 })
   })
 
-  it('keeps the platform when something else changes, and clears it with null', async () => {
-    await change(sam.cookie, celesteEntry, { platform: 'Switch' })
+  it('replaces the list: platforms left out are removed', async () => {
+    await change(sam.cookie, celesteEntry, { playedOn: ['Switch', 'PC'] })
 
-    expect((await change(sam.cookie, celesteEntry, { rating: 7 })).body.entry.platform).toBe('Switch')
-    expect((await change(sam.cookie, celesteEntry, { platform: null })).body.entry.platform).toBeNull()
+    expect((await change(sam.cookie, celesteEntry, { playedOn: ['Switch'] })).body.entry.playedOn).toEqual(['Switch'])
   })
 
-  it('rejects a platform the game isn’t on', async () => {
-    const response = await change(sam.cookie, celesteEntry, { platform: 'PS5' })
+  it('keeps the platforms when something else changes, and clears them with an empty list', async () => {
+    await change(sam.cookie, celesteEntry, { playedOn: ['Switch'] })
+
+    expect((await change(sam.cookie, celesteEntry, { rating: 7 })).body.entry.playedOn).toEqual(['Switch'])
+    expect((await change(sam.cookie, celesteEntry, { playedOn: [] })).body.entry.playedOn).toEqual([])
+  })
+
+  it('counts a platform sent twice once', async () => {
+    const response = await change(sam.cookie, celesteEntry, { playedOn: ['PC', 'PC'] })
+    expect(response.body.entry.playedOn).toEqual(['PC'])
+  })
+
+  // Temporary, for the client that's live while this deploys.
+  it('still accepts a single platform, and answers with the first as platform', async () => {
+    const response = await change(sam.cookie, celesteEntry, { platform: 'Switch' })
+    expect(response.body.entry).toMatchObject({ playedOn: ['Switch'], platform: 'Switch' })
+    expect((await change(sam.cookie, celesteEntry, { platform: null })).body.entry.playedOn).toEqual([])
+  })
+
+  it('rejects a platform the game isn’t on, and changes nothing', async () => {
+    await change(sam.cookie, celesteEntry, { playedOn: ['Switch'] })
+    const response = await change(sam.cookie, celesteEntry, { playedOn: ['PC', 'PS5'], rating: 2 })
 
     expect(response.status).toBe(400)
     expect(response.body.error).toBe('That game isn’t on PS5')
+    const [celeste] = (await list(sam.cookie)).body.entries
+    expect(celeste).toMatchObject({ playedOn: ['Switch'], rating: 9 })
   })
 
-  it('answers 404, not 400, for a platform on someone else’s entry', async () => {
-    expect((await change(sam.cookie, hadesEntry, { platform: 'PC' })).status).toBe(404)
+  it('answers 404, not 400, for platforms on someone else’s entry', async () => {
+    expect((await change(sam.cookie, hadesEntry, { playedOn: ['PC'] })).status).toBe(404)
   })
 
   it.each([
+    ['playedOn that is not a list', { playedOn: 'PC' }],
+    ['playedOn with something other than names', { playedOn: [6] }],
     ['a platform that is not text', { platform: 6 }],
     ['notes that are too long', { notes: 'a'.repeat(MAX_NOTES_LENGTH + 1) }],
     ['notes that are not text', { notes: 42 }],

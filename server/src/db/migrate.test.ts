@@ -113,6 +113,42 @@ describe('the schema', () => {
     await expect(addEntry({ platform: 167 })).rejects.toThrow('foreign key')
   })
 
+  // collection_entry_platforms (migration 004): the platforms an entry is played on.
+  async function newEntry() {
+    const { rows } = await db.query('INSERT INTO collection_entries (user_id, game_id) VALUES ($1, $2) RETURNING id', [
+      userId,
+      gameId,
+    ])
+    return (rows[0] as { id: string }).id
+  }
+  const playOn = (entry: string, game: string, platform: number) =>
+    db.query('INSERT INTO collection_entry_platforms (entry_id, game_id, platform_id) VALUES ($1, $2, $3)', [
+      entry,
+      game,
+      platform,
+    ])
+
+  it('records a platform the entry’s game is on', async () => {
+    await expect(playOn(await newEntry(), gameId, 6)).resolves.toBeDefined()
+  })
+
+  it('rejects a platform the entry’s game is not on', async () => {
+    await expect(playOn(await newEntry(), gameId, 167)).rejects.toThrow('foreign key')
+  })
+
+  it('rejects a game that isn’t the entry’s own', async () => {
+    const otherGame = await insertId('INSERT INTO games (igdb_id, title) VALUES ($1, $2)', [1, 'Other'])
+    await db.query('INSERT INTO game_platforms (game_id, platform_id) VALUES ($1, 167)', [otherGame])
+    await expect(playOn(await newEntry(), otherGame, 167)).rejects.toThrow('foreign key')
+  })
+
+  it('removes an entry’s platforms with the entry', async () => {
+    const entry = await newEntry()
+    await playOn(entry, gameId, 6)
+    await db.query('DELETE FROM collection_entries WHERE id = $1', [entry])
+    expect((await db.query('SELECT 1 FROM collection_entry_platforms')).rows).toHaveLength(0)
+  })
+
   it('starts new entries as an unrated Backlog game', async () => {
     await db.query('INSERT INTO collection_entries (user_id, game_id) VALUES ($1, $2)', [userId, gameId])
     const { rows } = await db.query('SELECT status, rating FROM collection_entries')
