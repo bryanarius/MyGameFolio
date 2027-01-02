@@ -5,7 +5,7 @@ Check off a box when its commit is done.
 
 - **Version 1, the foundation (Phase 0 + M1–M3):** a game collection with ratings and play status, stats about your taste, user accounts with collections saved in PostgreSQL, and search across a real game database through an Express API, deployed with a live link.
 - **Version 2, Backlit and the AI layer (M4–M6):** the Backlit redesign, LLM recommendations grounded in your collection, tool calling, streamed responses, and deployment. The Backlit pages are done; M4 is next.
-- **The mobile app (after M4):** a React Native app in the App Store, sharing the Express API and the logic in `client/src/lib/`.
+- **The shareable Gaming DNA card and the mobile app (after M4):** an image of your taste made for posting, then a React Native app in the App Store, sharing the Express API and the logic in `client/src/lib/`.
 - **Version 3, a real product (Monetization):** a free tier and a paid tier built around the AI features, once IGDB allows commercial use and real people use the free app. One step, emailing IGDB, happens now, because the answer takes time.
 
 Version 1 comes first because the AI depends on it: the LLM API key has to stay on a server, and M3 is where the server gets built.
@@ -115,7 +115,7 @@ The shared pieces every Backlit page uses. The designs, palette, and reasons are
 
 # Version 2: Backlit and the AI Layer
 
-**Order changed again (the user's decision, 1 Jan 2027): the Backlit pages before M4.** On 31 Dec 2026 M4 was put first, because the project is sold as AI-powered. Once the landing page was rebuilt, the rest of the site looked unfinished beside it, so the user chose to finish the redesign and ship it in one push. M4 is next, then the mobile app (the user's decision, 2 Jan 2027), then Profile, emails, Google sign-in, M5 and M6.
+**Order changed again (the user's decision, 1 Jan 2027): the Backlit pages before M4.** On 31 Dec 2026 M4 was put first, because the project is sold as AI-powered. Once the landing page was rebuilt, the rest of the site looked unfinished beside it, so the user chose to finish the redesign and ship it in one push. M4 is next, then the shareable Gaming DNA card, then the mobile app (the user's decisions, 2 Jan 2027), then Profile, emails, Google sign-in, M5 and M6.
 
 ## Backlit Pages (done, 1 Jan 2027)
 
@@ -145,7 +145,18 @@ Recommendations grounded in the signed-in user's collection, built in the Backli
 - [ ] "Recommend games" on My collection: loading, error and empty-collection states, and results as cover cards that open the game details page. Signed-out visitors see a sign-up prompt instead, since the sample collection has no account to limit
 - [ ] Decide whether the Backlit landing page shows recommendations, as Version 1's "Personalized discovery" design did, and where. It isn't in the Backlit design yet, so it would be designed in Figma first
 
-## Mobile App (after M4)
+## Shareable Gaming DNA Card (after M4)
+
+**The user's decision, 2 Jan 2027.** An image of your gaming taste, made to post on Instagram, TikTok and Discord, with MyGameFolio's name and address on it. Every share advertises the app for free, so this is the project's best chance to grow without paying for it, and it's small: a few sessions. It comes before the mobile app so the app launches with it.
+
+- [ ] Design the card in Figma first (V2 · Backlit page): a story size (1080×1920) and a post size (1080×1350), with the summary sentence, top genres and platform, games tracked and average rating, the top-rated covers, and mygamefolio.com. It has to read at a glance on a phone
+- [ ] Decide how the image is made and record why in [decisions.md](../architecture/decisions.md). Suggested: the server draws it as a PNG (Satori turns JSX-like layout into SVG, then resvg makes a PNG), because the same image then works for the website, link previews and the mobile app, and the server can fetch IGDB covers without the browser's cross-origin limits on canvas. The other option is drawing it in the browser on a `<canvas>`
+- [ ] `GET /api/dna/card` behind `requireUser`: builds the card from the collection in the database (using the same tested stats and `tasteSummary`, moved where the server can use them), cached until the collection changes. Tests for an empty collection, one game, and no ratings
+- [ ] "Share my Gaming DNA" on the Gaming DNA page: on phones the system share sheet (the Web Share API with the image as a file), elsewhere a Download button. Signed-out visitors see the card for the sample collection with a sign-up prompt
+- [ ] Optional public link (`/dna/:username`), off until the user turns it on and easy to turn off again, with an Open Graph image so the link shows the card when pasted into Discord or iMessage. It shows only what's on the card, never the email or notes
+- [ ] Count how often cards are shared (with the analytics in Version 3), to see whether it works
+
+## Mobile App (after the Gaming DNA Card)
 
 **The user's decision, 2 Jan 2027: M4 first, then a React Native app in the App Store.** Having an app in the store matters to the user in itself, and phones are where people log games and decide what to play. M4 comes first so the app launches with its headline feature, the AI recommendations, instead of needing an update straight after release. The App Store (iOS) comes first; Google Play needs 12 testers for 14 days before a new personal account can publish, so Android follows.
 
@@ -153,7 +164,7 @@ Recommendations grounded in the signed-in user's collection, built in the Backli
 - [ ] An Expo project in the repo (`mobile/`), with Expo Router for navigation. Check Expo's current docs for the setup
 - [ ] Move the shared types and the logic in `client/src/lib/` into their own folder that the website and the app both import, with the tests moving with it
 - [ ] The server also accepts the session token in an `Authorization: Bearer` header, because phone apps don't keep cookies the way browsers do; the app stores it with `expo-secure-store`. Requests with the header don't need the `Sec-Fetch-Site` CSRF check, since a browser never adds that header by itself. Route tests for both ways of signing in
-- [ ] Screens: sign in and sign up, My collection with the Edit sheet, Discover with filters, game details, Gaming DNA, and M4's recommendations, in the Backlit colours and type
+- [ ] Screens: sign in and sign up, My collection with the Edit sheet, Discover with filters, game details, Gaming DNA with its share card (the native share sheet), and M4's recommendations, in the Backlit colours and type
 - [ ] On your own phone through TestFlight (needs the Apple Developer account, $99 a year), then friends' phones
 
 ### Before App Review
