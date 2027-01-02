@@ -216,10 +216,10 @@ describe('GameDetailsPage', () => {
       const user = renderAt('/games/1029')
 
       await user.click(await screen.findByRole('button', { name: 'Edit in collection' }))
-      const dialog = within(screen.getByRole('dialog', { name: 'Edit Game' }))
+      const dialog = within(screen.getByRole('dialog', { name: 'Edit game' }))
       await user.click(dialog.getByRole('radio', { name: 'Retired' }))
       await user.click(dialog.getByRole('radio', { name: '7' }))
-      await user.click(dialog.getByRole('button', { name: 'Save Changes' }))
+      await user.click(dialog.getByRole('button', { name: 'Save changes' }))
 
       expect(hero().getByText('7/10')).toBeInTheDocument()
       expect(hero().getByText('Retired')).toBeInTheDocument()

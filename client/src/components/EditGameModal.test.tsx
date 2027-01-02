@@ -12,7 +12,7 @@ function renderModal() {
   const onSave = vi.fn()
   const onClose = vi.fn()
   render(<EditGameModal entry={entry} onSave={onSave} onClose={onClose} />)
-  return { user, onSave, onClose, dialog: screen.getByRole('dialog', { name: 'Edit Game' }) as HTMLDialogElement }
+  return { user, onSave, onClose, dialog: screen.getByRole('dialog', { name: 'Edit game' }) as HTMLDialogElement }
 }
 
 describe('EditGameModal', () => {
@@ -34,7 +34,7 @@ describe('EditGameModal', () => {
     await user.click(screen.getByRole('radio', { name: 'None' }))
     await user.clear(screen.getByLabelText(/Personal notes/))
     await user.type(screen.getByLabelText(/Personal notes/), 'Done!')
-    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(onSave).toHaveBeenCalledExactlyOnceWith('entry-1', { status: 'completed', rating: null, notes: 'Done!' })
     expect(dialog.open).toBe(false)

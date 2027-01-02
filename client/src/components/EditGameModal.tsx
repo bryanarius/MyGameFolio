@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { STATUS_LABELS } from '../lib/playStatus'
 import { MAX_NOTES_LENGTH, MAX_RATING, MIN_RATING, type EntryEdits } from '../lib/updateCollection'
 import { PLAY_STATUSES, type CollectionEntry, type PlayStatus } from '../types/collection'
@@ -76,12 +76,13 @@ export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModa
     <dialog ref={dialogRef} className="edit-game" aria-labelledby="edit-game-title" onClose={onClose}>
       <form onSubmit={handleSubmit}>
         <header className="edit-game-header">
-          <div>
-            <p className="breadcrumb">Your collection</p>
-            <h2 id="edit-game-title">Edit Game</h2>
-          </div>
+          {/* The grab handle of the bottom sheet it becomes on phones. */}
+          <span className="edit-game-handle" aria-hidden="true" />
+          <h2 id="edit-game-title">Edit game</h2>
           <button type="button" className="edit-game-x" onClick={close} aria-label="Close">
-            ×
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
           </button>
         </header>
 
@@ -100,7 +101,9 @@ export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModa
             <legend>Collection status</legend>
             <div className="edit-game-statuses">
               {PLAY_STATUSES.map((value) => (
-                <label key={value}>
+                // Each chip knows its status colour: the CSS uses it for the
+                // dot, and for the border and tint once it's chosen.
+                <label key={value} style={{ '--chip-colour': `var(--status-${value})` } as CSSProperties}>
                   <input
                     type="radio"
                     name="status"
@@ -108,6 +111,7 @@ export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModa
                     checked={status === value}
                     onChange={() => setStatus(value)}
                   />
+                  <span className="edit-game-dot" aria-hidden="true" />
                   {STATUS_LABELS[value]}
                 </label>
               ))}
@@ -183,7 +187,7 @@ export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModa
                 Cancel
               </button>
               <button type="submit" className="button-primary">
-                Save Changes
+                Save changes
               </button>
             </>
           )}

@@ -111,11 +111,11 @@ describe('a logged-in collection', () => {
     const user = renderAt()
 
     await user.click(await screen.findByRole('button', { name: 'Edit Celeste' }))
-    const dialog = screen.getByRole('dialog', { name: 'Edit Game' })
+    const dialog = screen.getByRole('dialog', { name: 'Edit game' })
     await user.click(within(dialog).getByRole('radio', { name: 'Completed' }))
     await user.click(within(dialog).getByRole('radio', { name: '10' }))
     await user.type(within(dialog).getByLabelText(/Personal notes/), '  Beat the summit.  ')
-    await user.click(within(dialog).getByRole('button', { name: 'Save Changes' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
 
     expect(sent('PATCH', '/api/collection/entry-1')).toEqual([
       { status: 'completed', rating: 10, notes: 'Beat the summit.' },

@@ -17,18 +17,18 @@ export async function editGame(
   changes: { status?: 'Playing' | 'Completed' | 'Backlog' | 'Dropped' | 'Retired'; rating?: number | null },
 ) {
   await user.click(screen.getByRole('button', { name: `Edit ${title}` }))
-  const dialog = within(screen.getByRole('dialog', { name: 'Edit Game' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Edit game' }))
   if (changes.status) await user.click(dialog.getByRole('radio', { name: changes.status }))
   if (changes.rating !== undefined) {
     await user.click(dialog.getByRole('radio', { name: changes.rating === null ? 'None' : String(changes.rating) }))
   }
-  await user.click(dialog.getByRole('button', { name: 'Save Changes' }))
+  await user.click(dialog.getByRole('button', { name: 'Save changes' }))
 }
 
 // Removes a game through its Edit modal, confirming when asked.
 export async function removeGame(user: User, title: string) {
   await user.click(screen.getByRole('button', { name: `Edit ${title}` }))
-  const dialog = within(screen.getByRole('dialog', { name: 'Edit Game' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Edit game' }))
   await user.click(dialog.getByRole('button', { name: 'Remove from collection' }))
   await user.click(dialog.getByRole('button', { name: 'Yes, remove' }))
 }

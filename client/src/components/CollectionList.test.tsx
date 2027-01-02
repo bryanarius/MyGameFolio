@@ -71,7 +71,7 @@ describe('removing a game from the Edit modal', () => {
 
   async function openRemove(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByRole('button', { name: `Edit ${first.game.title}` }))
-    const dialog = within(screen.getByRole('dialog', { name: 'Edit Game' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Edit game' }))
     await user.click(dialog.getByRole('button', { name: 'Remove from collection' }))
     return dialog
   }
