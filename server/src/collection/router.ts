@@ -32,6 +32,8 @@ interface Changes {
   rating?: number | null
   // The same: undefined leaves the notes, null clears them.
   notes?: string | null
+  // The platform's name, as in the game's list; null clears it.
+  platform?: string | null
 }
 
 function parseChanges(body: unknown): Changes {
@@ -61,8 +63,13 @@ function parseChanges(body: unknown): Changes {
     }
     changes.notes = trimmed === '' ? null : trimmed
   }
-  if (changes.status === undefined && !('rating' in changes) && !('notes' in changes)) {
-    throw new AppError(400, 'Send a status, rating, or notes to change')
+  if ('platform' in fields) {
+    const { platform } = fields
+    if (platform !== null && typeof platform !== 'string') throw new AppError(400, 'Platform must be text, or null')
+    changes.platform = platform
+  }
+  if (Object.keys(changes).length === 0) {
+    throw new AppError(400, 'Send a status, rating, notes, or platform to change')
   }
   return changes
 }
@@ -75,6 +82,21 @@ function parseIgdbId(body: unknown): number {
     throw new AppError(400, 'Send the igdbId of the game to add')
   }
   return igdbId
+}
+
+// The id of a platform the entry's game is on, found by name. Null when the
+// game isn't on it, or when the entry isn't the user's (the PATCH then answers
+// 404, as for any entry that isn't yours).
+async function platformIdFor(db: Database, userId: string, entryId: string, name: string): Promise<number | null> {
+  const { rows } = await db.query<{ id: number }>(
+    `SELECT platform.id FROM collection_entries entry
+     JOIN game_platforms ON game_platforms.game_id = entry.game_id
+     JOIN platforms platform ON platform.id = game_platforms.platform_id
+     WHERE entry.id = $1 AND entry.user_id = $2 AND platform.name = $3
+     LIMIT 1`,
+    [entryId, userId, name],
+  )
+  return rows[0]?.id ?? null
 }
 
 // The router is handed its IGDB lookup instead of importing it, so tests can pass a fake.
@@ -96,12 +118,17 @@ export function createCollectionRouter(db: Database, findGame: FindGame) {
     const gameId = await saveGame(db, details)
 
     // New entries start as an unrated Backlog game (the table's defaults).
+    // A game that's only on one platform gets that platform straight away:
+    // there's nothing to choose. (HAVING count = 1 makes the subquery give no
+    // row, so null, for a game on several platforms or none.)
     // The unique rule on (user_id, game_id) stops the same game being added
     // twice, even if two requests arrive at once.
     let entryId: string
     try {
       const { rows } = await db.query<{ id: string }>(
-        'INSERT INTO collection_entries (user_id, game_id) VALUES ($1, $2) RETURNING id',
+        `INSERT INTO collection_entries (user_id, game_id, platform_id)
+         VALUES ($1, $2, (SELECT min(platform_id) FROM game_platforms WHERE game_id = $2 HAVING count(*) = 1))
+         RETURNING id`,
         [userId(req), gameId],
       )
       entryId = rows[0]!.id
@@ -117,7 +144,18 @@ export function createCollectionRouter(db: Database, findGame: FindGame) {
 
   router.patch('/:id', async (req, res) => {
     const id = entryId(req)
-    const { status, rating, notes } = parseChanges(req.body)
+    const { status, rating, notes, platform } = parseChanges(req.body)
+
+    // A platform arrives as a name, and has to be one the game is on (the
+    // table's foreign key insists too). Which 4xx depends on why it isn't found.
+    let platformId: number | null = null
+    if (typeof platform === 'string') {
+      platformId = await platformIdFor(db, userId(req), id, platform)
+      if (platformId === null) {
+        if (!(await findEntry(db, userId(req), id))) throw notFound()
+        throw new AppError(400, `That game isn’t on ${platform}`)
+      }
+    }
 
     // COALESCE keeps the current status when none was sent. The rating and notes
     // each need a separate yes/no ($4, $6), because null is a real value for them
@@ -129,10 +167,21 @@ export function createCollectionRouter(db: Database, findGame: FindGame) {
        SET status = COALESCE($3, status),
            rating = CASE WHEN $4::boolean THEN $5::smallint ELSE rating END,
            notes = CASE WHEN $6::boolean THEN $7::text ELSE notes END,
+           platform_id = CASE WHEN $8::boolean THEN $9::integer ELSE platform_id END,
            updated_at = now()
        WHERE id = $1 AND user_id = $2
        RETURNING id`,
-      [id, userId(req), status ?? null, rating !== undefined, rating ?? null, notes !== undefined, notes ?? null],
+      [
+        id,
+        userId(req),
+        status ?? null,
+        rating !== undefined,
+        rating ?? null,
+        notes !== undefined,
+        notes ?? null,
+        platform !== undefined,
+        platformId,
+      ],
     )
     if (rows.length === 0) throw notFound()
 

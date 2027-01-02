@@ -124,6 +124,7 @@ describe('GET /api/collection', () => {
           status: 'backlog',
           rating: 9,
           notes: null,
+          platform: null,
           addedAt: expect.any(String),
         },
       ],
@@ -152,6 +153,7 @@ describe('POST /api/collection', () => {
     expect(lookups).toEqual([])
   })
 
+  // Stardew Valley is only on PC in the fake IGDB, so there's nothing to choose.
   it('looks the game up on IGDB and adds it as an unrated Backlog game', async () => {
     const response = await add(sam.cookie, { igdbId: 17000 })
 
@@ -169,6 +171,7 @@ describe('POST /api/collection', () => {
       status: 'backlog',
       rating: null,
       notes: null,
+      platform: 'PC',
       addedAt: expect.any(String),
     })
     expect(lookups).toEqual([17000])
@@ -286,7 +289,33 @@ describe('PATCH /api/collection/:id', () => {
     expect(response.status).toBe(200)
   })
 
+  it('sets the platform to one the game is on, and keeps the rest', async () => {
+    const response = await change(sam.cookie, celesteEntry, { platform: 'Switch' })
+
+    expect(response.status).toBe(200)
+    expect(response.body.entry).toMatchObject({ platform: 'Switch', status: 'backlog', rating: 9 })
+  })
+
+  it('keeps the platform when something else changes, and clears it with null', async () => {
+    await change(sam.cookie, celesteEntry, { platform: 'Switch' })
+
+    expect((await change(sam.cookie, celesteEntry, { rating: 7 })).body.entry.platform).toBe('Switch')
+    expect((await change(sam.cookie, celesteEntry, { platform: null })).body.entry.platform).toBeNull()
+  })
+
+  it('rejects a platform the game isn’t on', async () => {
+    const response = await change(sam.cookie, celesteEntry, { platform: 'PS5' })
+
+    expect(response.status).toBe(400)
+    expect(response.body.error).toBe('That game isn’t on PS5')
+  })
+
+  it('answers 404, not 400, for a platform on someone else’s entry', async () => {
+    expect((await change(sam.cookie, hadesEntry, { platform: 'PC' })).status).toBe(404)
+  })
+
   it.each([
+    ['a platform that is not text', { platform: 6 }],
     ['notes that are too long', { notes: 'a'.repeat(MAX_NOTES_LENGTH + 1) }],
     ['notes that are not text', { notes: 42 }],
     ['an unknown status', { status: 'wishlist' }],

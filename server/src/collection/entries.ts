@@ -13,6 +13,8 @@ export interface CollectionEntry {
   status: PlayStatus
   rating: number | null
   notes: string | null
+  /** The platform you play it on, one of game.platforms; null until you choose. */
+  platform: string | null
   addedAt: string
 }
 
@@ -21,6 +23,7 @@ interface EntryRow {
   status: PlayStatus
   rating: number | null
   notes: string | null
+  platform: string | null
   created_at: Date
   igdb_id: number
   title: string
@@ -36,6 +39,7 @@ interface EntryRow {
 // databases put every capital first, so "iOS" came after "Xbox One".
 const SELECT_ENTRIES = `
   SELECT entry.id, entry.status, entry.rating, entry.notes, entry.created_at,
+         (SELECT name FROM platforms WHERE id = entry.platform_id) AS platform,
          game.igdb_id, game.title, game.cover_url,
          extract(year FROM game.release_date)::int AS release_year,
          ARRAY(
@@ -67,6 +71,7 @@ function toEntry(row: EntryRow): CollectionEntry {
     status: row.status,
     rating: row.rating,
     notes: row.notes,
+    platform: row.platform,
     addedAt: row.created_at.toISOString(),
   }
 }
