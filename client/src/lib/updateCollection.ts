@@ -26,18 +26,27 @@ export interface EntryEdits {
   status: PlayStatus
   rating: number | null
   notes: string | null
+  platform: string | null
 }
 
-// Changes all three at once, as one save from the Edit Game modal.
+// Changes them all at once, as one save from the Edit Game modal.
 export function editEntry(entries: CollectionEntry[], id: string, edits: EntryEdits): CollectionEntry[] {
   if (!isValidRating(edits.rating)) {
     throw new RangeError(`Rating must be a whole number from ${MIN_RATING} to ${MAX_RATING}, or null`)
   }
   const notes = normalizeNotes(edits.notes)
-  return entries.map((entry) => (entry.id === id ? { ...entry, ...edits, notes } : entry))
+  return entries.map((entry) => {
+    if (entry.id !== id) return entry
+    // Only one of the game's own platforms, as the server insists.
+    if (edits.platform !== null && !entry.game.platforms.includes(edits.platform)) {
+      throw new RangeError(`${entry.game.title} isn’t on ${edits.platform}`)
+    }
+    return { ...entry, ...edits, notes }
+  })
 }
 
-// Adds a game as Backlog and unrated. A game can only be in a collection once, so
+// Adds a game as Backlog and unrated, with its platform chosen only if it's on
+// just one (as the server does). A game can only be in a collection once, so
 // adding it again changes nothing. The id and date come from the caller, which
 // keeps this function pure: the same input always gives the same result.
 export function addGame(
@@ -46,7 +55,8 @@ export function addGame(
   { id, addedAt }: { id: string; addedAt: string },
 ): CollectionEntry[] {
   if (entries.some((entry) => entry.game.igdbId === game.igdbId)) return entries
-  return [...entries, { id, game, status: 'backlog', rating: null, notes: null, addedAt }]
+  const platform = game.platforms.length === 1 ? game.platforms[0] : null
+  return [...entries, { id, game, status: 'backlog', rating: null, notes: null, platform, addedAt }]
 }
 
 // Leaves out the entry with this id. Like the others, it returns a new array

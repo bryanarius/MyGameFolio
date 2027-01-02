@@ -137,7 +137,8 @@
   color: var(--muted);
 }
 
-.edit-game-statuses {
+.edit-game-statuses,
+.edit-game-platforms {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -212,6 +213,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+.edit-game-platforms label:has(input:checked),
 .edit-game-ratings label:has(input:checked) {
   font-weight: 700;
   color: #fff;

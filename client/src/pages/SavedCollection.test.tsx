@@ -25,6 +25,7 @@ const savedCeleste: CollectionEntry = {
   status: 'playing',
   rating: 8,
   notes: null,
+  platform: null,
   addedAt: '2026-12-20T10:00:00.000Z',
 }
 
@@ -106,7 +107,7 @@ describe('a logged-in collection', () => {
     expect(screen.queryByText('Loading your collection…')).not.toBeInTheDocument()
   })
 
-  it('saves status, rating, and notes from the Edit modal in one request, showing them straight away', async () => {
+  it('saves status, rating, platform and notes from the Edit modal in one request, showing them straight away', async () => {
     fakeServer()
     const user = renderAt()
 
@@ -114,11 +115,12 @@ describe('a logged-in collection', () => {
     const dialog = screen.getByRole('dialog', { name: 'Edit game' })
     await user.click(within(dialog).getByRole('radio', { name: 'Completed' }))
     await user.click(within(dialog).getByRole('radio', { name: '10' }))
+    await user.click(within(dialog).getByRole('radio', { name: 'Switch' }))
     await user.type(within(dialog).getByLabelText(/Personal notes/), '  Beat the summit.  ')
     await user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
 
     expect(sent('PATCH', '/api/collection/entry-1')).toEqual([
-      { status: 'completed', rating: 10, notes: 'Beat the summit.' },
+      { status: 'completed', rating: 10, notes: 'Beat the summit.', platform: 'Switch' },
     ])
     expect(card('Celeste')).toHaveTextContent('Completed, rated 10 out of 10')
   })

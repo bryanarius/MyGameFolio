@@ -25,6 +25,7 @@ export function makeEntry({ game, ...overrides }: EntryOverrides = {}): Collecti
     status: 'backlog',
     rating: null,
     notes: null,
+    platform: null,
     addedAt: '2026-01-01',
     ...overrides,
     game: makeGame(game),

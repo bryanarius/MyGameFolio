@@ -57,7 +57,7 @@ describe('CollectionList', () => {
 
     await editGame(user, 'Cozy Farm', { status: 'Playing', rating: 6 })
 
-    expect(onEdit).toHaveBeenCalledWith('entry-2', { status: 'playing', rating: 6, notes: '' })
+    expect(onEdit).toHaveBeenCalledWith('entry-2', { status: 'playing', rating: 6, notes: '', platform: null })
   })
 
   it('renders an empty list without crashing', () => {

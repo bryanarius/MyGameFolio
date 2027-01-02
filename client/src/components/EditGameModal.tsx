@@ -27,6 +27,7 @@ export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModa
   const [status, setStatus] = useState<PlayStatus>(entry.status)
   const [rating, setRating] = useState<number | null>(entry.rating)
   const [notes, setNotes] = useState(entry.notes ?? '')
+  const [platform, setPlatform] = useState<string | null>(entry.platform)
   // Removing takes two clicks, because it also deletes the rating, status and
   // notes, and there's no undo.
   const [confirmingRemove, setConfirmingRemove] = useState(false)
@@ -58,7 +59,7 @@ export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModa
     // Close first: closing puts focus back on the Edit button. Saving second
     // lets the page move focus elsewhere if the save takes the card out of view.
     dialogRef.current?.close()
-    onSave(entry.id, { status, rating, notes })
+    onSave(entry.id, { status, rating, notes, platform })
   }
 
   const close = () => dialogRef.current?.close()
@@ -117,6 +118,27 @@ export function EditGameModal({ entry, onSave, onClose, onRemove }: EditGameModa
               ))}
             </div>
           </fieldset>
+
+          {/* The game's own platforms from IGDB; hidden when it lists none. */}
+          {game.platforms.length > 0 && (
+            <fieldset className="edit-game-choices">
+              <legend>
+                Played on <span className="edit-game-optional">Optional</span>
+              </legend>
+              <div className="edit-game-platforms">
+                <label>
+                  <input type="radio" name="platform" checked={platform === null} onChange={() => setPlatform(null)} />
+                  Not set
+                </label>
+                {game.platforms.map((name) => (
+                  <label key={name}>
+                    <input type="radio" name="platform" checked={platform === name} onChange={() => setPlatform(name)} />
+                    {name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           <fieldset className="edit-game-choices">
             <legend>
