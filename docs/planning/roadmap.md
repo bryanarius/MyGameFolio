@@ -5,6 +5,8 @@ Check off a box when its commit is done.
 
 - **Version 1, the foundation (Phase 0 + M1–M3):** a game collection with ratings and play status, stats about your taste, user accounts with collections saved in PostgreSQL, and search across a real game database through an Express API, deployed with a live link.
 - **Version 2, Backlit and the AI layer (M4–M6):** the Backlit redesign, LLM recommendations grounded in your collection, tool calling, streamed responses, and deployment. The Backlit pages are done; M4 is next.
+- **The mobile app (after M4):** a React Native app in the App Store, sharing the Express API and the logic in `client/src/lib/`.
+- **Version 3, a real product (Monetization):** a free tier and a paid tier built around the AI features, once IGDB allows commercial use and real people use the free app. One step, emailing IGDB, happens now, because the answer takes time.
 
 Version 1 comes first because the AI depends on it: the LLM API key has to stay on a server, and M3 is where the server gets built.
 
@@ -113,7 +115,7 @@ The shared pieces every Backlit page uses. The designs, palette, and reasons are
 
 # Version 2: Backlit and the AI Layer
 
-**Order changed again (the user's decision, 1 Jan 2027): the Backlit pages before M4.** On 31 Dec 2026 M4 was put first, because the project is sold as AI-powered. Once the landing page was rebuilt, the rest of the site looked unfinished beside it, so the user chose to finish the redesign and ship it in one push. M4 is next, then Profile, emails, Google sign-in, M5 and M6.
+**Order changed again (the user's decision, 1 Jan 2027): the Backlit pages before M4.** On 31 Dec 2026 M4 was put first, because the project is sold as AI-powered. Once the landing page was rebuilt, the rest of the site looked unfinished beside it, so the user chose to finish the redesign and ship it in one push. M4 is next, then the mobile app (the user's decision, 2 Jan 2027), then Profile, emails, Google sign-in, M5 and M6.
 
 ## Backlit Pages (done, 1 Jan 2027)
 
@@ -130,7 +132,6 @@ Build the rest of the Backlit design one page at a time, each a small step with 
 - [x] Line the header logo up with the page content: the logo sat at x=80 on a 1440px screen and pages started at x=105. Pages now use the design's 1280px width, and `--page-width` and `--page-gutter` set it everywhere
 - [ ] Bring Figma up to date with what was built but isn't designed yet: the Videos row, the Filters button on My collection, "Browse all games", the now-showing card, the Discover filters sheet, the rolling cover wall and the Edit modal
 - [x] Retake the v2 screenshots in `docs/screenshots/v2` once the finished redesign is live
-- [ ] Before using game art in marketing for a paid product, check IGDB's terms and publishers' rules
 
 ## M4: LLM Recommendations (next)
 
@@ -144,31 +145,54 @@ Recommendations grounded in the signed-in user's collection, built in the Backli
 - [ ] "Recommend games" on My collection: loading, error and empty-collection states, and results as cover cards that open the game details page. Signed-out visitors see a sign-up prompt instead, since the sample collection has no account to limit
 - [ ] Decide whether the Backlit landing page shows recommendations, as Version 1's "Personalized discovery" design did, and where. It isn't in the Backlit design yet, so it would be designed in Figma first
 
-## Profile Page (after the Backlit pages)
+## Mobile App (after M4)
+
+**The user's decision, 2 Jan 2027: M4 first, then a React Native app in the App Store.** Having an app in the store matters to the user in itself, and phones are where people log games and decide what to play. M4 comes first so the app launches with its headline feature, the AI recommendations, instead of needing an update straight after release. The App Store (iOS) comes first; Google Play needs 12 testers for 14 days before a new personal account can publish, so Android follows.
+
+### Build (about 30–50 hours)
+- [ ] An Expo project in the repo (`mobile/`), with Expo Router for navigation. Check Expo's current docs for the setup
+- [ ] Move the shared types and the logic in `client/src/lib/` into their own folder that the website and the app both import, with the tests moving with it
+- [ ] The server also accepts the session token in an `Authorization: Bearer` header, because phone apps don't keep cookies the way browsers do; the app stores it with `expo-secure-store`. Requests with the header don't need the `Sec-Fetch-Site` CSRF check, since a browser never adds that header by itself. Route tests for both ways of signing in
+- [ ] Screens: sign in and sign up, My collection with the Edit sheet, Discover with filters, game details, Gaming DNA, and M4's recommendations, in the Backlit colours and type
+- [ ] On your own phone through TestFlight (needs the Apple Developer account, $99 a year), then friends' phones
+
+### Before App Review
+- [ ] Delete account inside the app, which Apple requires of any app where an account can be made: build the Profile page's `DELETE /api/auth/me` now (password checked again, collection and sessions removed), with a Delete account screen in the app. The website gets its button with the Profile page
+- [ ] A privacy policy page on mygamefolio.com (what's collected, why, how long it's kept, how to delete it), linked from sign-up, the footer and the App Store listing; then fill in Apple's privacy details form to match
+- [ ] IGDB's answer on commercial use (see Version 3): App Store screenshots showing game covers are commercial use
+- [ ] App icon, splash screen, store screenshots and description
+- [ ] Sign in with Apple only becomes needed if Google sign-in comes first: Apple asks for an equivalent privacy-friendly login option next to third-party logins. Check the current guideline then
+
+### Launch
+- [ ] Submit for App Review; fix whatever it rejects and resubmit
+- [ ] Android on Google Play once the closed test is done
+
+## Profile Page (after the Mobile App)
 
 A page at `/profile`, reached from the account button in the header, where a signed-in user sees their collection at a glance and manages their account. Designed in Figma (V2 · Backlit page, Profile section).
 
 - [ ] `GET /api/auth/me` also returns `createdAt`, for "Joined December 2026"
 - [ ] `PATCH /api/auth/me` changes the display name, with the same rules as sign-up (trimmed, 1–50 characters) and `updated_at` set
 - [ ] `POST /api/auth/password` changes the password: checks the current password first, applies the 8-character minimum, stores a new hash, and signs out the user's other sessions so a stolen session stops working
-- [ ] `DELETE /api/auth/me` deletes the account after checking the password again. The database removes the collection and sessions with it (`ON DELETE CASCADE` in migrations 001 and 002), then the cookie is cleared
+- [ ] `DELETE /api/auth/me` (built with the mobile app, if that came first) deletes the account after checking the password again. The database removes the collection and sessions with it (`ON DELETE CASCADE` in migrations 001 and 002), then the cookie is cleared
 - [ ] Profile page: banner from the user's own covers, name and join date, a collection summary (games, average rating, playing now, top-rated covers), and account settings (display name, email shown read-only, change password, sign out, delete account)
 - [ ] Delete account asks for confirmation in a `<dialog>` with the password, and says plainly what will be removed
 - [ ] Route tests for each change (wrong current password, other sessions ended, rows gone after delete) and page tests for the forms
 - [ ] Changing the email waits for Verify Emails below, since a new address must be verified before it can be used to sign in
 
-## Verify Emails (after the Profile Page)
+## Verify Emails and Password Reset (after the Profile Page)
 The sign-up form already checks an email's format. Verifying proves the address is real and belongs to the person signing up.
 - [ ] An email service with a free tier (Resend or Postmark), sending from the mygamefolio.com domain: SPF and DKIM records added in Porkbun's DNS, so messages don't land in spam. The API key goes in Render, never in git
 - [ ] Migration: `users.email_verified_at` (null until verified), and an `email_verifications` table holding a SHA-256 hash of each token (like sessions), its user, and an expiry of about 24 hours
 - [ ] Sign-up sends a link to `/verify-email?token=…`; the server checks the hash and expiry, sets `email_verified_at`, and deletes the token so it works once
 - [ ] Decide what an unverified account can do (suggested: everything, with a banner and a "Resend email" button, limited to a few a hour; blocking the app until they click would make the free server's cold start even more painful)
 - [ ] Tests with the email service faked
+- [ ] Password reset: "Forgot password?" on the sign-in page emails a one-time link (a hashed token with an expiry of about an hour, like the verification tokens). The reset page sets a new password and signs out every session. The request always answers "If that address has an account, we've sent a link", so it can't be used to find out who has an account, and it's limited to a few an hour. Needed before anyone pays: a paying user locked out of their account is a support problem
 
 ## Sign In With Google (after Verify Emails)
 Google only confirms who the person is; the app then creates its own session, the same as a password sign-in. No Passport or Auth0.
 - [ ] Google Cloud project: consent screen and a web client ID, with redirect URIs for localhost and mygamefolio.com (`/api/auth/google/callback`, through the `/api` rewrite). `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` go in `server/.env` and Render, never in git
-- [ ] Migration 004: `password_hash` becomes nullable, and users get a unique `google_sub`. Password sign-in refuses accounts with no password
+- [ ] A migration: `password_hash` becomes nullable, and users get a unique `google_sub`. Password sign-in refuses accounts with no password
 - [ ] `GET /api/auth/google`: redirect to Google with `state` and a PKCE challenge, kept in a short-lived HttpOnly `SameSite=Lax` cookie (not `Strict`, or it isn't sent when Google redirects back)
 - [ ] `GET /api/auth/google/callback`: check `state`, swap the code for tokens on the server, verify the ID token with a library (signature, `aud`, issuer, expiry), find or create the user by `sub` (not email, which can change), start a session, and redirect to `/collection`
 - [ ] An existing password account with the same email isn't linked automatically: the sign-in is refused with "Sign in with your password", so nobody can take over an account with a Google account using someone else's address. Once emails are verified, linking becomes safe when both sides are verified (Google's `email_verified` and the account's `email_verified_at`). A Google sign-up counts as verified already
@@ -189,10 +213,37 @@ Google only confirms who the person is; the app then creates its own session, th
 
 ---
 
+# Version 3: A Real Product (Monetization)
+
+Decided 2 Jan 2027. Tracking alone won't sell (free trackers such as Backloggd already exist), so **the paid tier is built around the AI**, which also costs money per request. Suggested split: the collection, Gaming DNA and Discover stay free with a few AI recommendations a month; paid (about $3–5 a month) gets unlimited recommendations, AI taste write-ups, and the tool-calling "what should I play tonight?" from M5. Payments come last: first something worth paying for (M4, M5), then real users on the free tier.
+
+## Permission First (start now)
+- [ ] Email IGDB (Twitch) to ask for a commercial partnership agreement, describing MyGameFolio and the paid tier. Non-commercial use is free; commercial use needs a partnership and visible IGDB credit. If the answer is no, plan another game data source with commercial terms (RAWG's paid plan, for example), which changes the server's IGDB client
+- [ ] Check publishers' rules before using game art in marketing for a paid product: showing covers through IGDB in the app is different from putting them in ads
+
+## Product Foundations (after M6)
+- [ ] Credit IGDB in the footer and on game pages ("Game data from IGDB", linked)
+- [ ] Terms of service page, beside the privacy policy made for the mobile app. Needed once strangers sign up, not only once they pay
+- [ ] Error monitoring on the client and server (Sentry's free tier, for example), so errors reach you before users report them
+- [ ] A monthly spending cap and alert on the LLM provider's dashboard, on top of M4's per-user limit
+- [ ] Simple, privacy-friendly analytics (visits, sign-ups, how many people use recommendations), to see whether anyone would pay
+
+## Real Users on the Free Tier
+- [ ] Share it where players are (gaming subreddits' self-promotion threads, Discord servers, friends), then watch for people coming back and using the AI, not only signing up
+- [ ] A way to hear from users: a feedback link or email
+
+## Payments (after real users)
+- [ ] Choose Stripe, or a merchant of record (Paddle or Lemon Squeezy) that handles sales tax and VAT in every country, and record why in [decisions.md](../architecture/decisions.md). Check taxes and whether a business needs registering with an accountant
+- [ ] Migration: each user's plan (free or paid), the payment provider's customer and subscription ids, and when the paid period ends
+- [ ] Checkout: an "Upgrade" button sends the user to the provider's hosted checkout page, so card details never touch the server
+- [ ] Webhooks: the provider tells the server when a subscription starts, renews, fails or is cancelled. Verify each webhook's signature, and handle the same event arriving twice (it can)
+- [ ] The server checks the plan before answering AI requests: the free tier's monthly allowance, counted in the database, and unlimited for paid users. The client shows what's left and an upgrade prompt, but the server makes the decision
+- [ ] Manage plan on the Profile page: the provider's customer portal for changing cards, invoices and cancelling
+- [ ] Tests with the provider faked: checkout, each webhook event, a bad signature, a repeated event, and the allowance running out
+
+---
+
 # Ideas for Later
 
 - **An AI-written Gaming DNA summary,** in M4: the LLM could replace the rule-based summary sentence with a short write-up of the user's taste, grounded in the same stats.
 
-- **Mobile app with React Native,** after Version 2, unless a job application calls for React Native, in which case it comes before. The AI layer matches the target jobs better, so it comes first. The app would share the Express API, the types, and the logic in `client/src/lib/`. Components, styles, and navigation would be rebuilt for mobile.
-  - **Estimate:** about 30–50 hours after Version 1: Expo setup and learning, moving shared code into its own folder, accepting the session token in an `Authorization` header (stored with `expo-secure-store`), the four screens with Expo Router, then polish.
-  - **Stores:** Apple costs $99 a year and has app review. Google Play costs $25 once, but new personal accounts must first run a closed test with at least 12 testers for 14 days. For a portfolio, Expo Go or TestFlight is enough to start with.
