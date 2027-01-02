@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
@@ -131,6 +131,22 @@ describe('DiscoverPage', () => {
     expect(await resultTitles()).toEqual(['Hades'])
     expect(within(filters).getByRole('radio', { name: 'All genres' })).toBeChecked()
     expect(within(filters).queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument()
+  })
+
+  it('shows the most-browsed genres first, and the rest on "Show all genres"', async () => {
+    fetchMock.mockResolvedValue(found(celeste))
+    const { user } = setup()
+    const filters = within(screen.getByRole('complementary', { name: 'Filters' }))
+    expect(filters.getByRole('radio', { name: 'Fighting' })).toBeInTheDocument()
+    expect(filters.queryByRole('radio', { name: 'Puzzle' })).not.toBeInTheDocument()
+
+    await user.click(filters.getByRole('button', { name: 'Show all 23 genres' }))
+    await user.click(filters.getByRole('radio', { name: 'Puzzle' }))
+
+    await waitFor(() => expect(fetchMock.mock.lastCall?.[0]).toBe('/api/games/search?page=1&genre=puzzle&sort=trending'))
+    // Puzzle is chosen, so the list stays open, with no button to hide it.
+    expect(filters.getByRole('radio', { name: 'Puzzle' })).toBeChecked()
+    expect(filters.queryByRole('button', { name: /genres/ })).not.toBeInTheDocument()
   })
 
   it('sends the search with every platform ticked and the sort chosen', async () => {

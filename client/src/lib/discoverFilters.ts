@@ -6,11 +6,30 @@ export const GENRE_OPTIONS = [
   { value: 'adventure', label: 'Adventure' },
   { value: 'rpg', label: 'RPG' },
   { value: 'shooter', label: 'Shooter' },
+  { value: 'fighting', label: 'Fighting' },
+  { value: 'racing', label: 'Racing' },
+  { value: 'sports', label: 'Sports' },
   { value: 'horror', label: 'Horror' },
-  { value: 'strategy', label: 'Strategy' },
   { value: 'platform', label: 'Platformer' },
+  { value: 'puzzle', label: 'Puzzle' },
+  { value: 'strategy', label: 'Strategy' },
+  { value: 'simulation', label: 'Simulation' },
+  { value: 'survival', label: 'Survival' },
+  { value: 'open-world', label: 'Open world' },
+  { value: 'hack-and-slash', label: 'Hack and slash' },
+  { value: 'stealth', label: 'Stealth' },
+  { value: 'sci-fi', label: 'Sci-fi' },
+  { value: 'fantasy', label: 'Fantasy' },
+  { value: 'arcade', label: 'Arcade' },
+  { value: 'music', label: 'Music' },
+  { value: 'card-and-board', label: 'Card and board' },
+  { value: 'visual-novel', label: 'Visual novel' },
   { value: 'indie', label: 'Indie' },
 ] as const
+
+// How many genres show before "Show all genres": the most-browsed ones, first
+// in the list above.
+export const SHOWN_GENRES = 8
 
 export const PLATFORM_OPTIONS = [
   { value: 'ps5', label: 'PlayStation 5' },

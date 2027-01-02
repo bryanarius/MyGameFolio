@@ -75,6 +75,26 @@
   color: var(--text-strong);
 }
 
+/* "Show all genres": a text button under the list, in the action colour
+   like Reset. */
+.discover-filters-more {
+  justify-self: start;
+  margin: 4px 0 0 -8px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--action);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.discover-filters-more:hover {
+  text-decoration: underline;
+}
+
 /* Native radios and checkboxes, coloured to match: they keep working with the
    keyboard and screen readers without any extra code. */
 .discover-filters input {
@@ -164,4 +184,10 @@
 .discover-filters-sheet label:has(input:focus-visible) {
   outline: 2px solid var(--action-light);
   outline-offset: 2px;
+}
+
+/* "Show all genres" follows the last chip on its row, as tall as a chip. */
+.discover-filters-sheet .discover-filters-more {
+  min-height: 40px;
+  margin: 0;
 }

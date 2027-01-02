@@ -1,5 +1,12 @@
-import { useId } from 'react'
-import { GENRE_OPTIONS, NO_CHOICES, PLATFORM_OPTIONS, type FilterChoices, type Platform } from '../lib/discoverFilters'
+import { useId, useState } from 'react'
+import {
+  GENRE_OPTIONS,
+  NO_CHOICES,
+  PLATFORM_OPTIONS,
+  SHOWN_GENRES,
+  type FilterChoices,
+  type Platform,
+} from '../lib/discoverFilters'
 import './DiscoverFiltersPanel.css'
 
 interface DiscoverFiltersPanelProps {
@@ -24,6 +31,13 @@ export function DiscoverFiltersPanel({ filters, onChange, variant }: DiscoverFil
   const hasChoices = genre !== null || platforms.length > 0
   const id = useId()
   const titleId = `${id}-title`
+  // The most-browsed genres show at first, so Platform stays near the top. A
+  // chosen genre further down keeps the whole list open, so you can always see
+  // what's filtering the games. Derived, not stored: nothing to keep in sync.
+  const [showAllGenres, setShowAllGenres] = useState(false)
+  const chosenIsHidden = GENRE_OPTIONS.findIndex((option) => option.value === genre) >= SHOWN_GENRES
+  const allGenresShown = showAllGenres || chosenIsHidden
+  const genreOptions = allGenresShown ? GENRE_OPTIONS : GENRE_OPTIONS.slice(0, SHOWN_GENRES)
 
   // A new array with the platform added or taken out; the old one is never changed.
   function togglePlatform(platform: Platform) {
@@ -60,7 +74,7 @@ export function DiscoverFiltersPanel({ filters, onChange, variant }: DiscoverFil
           />
           All genres
         </label>
-        {GENRE_OPTIONS.map(({ value, label }) => (
+        {genreOptions.map(({ value, label }) => (
           <label key={value}>
             <input
               type="radio"
@@ -71,6 +85,17 @@ export function DiscoverFiltersPanel({ filters, onChange, variant }: DiscoverFil
             {label}
           </label>
         ))}
+        {/* Hidden while a hidden genre is chosen: "fewer" would hide it. */}
+        {!chosenIsHidden && (
+          <button
+            type="button"
+            className="discover-filters-more"
+            aria-expanded={allGenresShown}
+            onClick={() => setShowAllGenres(!showAllGenres)}
+          >
+            {allGenresShown ? 'Show fewer genres' : `Show all ${GENRE_OPTIONS.length} genres`}
+          </button>
+        )}
       </fieldset>
 
       <fieldset>
